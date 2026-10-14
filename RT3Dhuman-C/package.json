@@ -1,0 +1,18 @@
+{
+  "name": "rt3dhuman",
+  "version": "0.1.0",
+  "private": true,
+  "description": "展馆 3D 实时交互 AI 数字人 · PoC/云AI 型最小闭环（技术说明书 V2.0）",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @rt3d/edge --filter @rt3d/web-client dev",
+    "dev:edge": "pnpm --filter @rt3d/edge dev",
+    "dev:client": "pnpm --filter @rt3d/web-client dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

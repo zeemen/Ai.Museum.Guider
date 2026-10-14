@@ -1,0 +1,278 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "museum-context-snapshot/1.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolver_version": {
+      "const": "context-resolver/0.1"
+    },
+    "policy_version": {
+      "const": "context-policy/0.1"
+    },
+    "terminal_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "museum_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "gallery_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "space_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "binding_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confidence": {
+          "const": 1.0
+        },
+        "source": {
+          "const": "terminal_binding"
+        }
+      },
+      "required": [
+        "museum_id",
+        "gallery_id",
+        "space_id",
+        "binding_version",
+        "confidence",
+        "source"
+      ]
+    },
+    "exhibit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_entity_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "selected_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source": {
+          "enum": [
+            "none",
+            "touch",
+            "explicit_alias",
+            "terminal_default"
+          ]
+        }
+      },
+      "required": [
+        "entity_id",
+        "previous_entity_id",
+        "previous_expires_at",
+        "previous_confidence",
+        "selected_at",
+        "expires_at",
+        "confidence",
+        "source"
+      ]
+    },
+    "conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "turns": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "turn_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+              },
+              "context_snapshot_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+              },
+              "user_text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "\\S"
+              },
+              "assistant_text": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "entity_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "turn_id",
+              "context_snapshot_id",
+              "user_text",
+              "assistant_text",
+              "entity_id",
+              "timestamp"
+            ]
+          }
+        }
+      },
+      "required": [
+        "turns"
+      ]
+    },
+    "visitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "const": "zh-CN"
+        },
+        "preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "required": [
+        "language",
+        "preferences"
+      ]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "terminal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "status": {
+          "const": "bound"
+        }
+      },
+      "required": [
+        "terminal_id",
+        "status"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "snapshot_id",
+    "session_id",
+    "revision",
+    "captured_at",
+    "valid_until",
+    "resolver_version",
+    "policy_version",
+    "terminal_id",
+    "space",
+    "exhibit",
+    "conversation",
+    "visitor",
+    "device"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/context/snapshot.schema.json"
+}

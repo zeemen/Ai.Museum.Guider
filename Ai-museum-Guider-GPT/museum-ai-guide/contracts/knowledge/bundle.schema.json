@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sources": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "source.schema.json"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "entity.schema.json"
+      }
+    },
+    "exhibits": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "exhibit.schema.json"
+      }
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "term.schema.json"
+      }
+    },
+    "packs": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "knowledge-pack.schema.json"
+      }
+    }
+  },
+  "required": [
+    "sources",
+    "entities",
+    "exhibits",
+    "terms",
+    "packs"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/knowledge/bundle.schema.json"
+}

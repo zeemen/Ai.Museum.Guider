@@ -1,0 +1,17 @@
+{
+  "name": "ai-museum-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "展馆智能导览员 Agent —— 数字人多轮对话 / FAQ 知识库 / 意图识别 / 转人工 / 云端记录。UE 数字人经《驱动协议 v1》可插拔接入。",
+  "main": "server/app-server.js",
+  "scripts": {
+    "start": "node server/app-server.js",
+    "ue-gateway": "node server/ue-gateway.js --mock --port 8890",
+    "test:faq": "node tools/test-faq.js",
+    "test:protocol": "node tools/test-protocol.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

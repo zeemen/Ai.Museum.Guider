@@ -1,0 +1,15 @@
+{
+  "_note": "结构化服务表:服务信息取值走结构化字段,禁止交给大模型自由发挥(事实锚定规则④)。",
+  "services": [
+    { "id": "svc-wc-1f", "type": "restroom", "name": "一层卫生间", "floor": 1, "pos": [92, 58], "note": "序厅东侧走廊尽头,含无障碍卫生间" },
+    { "id": "svc-wc-2f", "type": "restroom", "name": "二层卫生间", "floor": 2, "pos": [92, 8], "note": "数字体验区北侧" },
+    { "id": "svc-ticket", "type": "ticket", "name": "预约核验处", "floor": 1, "pos": [50, 66], "note": "正门入口处,出示预约码入馆" },
+    { "id": "svc-locker", "type": "locker", "name": "寄存柜", "floor": 1, "pos": [30, 60], "note": "序厅西侧,免费自助寄存,大件行李请联系服务台" },
+    { "id": "svc-info", "type": "info_desk", "name": "服务台", "floor": 1, "pos": [62, 60], "note": "序厅东侧,提供轮椅/婴儿车租借与人工咨询" },
+    { "id": "svc-water", "type": "water", "name": "直饮水点", "floor": 1, "pos": [8, 52], "note": "第一展厅入口旁;二层电梯厅另有一处" },
+    { "id": "svc-elevator", "type": "elevator", "name": "无障碍电梯", "floor": 1, "pos": [50, 44], "note": "序厅正北,直达二层" },
+    { "id": "svc-shop", "type": "shop", "name": "文创商店", "floor": 1, "pos": [86, 62], "note": "出口通道旁,闭馆前 15 分钟停止结账" },
+    { "id": "svc-rest", "type": "rest_area", "name": "休息区", "floor": 2, "pos": [50, 44], "note": "二层电梯厅两侧,配有座椅与自动售货机" },
+    { "id": "svc-baby", "type": "baby_room", "name": "母婴室", "floor": 1, "pos": [96, 52], "note": "一层卫生间旁" }
+  ]
+}

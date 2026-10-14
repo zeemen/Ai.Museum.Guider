@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/agent-request.schema.json",
+  "title": "Agent Request",
+  "description": "Realtime 层向 Agent 层发起的请求契约。对应 B04 Task 003。",
+  "type": "object",
+  "required": ["request_id", "trace_id", "turn_id", "session_id", "query", "context", "mode"],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": { "type": "string" },
+    "trace_id": { "type": "string" },
+    "turn_id": { "type": "integer", "minimum": 1 },
+    "session_id": { "type": "string" },
+    "query": {
+      "type": "object",
+      "required": ["text", "is_final"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "is_final": { "type": "boolean" },
+        "language": { "type": "string" }
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "Context Snapshot（B04 Task 047）。",
+      "additionalProperties": false,
+      "properties": {
+        "space_id": { "type": "string" },
+        "current_exhibit_id": { "type": ["string", "null"] },
+        "visitor_type": { "type": ["string", "null"] },
+        "history_turns": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["respond", "proactive_welcome", "clarify", "recover"],
+      "description": "respond=常规应答；proactive_welcome=主动迎宾；clarify=澄清；recover=用户纠错后恢复。"
+    },
+    "budget_ms": {
+      "type": "object",
+      "description": "首响预算（B02 §27）。",
+      "additionalProperties": false,
+      "properties": {
+        "first_audio_target_ms": { "type": "integer", "minimum": 0 },
+        "total_target_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

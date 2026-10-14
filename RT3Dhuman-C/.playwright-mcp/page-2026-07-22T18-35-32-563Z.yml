@@ -1,0 +1,45 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: AI 数字人
+      - generic [ref=e6]:
+        - generic [ref=e7]: 14:35
+        - generic "边缘服务连接状态" [ref=e8]
+        - generic [ref=e9]: 在线
+    - generic [ref=e10]:
+      - generic [ref=e12]: 待机
+      - generic "asr.final → 声卡首播" [ref=e13]: — ms
+      - generic [ref=e14]: 走近我,或点下方直接提问
+    - generic [ref=e16]:
+      - button "🎤 按住说话" [ref=e17] [cursor=pointer]
+      - textbox "触屏提问:输入问题,回车发送" [ref=e18]
+      - button "⏹" [ref=e19] [cursor=pointer]
+    - generic [ref=e20]: 本设备不进行人脸识别、不存储您的影像与声音,交互数据匿名处理 ｜ 内容由 AI 生成,展品信息以馆方标识为准
+  - generic [ref=e21]:
+    - generic [ref=e22]:
+      - generic [ref=e23]: 华博文明博物馆(演示馆)
+      - generic [ref=e24]: 联动大屏 · scene.cmd 驱动
+    - img [ref=e26]:
+      - generic [ref=e27]: 一层 F1
+      - generic [ref=e28]: 二层 F2
+      - generic: 序厅
+      - generic: 第一展厅·青铜文明
+      - generic: 第二展厅·陶瓷之路
+      - generic: 第三展厅·丝路交流
+      - generic: 数字体验区
+      - generic [ref=e42]: 一层卫生间
+      - generic [ref=e44]: 二层卫生间
+      - generic [ref=e46]: 预约核验处
+      - generic [ref=e48]: 寄存柜
+      - generic [ref=e50]: 服务台
+      - generic [ref=e52]: 直饮水点
+      - generic [ref=e54]: 无障碍电梯
+      - generic [ref=e56]: 文创商店
+      - generic [ref=e58]: 休息区
+      - generic [ref=e60]: 母婴室
+  - contentinfo [ref=e62]:
+    - generic [ref=e63]: 现场模拟
+    - button "👤 观众进入交互区" [ref=e64] [cursor=pointer]
+    - button "🚶 观众离开" [ref=e65] [cursor=pointer]
+    - link "延迟瀑布 T0–T5 ↗" [ref=e66] [cursor=pointer]:
+      - /url: /api/metrics

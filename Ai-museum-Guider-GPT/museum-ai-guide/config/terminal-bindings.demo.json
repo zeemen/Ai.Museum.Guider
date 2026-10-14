@@ -1,0 +1,6 @@
+{
+  "schema": "museum-terminal-registry/1.0",
+  "bindings": [
+    {"terminal_id": "demo-terminal", "museum_id": "demo-museum", "gallery_id": "demo-gallery", "space_id": "demo-space", "version": 1, "default_entity_id": null}
+  ]
+}

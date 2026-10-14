@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/turn-state.schema.json",
+  "title": "Turn State",
+  "description": "Turn-taking Engine 的状态模型契约。12 态为终态模型；W1 只启用 5 态粗投影（见 projection）。对应 B04 Task 013 / B02 §17 + B03 W1。",
+  "type": "object",
+  "required": ["state", "projection", "turn_id", "since_ms"],
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "NO_SPEECH",
+        "USER_STARTING",
+        "USER_SPEAKING",
+        "USER_PAUSING",
+        "USER_FINISHED",
+        "AI_THINKING",
+        "AI_SPEAKING",
+        "USER_BARGE_IN",
+        "AI_INTERRUPTED",
+        "RECOVERING",
+        "ERROR"
+      ],
+      "description": "12 态终态模型。"
+    },
+    "projection": {
+      "type": "string",
+      "enum": ["IDLE", "LISTENING", "THINKING", "SPEAKING", "INTERRUPTED"],
+      "description": "W1 粗投影：Avatar 层只消费这 5 态。W8 起可消费 12 态。"
+    },
+    "turn_id": { "type": "integer", "minimum": 0 },
+    "since_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "进入该状态的时刻（相对会话开始的毫秒数）。"
+    },
+    "reason": {
+      "type": "string",
+      "description": "触发本次状态迁移的事件名。"
+    }
+  }
+}

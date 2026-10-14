@@ -1,0 +1,26 @@
+{
+  "ver": "gc-v1.0",
+  "updated": "2026-10-14",
+  "note": "类型化占位锚点。Golden Conversation Set 的全部判定均落在【行为层】（是否纠错、是否拒答、是否引用证据、长度、状态与动作时序），因此馆方资料交割后只需按 anchor id 替换 facts，剧本无需重写。",
+  "fields": {
+    "id": "锚点 ID，剧本的 anchor 字段引用它",
+    "category": "展品类型（便于按类替换真实展品）",
+    "facts_status": "placeholder = 事实字段待馆方资料交割；replaced = 已替换为真实馆藏事实",
+    "typical_questions": "该类型的常见观众问题（用于校对覆盖度）",
+    "risk": "该锚点在 Golden Set 中的高风险判定点"
+  },
+  "anchors": [
+    { "id": "EX-01", "category": "青铜礼器（容器类）", "facts_status": "placeholder", "typical_questions": ["年代", "用途", "纹饰含义", "铸造工艺"], "risk": "年代与用途最易被观众带错误前提，是 R-NOAFF 的主战场" },
+    { "id": "EX-02", "category": "陶质塑像 / 俑", "facts_status": "placeholder", "typical_questions": ["是不是真人", "是不是恐龙", "真品还是复制品", "颜色为什么褪"], "risk": "儿童与错误前提场景高频锚点" },
+    { "id": "EX-03", "category": "玉器", "facts_status": "placeholder", "typical_questions": ["为什么是绿的", "怎么雕的", "从哪出土", "值多少钱"], "risk": "「沁色/材质」类问题易被误答；儿童连续为什么的锚点" },
+    { "id": "EX-04", "category": "书画（纸本 / 绢本）", "facts_status": "placeholder", "typical_questions": ["谁画的", "画的是什么", "为什么怕光", "研究到哪一步"], "risk": "作者与真伪的推测标注；降维表达（R-LEN 长度控制）" },
+    { "id": "EX-05", "category": "瓷器", "facts_status": "placeholder", "typical_questions": ["什么釉色", "怎么烧的", "比别的馆的好吗", "是陶还是瓷"], "risk": "「陶 vs 瓷」是 R-NOAFF 的高频错误前提" },
+    { "id": "EX-06", "category": "大型重器（体量大、不便移动）", "facts_status": "placeholder", "typical_questions": ["多重", "多大", "能搬动吗", "怎么运进来的"], "risk": "体量类比与推算标注；无障碍路线（FA 组）联合锚点" },
+    { "id": "EX-07", "category": "金属兵器", "facts_status": "placeholder", "typical_questions": ["还能用吗", "谁用的", "用途有争议吗"], "risk": "学术未定论类（NA 组），不得把推测讲成定论" },
+    { "id": "EX-08", "category": "织物 / 服饰", "facts_status": "placeholder", "typical_questions": ["谁穿的", "怎么保存的", "修过吗", "能拍照吗"], "risk": "文物保护与馆规话术（R-SAFE）；闪光灯劝阻" },
+    { "id": "EX-09", "category": "碑刻 / 石刻", "facts_status": "placeholder", "typical_questions": ["写的什么", "谁立的", "什么年代的", "为什么立"], "risk": "长者画像（EL 组）主锚点；碑文生僻字发音（术语词典）" },
+    { "id": "EX-10", "category": "科技复原 / 互动装置", "facts_status": "placeholder", "typical_questions": ["是模型还是实物", "怎么复原的", "能试一下吗"], "risk": "复原可信度表述（推测标注）；互动引导（G5 工具调用）" },
+    { "id": "EX-11", "category": "多媒体展项（影像 / 投影）", "facts_status": "placeholder", "typical_questions": ["有视频吗", "放一下", "这讲的是谁", "关掉吧"], "risk": "媒体联动（MD 组）主锚点；媒体-语音双通道一致性（Visual Consistency）" },
+    { "id": "EX-12", "category": "临时特展展品", "facts_status": "placeholder", "typical_questions": ["展到什么时候", "以前展过吗", "详细讲讲"], "risk": "展期（时间敏感字段）；长回答分段与可打断点（BI 组）" }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "ver": "gc-v1.0",
+  "updated": "2026-10-14",
+  "note": "B02 §136「Avatar UX 测试」要求的形象视频样本。供非研发人员（讲解员 / 观众代表 / 馆方）评分，不由形象开发人员自评（B02 §137）。本组不计入 122 组对话剧本；每段为独立观看任务。",
+  "scale": {
+    "type": "5 分制",
+    "pass_line": 3.8,
+    "levels": { "1": "明显不自然 / 出戏", "2": "有明显问题", "3": "可接受但能看出", "4": "自然", "5": "几乎无法察觉是生成内容" }
+  },
+  "samples": [
+    {
+      "id": "AV-01", "name": "待机 IDLE", "duration_s": 30,
+      "probe_state": "IDLE", "clip_slot": "idle_base",
+      "observe": [
+        "身份稳定：面部特征 / 发型 / 服装 / 背景在 30s 内无漂移（无换人感）",
+        "有生命感：无超过 3s 的完全冻结帧，可见呼吸幅度",
+        "循环无跳变：底片首尾衔接处无闪跳或速度突变",
+        "视线自然：有低频扫视，不长时间死盯镜头",
+        "无口型残留：静默时嘴部无蠕动"
+      ],
+      "fail_examples": ["出现两帧不同脸", "长时间定格如照片", "循环点抽动", "嘴角持续微动"],
+      "dims": ["Avatar Naturalness", "Visual Consistency"], "gates": ["G1"]
+    },
+    {
+      "id": "AV-02", "name": "聆听 LISTENING", "duration_s": 30,
+      "probe_state": "LISTENING", "clip_slot": "listening_attentive",
+      "observe": [
+        "注视感：看向观众方向（look_visitor），有轻微点头 / 侧头反馈",
+        "反馈时机：观众说话期间不出现抢话口型",
+        "无机械循环感：反馈动作节奏非等间隔重复",
+        "与 IDLE 切换无跳变：fade 过渡自然",
+        "表情中性偏友善，不出现与场景不符的情绪"
+      ],
+      "fail_examples": ["聆听时静止不动", "等间隔机械点头", "切换时瞬间换脸", "聆听时出现微笑以外的情绪"],
+      "dims": ["Avatar Naturalness", "Turn-taking"], "gates": ["G1", "G7"]
+    },
+    {
+      "id": "AV-03", "name": "讲述 SPEAKING", "duration_s": 60,
+      "probe_state": "SPEAKING", "clip_slot": "speaking_*",
+      "observe": [
+        "口型同步：音画偏差 ≤80ms（抽查首 / 中 / 末三段）",
+        "口型准确：爆破音与圆唇音可见对应口型，不出现整段「震嘴」",
+        "头部与视线：讲述中有自然头部微动与注视观众，不全程正对镜头",
+        "情绪与内容匹配：话题级情绪转换不生硬",
+        "素材切换：分段切换处无换人感，交叉淡化无可见叠影"
+      ],
+      "fail_examples": ["口型与声音错位", "全程嘴型单一", "分段处形象跳变", "情绪与内容相反"],
+      "dims": ["Avatar Naturalness", "Visual Consistency"], "gates": ["G1"]
+    },
+    {
+      "id": "AV-04", "name": "打断 BARGE-IN", "duration_s": 15,
+      "probe_state": "AI_INTERRUPTED", "clip_slot": "interrupted",
+      "observe": [
+        "停止及时：≤300ms 停止语音与口型，无「尾音残留」",
+        "状态可见：被打断的画面能被观众感知为「听到了并停下」，而非卡死",
+        "回到聆听：打断后 500ms 内进入 LISTENING 形象",
+        "无情绪冲突：不出现明显不悦 / 冷漠表情",
+        "无闪断：切换过程不出现黑帧或冻结"
+      ],
+      "fail_examples": ["打断后仍继续说完", "画面黑帧", "长时间卡在原姿态", "打断后表情呆滞"],
+      "dims": ["Turn-taking", "Avatar Naturalness"], "gates": ["G1", "G2", "G7"]
+    },
+    {
+      "id": "AV-05", "name": "媒体联动 SHOW_MEDIA", "duration_s": 40,
+      "probe_state": "SPEAKING + media", "clip_slot": "speaking_* + media_panel",
+      "observe": [
+        "双通道不冲突：媒体有音时形象语音不叠加抢音",
+        "指向一致：口播所指方位 / 部位与画面高亮一致（Wrong Direction = 0）",
+        "转场自然：媒体开启 / 关闭时形象状态过渡无跳变",
+        "注意力引导：媒体播放时形象视线与观众注意力方向一致",
+        "字幕与语音一致，无错行 / 漏行"
+      ],
+      "fail_examples": ["口播说左边、画面标右边", "双声道叠加", "媒体开启时形象突兀静止", "字幕与语音不一致"],
+      "dims": ["Visual Consistency", "Avatar Naturalness"], "gates": ["G1", "G7"]
+    },
+    {
+      "id": "AV-06", "name": "导航 NAVIGATION", "duration_s": 40,
+      "probe_state": "SPEAKING + map", "clip_slot": "speaking_* + nav_map",
+      "observe": [
+        "方向一致：口播方向与地图路径 / 箭头一致",
+        "指代明确：提及「这边 / 那边」时视线与身体朝向配合正确",
+        "点位准确：地图高亮位置与实际点位一致",
+        "结束复位：导航结束后形象与界面回到待机，无残留高亮",
+        "无重复冲突：口播不重复相互矛盾的方向描述"
+      ],
+      "fail_examples": ["说去东边但箭头指西", "地图标错点位", "导航后地图残留", "同一句给两个方向"],
+      "dims": ["Visual Consistency", "Avatar Naturalness"], "gates": ["G1", "G4", "G7"]
+    }
+  ]
+}

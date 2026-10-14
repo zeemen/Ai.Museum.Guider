@@ -1,0 +1,16 @@
+{
+  "name": "museum-realtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Museum AI Guide —— Realtime Conversation Skeleton（W1 契约先行 / Mock 先行）。对应 B04 Task 001-024 的契约与骨架部分。",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node src/r0-demo.js",
+    "golden": "node src/golden/golden-set.js"
+  },
+  "dependencies": {}
+}

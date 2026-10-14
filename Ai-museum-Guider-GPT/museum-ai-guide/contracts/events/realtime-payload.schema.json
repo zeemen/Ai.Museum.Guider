@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Realtime event payloads v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "user.text"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "audio.frame"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pcm"
+          ],
+          "properties": {
+            "pcm": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12800
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "user.voice_started"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "conversation.stop"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "playback.stopped"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "avatar.state"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "IDLE",
+                "LISTENING",
+                "THINKING",
+                "SPEAKING",
+                "INTERRUPTED"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "turn.state"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "NO_SPEECH",
+                "USER_STARTING",
+                "USER_SPEAKING",
+                "USER_PAUSING",
+                "USER_FINISHED",
+                "AI_SPEAKING",
+                "USER_BARGE_IN"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "asr.partial"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id",
+            "text"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "asr.final"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id",
+            "text"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "speech.segment"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id",
+            "segment_id",
+            "text",
+            "priority",
+            "pause_after_ms"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segment_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "priority": {
+              "enum": [
+                "answer",
+                "explanation"
+              ]
+            },
+            "pause_after_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "speech.audio"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id",
+            "segment_id",
+            "pcm",
+            "sample_rate",
+            "encoding"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segment_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pcm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sample_rate": {
+              "const": 16000
+            },
+            "encoding": {
+              "const": "pcm_s16le"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "speech.finished"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "speech.cancelled"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn_id"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "session.ready"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "mock"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "session.metrics"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metrics"
+          ],
+          "properties": {
+            "metrics": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "payload"
+      ],
+      "properties": {
+        "event": {
+          "const": "error"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

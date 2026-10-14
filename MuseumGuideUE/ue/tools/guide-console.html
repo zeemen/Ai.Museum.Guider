@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字人导览员 · 控制台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1421;color:#dbe8f5;font:14px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:24px;max-width:860px;margin:0 auto}
+h1{font-size:18px;font-weight:600;margin-bottom:4px}
+p.sub{color:#7f97b3;font-size:12px;margin-bottom:16px}
+.panel{background:#111e30;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.panel h2{font-size:13px;color:#7fd3ff;font-weight:600;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{background:#1c3049;color:#dbe8f5;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;transition:.15s}
+button:hover{background:#274767;border-color:#7fd3ff}
+button:active{transform:scale(.97)}
+button.speak{background:#204a3a;border-color:#3ba771}
+button.speak:hover{background:#2a6450;border-color:#5fd69c}
+button.stop{background:#4a2323;border-color:#a75b5b}
+button.stop:hover{background:#653030}
+button.mood.on{background:#3d2f60;border-color:#a88bff}
+input[type=text]{flex:1;min-width:220px;background:#0b1421;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 12px;color:#dbe8f5;font-size:14px}
+input[type=text]:focus{outline:none;border-color:#7fd3ff}
+input.gw{width:220px;background:#0b1421;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 10px;color:#9fc3e0;font-size:12px}
+#log{background:#081018;border-radius:10px;padding:12px 14px;font:12px/1.8 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
+.ok{color:#5fd69c}.err{color:#ff8080}.dim{color:#5d7290}
+.status{display:inline-block;width:10px;height:10px;border-radius:50%;background:#666;margin-right:6px}
+.status.on{background:#5fd69c;box-shadow:0 0 6px #5fd69c}
+</style>
+</head>
+<body>
+<h1>数字人导览员 · 控制台</h1>
+<p class="sub">点按钮 → 指令发到网关 → Unreal 里的数字人会做出对应表情/动作/口型。先启动数字人（一键启动脚本），再使用本页。</p>
+
+<div class="panel">
+  <h2><span class="status" id="stat"></span>连接</h2>
+  <div class="row">
+    <input class="gw" id="gw" value="http://127.0.0.1:8890">
+    <button onclick="ping()">测试连接</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>让 TA 说话（自动口型）</h2>
+  <div class="row">
+    <button class="speak" onclick="say('你好，欢迎来到博物馆，我是今天的导览员，很高兴见到你。')">打招呼</button>
+    <button class="speak" onclick="say('这件青铜器铸造于三千年前，是本馆最重要的馆藏之一。')">介绍展品</button>
+    <button class="speak" onclick="say('前方左手边就是特展厅，请跟我来，我为您带路。')">引路讲解</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="text" placeholder="输入任意一句话，让数字人说出来…" onkeydown="if(event.key==='Enter')sayInput()">
+    <button class="speak" onclick="sayInput()">说出</button>
+    <button class="stop" onclick="stopSpeak()">停止说话</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>表情（mood，一次切一种整体状态）</h2>
+  <div class="row">
+    <button onclick="mood('idle')">待机</button>
+    <button onclick="mood('welcome')">迎宾</button>
+    <button onclick="mood('happy')">愉快</button>
+    <button onclick="mood('curious')">好奇</button>
+    <button onclick="mood('thinking')">思考</button>
+    <button onclick="mood('listening')">聆听</button>
+    <button onclick="mood('concerned')">关切</button>
+    <button onclick="mood('guide')">引路</button>
+    <button onclick="mood('speaking')">讲解</button>
+    <button onclick="mood('farewell')">告别</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>动作（gesture）与视线（gaze）</h2>
+  <div class="row">
+    <button onclick="gesture('nod')">点头</button>
+    <button onclick="gesture('shake')">摇头</button>
+    <button onclick="gesture('wave')">招手</button>
+    <button onclick="gesture('bow')">欠身</button>
+    <button onclick="gesture('point')">指向</button>
+    <button onclick="gesture('present')">引导手势</button>
+    <button onclick="gesture('shrug')">摊手</button>
+    <button onclick="gesture('tilt')">歪头</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button onclick="gaze(0,0)">看镜头</button>
+    <button onclick="gaze(-0.5,0)">看左</button>
+    <button onclick="gaze(0.5,0)">看右</button>
+    <button onclick="gaze(0,-0.3)">看上</button>
+    <button onclick="gaze(0,0.3)">看下</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>消息日志</h2>
+  <div id="log"><span class="dim">等待操作…</span></div>
+</div>
+
+<script>
+var seqN = 1, logEl = document.getElementById('log'), stat = document.getElementById('stat');
+
+function gw() { return document.getElementById('gw').value.replace(/\/$/, ''); }
+function log(msg, cls) {
+  var t = new Date().toTimeString().slice(0, 8);
+  var d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = '[' + t + '] ' + msg;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+/* 中文文本 → 简易音素：按字符切，元音特征映射口型，首尾静音 */
+function visemesFor(text) {
+  var VOWELS = { 'a':'aa','o':'oh','e':'E','i':'ih','u':'ou','ü':'ou','A':'aa','O':'oh' };
+  var seq = ['aa','ih','ou','E','oh','aa','ih'], vi = 0;
+  var vs = [], t = 0, step = 140, chars = Array.from(text);
+  vs.push({ p: 'sil', t0: 0, t1: 120 }); t = 120;
+  for (var i = 0; i < chars.length; i++) {
+    var c = chars[i];
+    var p = VOWELS[c] || (/[bpm]/.test(c) ? 'PP' : 'aa');
+    vs.push({ p: p, t0: t, t1: t + step });
+    t += step;
+  }
+  vs.push({ p: 'sil', t0: t, t1: t + 200 });
+  return { visemes: vs, duration: t + 200 };
+}
+
+function send(type, payload) {
+  var body = { v: 1, proto: 'guide-driver', type: type, id: 'web-' + Date.now(),
+               ts: Date.now(), seq: seqN++, payload: payload };
+  fetch(gw() + '/api/ue/signal', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.ok) log(type + ' → 已送达 UE（接收端 ' + j.delivered + ' 个）', 'ok');
+    else log(type + ' 被拒绝：' + (j.error || JSON.stringify(j)), 'err');
+  }).catch(function (e) {
+    log('发送失败：' + e + '（网关没启动？先用启动脚本把数字人跑起来）', 'err');
+  });
+}
+
+function say(text) {
+  var g = visemesFor(text);
+  log('说话：「' + text + '」（' + g.visemes.length + ' 段口型，' + (g.duration/1000).toFixed(1) + ' 秒）', 'dim');
+  send('speak', { state: 'start', text: text, duration: g.duration, visemes: g.visemes });
+}
+function sayInput() {
+  var el = document.getElementById('text');
+  if (el.value.trim()) say(el.value.trim());
+  el.value = '';
+}
+function stopSpeak() { send('speak', { state: 'stop' }); }
+function mood(name) {
+  send('mood', { name: name });
+  document.querySelectorAll('button.mood').forEach(function (b) { b.classList.remove('on'); });
+}
+function gesture(name) { send('gesture', { name: name }); }
+function gaze(x, y) { send('gaze', { x: x, y: y, headTurn: x * 20 }); }
+
+function ping() {
+  fetch(gw() + '/health').then(function (r) { return r.json(); }).then(function (j) {
+    stat.classList.add('on');
+    log('网关在线：模式 ' + j.mode + '，当前连接 ' + j.clients + ' 个', 'ok');
+  }).catch(function () {
+    stat.classList.remove('on');
+    log('网关不在线——请先运行「启动数字人.command」', 'err');
+  });
+}
+ping();
+setInterval(ping, 5000);
+</script>
+</body>
+</html>

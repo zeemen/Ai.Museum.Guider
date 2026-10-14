@@ -1,0 +1,11 @@
+{
+  "version": "context-policy/0.1",
+  "session_ttl_seconds": 1800,
+  "exhibit_ttl_seconds": 300,
+  "snapshot_retention_seconds": 86400,
+  "max_history": 128,
+  "conversation_turns": 8,
+  "touch_confidence": 1.0,
+  "alias_confidence": 0.9,
+  "minimum_reference_confidence": 0.8
+}

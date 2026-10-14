@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "Guide Driver",
+	"Description": "展馆导览数字人驱动协议 v1 的 UE 侧实现：WebSocket 指令接入、指令校验、语音门控、口型时间轴（ARKit blendshape）、动作与视线分发。逻辑核心在 GuideCore（纯 C++，可独立单测），本模块只做 UE 接线。",
+	"Category": "Digital Human",
+	"CreatedBy": "MuseumGuide",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GuideDriver",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "GuideCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "MetaHuman",
+			"Enabled": true
+		}
+	]
+}

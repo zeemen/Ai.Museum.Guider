@@ -1,0 +1,47 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e5]: AI 数字人 · 演示
+    - generic [ref=e6]: LISTENING
+    - generic "asr.final → 声卡首播" [ref=e7]: 首音 8 ms
+  - generic [ref=e9]:
+    - generic [ref=e10]:
+      - generic [ref=e11]: 华博文明博物馆(演示馆)
+      - generic [ref=e12]: 联动大屏
+    - img [ref=e14]:
+      - generic [ref=e15]: 一层 F1
+      - generic [ref=e16]: 二层 F2
+      - generic: 序厅
+      - generic: 第一展厅·青铜文明
+      - generic: 第二展厅·陶瓷之路
+      - generic: 第三展厅·丝路交流
+      - generic: 数字体验区
+      - generic [ref=e30]: 一层卫生间
+      - generic [ref=e32]: 二层卫生间
+      - generic [ref=e34]: 预约核验处
+      - generic [ref=e36]: 寄存柜
+      - generic [ref=e38]: 服务台
+      - generic [ref=e40]: 直饮水点
+      - generic [ref=e42]: 无障碍电梯
+      - generic [ref=e44]: 文创商店
+      - generic [ref=e46]: 休息区
+      - generic [ref=e48]: 母婴室
+    - generic [ref=e63]:
+      - heading "🏺 四羊方尊(复制品)" [level=3] [ref=e64]
+      - generic [ref=e65]: 商代晚期 · 第一展厅·青铜文明
+      - paragraph [ref=e66]: 商代晚期青铜礼器的巅峰之作,四角各铸一只卷角羊首。
+      - list [ref=e67]:
+        - listitem [ref=e68]: 四角卷角羊首与器身一体铸成
+        - listitem [ref=e69]: 分铸法与合铸法结合的巅峰工艺
+        - listitem [ref=e70]: 原件为国家一级文物
+  - contentinfo [ref=e50]:
+    - generic [ref=e51]:
+      - button "👤 进入交互区" [active] [ref=e52] [cursor=pointer]
+      - button "🚶 离开" [ref=e53] [cursor=pointer]
+      - button "🎤 按住说话" [ref=e54] [cursor=pointer]
+      - button "⏹ 打断" [ref=e55] [cursor=pointer]
+    - textbox "触屏兜底:输入问题,回车发送(如:四羊方尊的故事)" [ref=e57]
+    - generic [ref=e58]:
+      - button "开放时间是几点" [ref=e59] [cursor=pointer]
+      - button "门票怎么买" [ref=e60] [cursor=pointer]
+      - button "卫生间在哪里" [ref=e61] [cursor=pointer]
+      - button "镇馆之宝是什么" [ref=e62] [cursor=pointer]

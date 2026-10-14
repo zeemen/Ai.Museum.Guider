@@ -1,0 +1,1004 @@
+{
+  "sources": [
+    {
+      "source_id": "demo-source",
+      "title": "虚构开发演示资料（非真实馆藏）",
+      "source_type": "demo",
+      "authority": "A7",
+      "citation": "本仓库演示夹具，不可用于事实问答",
+      "rights": "仅供本地开发演示",
+      "review_status": "approved",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "demo-exhibit-01",
+      "name": "演示展品01（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品01",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-02",
+      "name": "演示展品02（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品02",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-03",
+      "name": "演示展品03（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品03",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-04",
+      "name": "演示展品04（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品04",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-05",
+      "name": "演示展品05（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品05",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-06",
+      "name": "演示展品06（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品06",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-07",
+      "name": "演示展品07（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品07",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-08",
+      "name": "演示展品08（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品08",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-09",
+      "name": "演示展品09（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品09",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-10",
+      "name": "演示展品10（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品10",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-11",
+      "name": "演示展品11（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品11",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-12",
+      "name": "演示展品12（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品12",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-13",
+      "name": "演示展品13（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品13",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-14",
+      "name": "演示展品14（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品14",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-15",
+      "name": "演示展品15（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品15",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-16",
+      "name": "演示展品16（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品16",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-17",
+      "name": "演示展品17（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品17",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-18",
+      "name": "演示展品18（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品18",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-19",
+      "name": "演示展品19（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品19",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-20",
+      "name": "演示展品20（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品20",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-21",
+      "name": "演示展品21（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品21",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-22",
+      "name": "演示展品22（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品22",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-23",
+      "name": "演示展品23（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品23",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-24",
+      "name": "演示展品24（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品24",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-25",
+      "name": "演示展品25（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品25",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-26",
+      "name": "演示展品26（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品26",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-27",
+      "name": "演示展品27（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品27",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-28",
+      "name": "演示展品28（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品28",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-29",
+      "name": "演示展品29（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品29",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-30",
+      "name": "演示展品30（非馆藏）",
+      "entity_type": "exhibit",
+      "aliases": [
+        "样品30",
+        "演示器物"
+      ],
+      "source_ids": [
+        "demo-source"
+      ]
+    }
+  ],
+  "exhibits": [
+    {
+      "entity_id": "demo-exhibit-01",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-01",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-02",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-02",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-03",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-03",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-04",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-04",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-05",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-05",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-06",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-06",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-07",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-07",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-08",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-08",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-09",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-09",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-10",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-10",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-11",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-11",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-12",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-12",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-13",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-13",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-14",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-14",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-15",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-15",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-16",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-16",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-17",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-17",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-18",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-18",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-19",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-19",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-20",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-20",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-21",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-21",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-22",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-22",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-23",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-23",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-24",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-24",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-25",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-25",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-26",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-26",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-27",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-27",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-28",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-28",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-29",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-29",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    },
+    {
+      "entity_id": "demo-exhibit-30",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "inventory_number": "DEMO-30",
+      "period": "演示信息，未作年代认定",
+      "materials": [
+        "演示材料"
+      ],
+      "description": "仅用于测试导入、别名和短讲解，不是馆藏事实。",
+      "source_ids": [
+        "demo-source"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term_id": "demo-term",
+      "canonical": "演示术语",
+      "aliases": [
+        "示例术语"
+      ],
+      "pronunciation": "yǎn shì shù yǔ",
+      "definition": "本条仅用于测试术语注册，不属于博物馆术语解释。",
+      "source_ids": [
+        "demo-source"
+      ]
+    }
+  ],
+  "packs": [
+    {
+      "pack_id": "demo-pack-01",
+      "entity_id": "demo-exhibit-01",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品01"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-02",
+      "entity_id": "demo-exhibit-02",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品02"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-03",
+      "entity_id": "demo-exhibit-03",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品03"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-04",
+      "entity_id": "demo-exhibit-04",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品04"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-05",
+      "entity_id": "demo-exhibit-05",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品05"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-06",
+      "entity_id": "demo-exhibit-06",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品06"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-07",
+      "entity_id": "demo-exhibit-07",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品07"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-08",
+      "entity_id": "demo-exhibit-08",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品08"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-09",
+      "entity_id": "demo-exhibit-09",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品09"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "pack_id": "demo-pack-10",
+      "entity_id": "demo-exhibit-10",
+      "language": "zh-CN",
+      "version": 1,
+      "identity_short": "这是虚构的开发演示展品，不是真实馆藏。",
+      "explanation_15s": "这件演示展品用于检查讲解链路。这里没有真实年代和出土地点的信息。",
+      "explanation_45s": "这是一条用于测试数字馆员讲解流程的演示内容。您可以检查回答、字幕和后续提问的交互。所有名称和编号均为开发夹具，不能据此推断真实文物的年代、材料或历史背景。",
+      "pronunciation": {
+        "展品": "zhǎn pǐn"
+      },
+      "asr_aliases": [
+        "样品10"
+      ],
+      "source_ids": [
+        "demo-source"
+      ],
+      "review_status": "approved"
+    }
+  ]
+}

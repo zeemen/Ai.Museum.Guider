@@ -1,0 +1,199 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "museum-answer-plan/1.0"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "focus": {
+      "enum": [
+        "material",
+        "period",
+        "color",
+        "function",
+        "discovery_location"
+      ]
+    },
+    "direct_answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "facts": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "predicate": {
+            "enum": [
+              "material",
+              "period",
+              "color",
+              "function",
+              "discovery_location"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            }
+          }
+        },
+        "required": [
+          "predicate",
+          "value",
+          "evidence_ids"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "CONFIRMED",
+            "PARTIAL",
+            "INFERRED",
+            "UNKNOWN",
+            "CONFLICT"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          }
+        },
+        "support_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "status",
+        "evidence_ids",
+        "support_score",
+        "policy_version"
+      ]
+    },
+    "fallback": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "max_duration_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 45000
+    },
+    "avoid_topics": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "material",
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "question",
+    "entity_id",
+    "focus",
+    "direct_answer",
+    "facts",
+    "evidence",
+    "fallback",
+    "max_duration_ms",
+    "avoid_topics"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "status": {
+                "not": {
+                  "const": "CONFIRMED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direct_answer": {
+            "type": "null"
+          },
+          "facts": {
+            "maxItems": 0
+          },
+          "fallback": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "direct_answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "facts": {
+            "minItems": 1
+          },
+          "fallback": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/agent/answer-plan.schema.json"
+}

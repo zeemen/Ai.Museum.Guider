@@ -1,0 +1,6 @@
+UPDATE guide_faq SET variants = ARRAY['馆里有什么','有什么展览','介绍下这个馆','主要看什么','有什么好看的','全馆概览','这馆是干什么的','馆里都看什么']::text[], updated_at = now() WHERE faq_key = 'faq-overview';
+UPDATE guide_faq SET variants = ARRAY['寄存处在哪','有寄存柜吗','包放哪里','行李放哪','包可以放哪','放包的地方','哪里放包','小包能存吗']::text[], updated_at = now() WHERE faq_key = 'faq-locker';
+UPDATE guide_faq SET variants = ARRAY['有人工讲解吗','讲解服务','有导游吗','需要讲解','有讲解服务吗','跟着谁看','有人带着看吗']::text[], updated_at = now() WHERE faq_key = 'faq-guide-service';
+UPDATE guide_faq SET variants = ARRAY['四羊方尊的故事','四羊方尊怎么来的','方尊被发现','讲讲方尊的来历','方尊的故事','方尊背后','方尊背后的故事','讲讲方尊','方尊来历','为什么要修']::text[], updated_at = now() WHERE faq_key = 'faq-exh-A12-story';
+UPDATE guide_faq SET variants = ARRAY['半小时怎么逛','时间不够','只有二十分钟','精华路线','赶时间','时间紧怎么逛','时间不多怎么逛','快一点的路线','时间紧张','怎么快速看完']::text[], updated_at = now() WHERE faq_key = 'faq-route-express';
+UPDATE guide_faq SET variants = ARRAY['楼层分布','二层怎么走','怎么上二楼','展厅在哪层','导览图','第一展厅在哪','怎么上楼','二层怎么上去','上二楼怎么走','坐电梯上二楼']::text[], updated_at = now() WHERE faq_key = 'faq-floor';

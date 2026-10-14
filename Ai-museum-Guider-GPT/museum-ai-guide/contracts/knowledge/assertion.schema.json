@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "assertion_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "predicate": {
+      "enum": [
+        "material",
+        "period",
+        "color",
+        "function",
+        "discovery_location"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "\\S"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "source_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chunk_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "relation": {
+      "enum": [
+        "direct",
+        "inferred"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "approved",
+        "rejected"
+      ]
+    }
+  },
+  "required": [
+    "assertion_id",
+    "entity_id",
+    "predicate",
+    "value",
+    "source_id",
+    "source_version",
+    "chunk_id",
+    "quote",
+    "relation",
+    "review_status"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/knowledge/assertion.schema.json"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/agent/skill-result.schema.json",
+  "title": "Skill Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "skill_id", "status", "speech_plan", "avatar_plan", "actions", "context_updates"],
+  "properties": {
+    "schema": {"const": "museum-skill-result/1.0"},
+    "skill_id": {"type": "string"},
+    "status": {"enum": ["SUCCESS", "PARTIAL_SUCCESS", "NEED_CLARIFICATION", "NO_EVIDENCE", "TOOL_FAILED", "NOT_ALLOWED", "UNSUPPORTED", "ERROR"]},
+    "speech_plan": {"$ref": "../speech/speech-plan.schema.json"},
+    "avatar_plan": {"type": "object"},
+    "ui_plan": {"type": ["object", "null"]},
+    "actions": {"type": "array", "items": {"type": "object"}},
+    "evidence": {"type": ["object", "null"]},
+    "follow_up": {"type": ["object", "null"]},
+    "context_updates": {"type": "array", "items": {"type": "object"}},
+    "metrics": {"type": "object", "default": {}}
+  }
+}

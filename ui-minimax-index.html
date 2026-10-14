@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识库与 RAG 架构 - 可视化</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .layer { 
+    background: white; 
+    border-radius: 12px; 
+    padding: 20px; 
+    margin-bottom: 16px;
+    border-left: 4px solid;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .layer-1 { border-left-color: #2E5C8A; }
+  .layer-2 { border-left-color: #4A7BA8; }
+  .layer-3 { border-left-color: #F4A261; }
+  .layer-4 { border-left-color: #10B981; }
+  .layer-5 { border-left-color: #8B5CF6; }
+  .arrow { 
+    text-align: center; 
+    color: #94a3b8; 
+    font-size: 24px; 
+    margin: 4px 0;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    transition: all .2s;
+  }
+  .step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .metric-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .data-flow {
+    background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .nav-tab { padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; font-size: 14px; color: #6B7280; }
+  .nav-tab:hover { color: #2E5C8A; }
+  .nav-tab.active { color: #2E5C8A; border-bottom-color: #2E5C8A; font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+</style>
+</head>
+<body class="bg-slate-50">
+
+<header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold" style="background:#2E5C8A">RAG</div>
+      <div>
+        <h1 class="text-base font-semibold">知识库与 RAG 架构可视化</h1>
+        <p class="text-xs text-slate-500">v1.0 · 5 层架构 · 12 模块 · 60+ 指标</p>
+      </div>
+    </div>
+    <div class="text-xs text-slate-500">配套文档：知识库RAG架构详细设计_v1.0.md</div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 flex gap-1 border-t border-slate-200">
+    <div class="nav-tab active" data-tab="arch">🏗️ 5 层架构</div>
+    <div class="nav-tab" data-tab="dataflow">📊 数据流</div>
+    <div class="nav-tab" data-tab="latency">⏱️ 时延预算</div>
+    <div class="nav-tab" data-tab="coldstart">🚀 冷启动</div>
+    <div class="nav-tab" data-tab="metrics">📈 监控指标</div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-8">
+
+  <!-- 5 层架构 -->
+  <section id="arch" class="section active">
+    
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-2">🏗️ 5 层 RAG 架构</h2>
+      <p class="text-sm text-blue-100">从数据采集到答案生成，端到端完整链路</p>
+    </div>
+
+    <!-- L1 接入层 -->
+    <div class="layer layer-1">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-lg">L1 接入层 (Ingestion)</h3>
+        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">数据入口</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-3">多源异构数据接入，覆盖展馆运营全场景</p>
+      <div class="grid grid-cols-6 gap-2">
+        <div class="step-card text-xs">📄 PDF/Word</div>
+        <div class="step-card text-xs">🖼️ 图片 OCR</div>
+        <div class="step-card text-xs">🎬 音视频</div>
+        <div class="step-card text-xs">🌐 网页爬取</div>
+        <div class="step-card text-xs">📚 百科 API</div>
+        <div class="step-card text-xs">✏️ 运营编辑</div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <!-- L2 处理层 -->
+    <div class="layer layer-2">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-lg">L2 处理层 (Processing)</h3>
+        <span class="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded">数据加工</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-3">OCR 解析 → 智能切片 → Embedding → 质量评分</p>
+      <div class="grid grid-cols-6 gap-2">
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">🔍</div>
+          <div>OCR 解析</div>
+          <div class="text-slate-400 text-xs">PaddleOCR</div>
+        </div>
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">✂️</div>
+          <div>语义切片</div>
+          <div class="text-slate-400 text-xs">512 token</div>
+        </div>
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">🏷️</div>
+          <div>元数据</div>
+          <div class="text-slate-400 text-xs">实体标注</div>
+        </div>
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">🧹</div>
+          <div>清洗</div>
+          <div class="text-slate-400 text-xs">去噪/标准化</div>
+        </div>
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">🎯</div>
+          <div>Embedding</div>
+          <div class="text-slate-400 text-xs">BGE-M3</div>
+        </div>
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">⭐</div>
+          <div>质量评分</div>
+          <div class="text-slate-400 text-xs">≥ 0.6 入库</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <!-- L3 存储层 -->
+    <div class="layer layer-3">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-lg">L3 存储层 (Storage)</h3>
+        <span class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">数据底座</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-3">向量库 + 关系库 + 缓存 + 对象存储 4 级存储</p>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🧊</div>
+          <div class="font-medium text-sm">向量库 (Milvus)</div>
+          <div class="text-xs text-slate-500 mt-1">HNSW 索引<br>亿级向量<br>检索 &lt; 100ms</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🐘</div>
+          <div class="font-medium text-sm">关系库 (PostgreSQL)</div>
+          <div class="text-xs text-slate-500 mt-1">知识库元数据<br>FAQ 表<br>反馈表</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">⚡</div>
+          <div class="font-medium text-sm">缓存 (Redis)</div>
+          <div class="text-xs text-slate-500 mt-1">3 级缓存<br>命中率 70%<br>10ms 响应</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">📦</div>
+          <div class="font-medium text-sm">对象存储 (OSS)</div>
+          <div class="text-xs text-slate-500 mt-1">原始文件<br>图片/视频<br>解析中间结果</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <!-- L4 检索层 -->
+    <div class="layer layer-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-lg">L4 检索层 (Retrieval) ⭐ 核心</h3>
+        <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">精度关键</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-3">多路召回 → 融合 → Rerank → 过滤</p>
+      <div class="grid grid-cols-5 gap-2">
+        <div class="step-card text-xs">
+          <div class="text-base mb-1">✏️</div>
+          <div>Query 改写</div>
+          <div class="text-slate-400 text-xs">+实体增强</div>
+        </div>
+        <div class="step-card text-xs" style="background:#dbeafe">
+          <div class="text-base mb-1">🧊</div>
+          <div>向量召回</div>
+          <div class="text-slate-400 text-xs">Top 50</div>
+        </div>
+        <div class="step-card text-xs" style="background:#dbeafe">
+          <div class="text-base mb-1">🔤</div>
+          <div>BM25 召回</div>
+          <div class="text-slate-400 text-xs">Top 30</div>
+        </div>
+        <div class="step-card text-xs" style="background:#dbeafe">
+          <div class="text-base mb-1">⭐</div>
+          <div>FAQ 召回</div>
+          <div class="text-slate-400 text-xs">Top 5</div>
+        </div>
+        <div class="step-card text-xs" style="background:#d1fae5">
+          <div class="text-base mb-1">🔀</div>
+          <div>RRF 融合</div>
+          <div class="text-slate-400 text-xs">→ Top 30</div>
+        </div>
+        <div class="step-card text-xs" style="background:#fed7aa">
+          <div class="text-base mb-1">🎯</div>
+          <div>Rerank</div>
+          <div class="text-slate-400 text-xs">BGE-Reranker</div>
+        </div>
+        <div class="step-card text-xs" style="background:#fed7aa">
+          <div class="text-base mb-1">🔍</div>
+          <div>过滤</div>
+          <div class="text-slate-400 text-xs">质量/敏感/多样</div>
+        </div>
+        <div class="step-card text-xs" style="background:#fed7aa">
+          <div class="text-base mb-1">📋</div>
+          <div>Prompt 构造</div>
+          <div class="text-slate-400 text-xs">角色化</div>
+        </div>
+        <div class="step-card text-xs" style="background:#f1f5f9">
+          <div class="text-base mb-1">📤</div>
+          <div>送 LLM</div>
+          <div class="text-slate-400 text-xs">Top 8 切片</div>
+        </div>
+        <div class="step-card text-xs" style="background:#f1f5f9;opacity:0.5">
+          <div class="text-base mb-1">⏱️</div>
+          <div>总延迟</div>
+          <div class="text-slate-400 text-xs">&lt; 800ms</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <!-- L5 生成层 -->
+    <div class="layer layer-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-lg">L5 生成层 (Generation)</h3>
+        <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">答案产出</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-3">LLM 推理 + 流式输出 + 质量控制</p>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🤖</div>
+          <div class="font-medium text-sm">LLM 推理</div>
+          <div class="text-xs text-slate-500 mt-1">Qwen2.5-72B<br>DeepSeek-V3<br>边缘 7B</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🌊</div>
+          <div class="font-medium text-sm">流式输出</div>
+          <div class="text-xs text-slate-500 mt-1">首 token &lt; 500ms<br>边生成边播放</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🛡️</div>
+          <div class="font-medium text-sm">安全过滤</div>
+          <div class="text-xs text-slate-500 mt-1">敏感词<br>幻觉检测<br>答案溯源</div>
+        </div>
+        <div class="metric-box">
+          <div class="text-2xl mb-1">🎭</div>
+          <div class="font-medium text-sm">角色化</div>
+          <div class="text-xs text-slate-500 mt-1">小博/李白<br>爱因斯坦<br>风格一致</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据流 -->
+  <section id="dataflow" class="section">
+    <div class="bg-gradient-to-r from-orange-500 to-pink-600 text-white rounded-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-2">📊 端到端数据流</h2>
+      <p class="text-sm text-orange-100">从用户提问到答案输出，完整时序</p>
+    </div>
+
+    <div class="data-flow">
+      <h3 class="font-semibold mb-3">🟢 用户提问时（实时）</h3>
+      <div class="bg-white rounded-lg p-4 text-sm font-mono">
+<pre>用户问题 → 端侧 SDK
+  ↓
+[1] Query 改写（30ms）
+  ↓
+[2] Embedding（80ms）
+  ↓
+[3] 多路召回：向量 / BM25 / FAQ（150ms）
+  ↓
+[4] RRF 融合（20ms）
+  ↓
+[5] Rerank（150ms）
+  ↓
+[6] 过滤：质量/敏感/多样（30ms）
+  ↓
+[7] Prompt 构造（30ms）
+  ↓
+[8] LLM 首 token（400ms）
+  ↓
+[9] LLM 流式输出（600ms）
+  ↓
+[10] 后处理 + 安全过滤（50ms）
+  ↓
+[11] TTS 合成（200ms）
+  ↓
+[12] Audio2Face 驱动（50ms）
+  ↓
+端侧播放 + 数字人说话 ⏱️ 总计 ~1.8s</pre>
+      </div>
+    </div>
+
+    <div class="data-flow" style="background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%)">
+      <h3 class="font-semibold mb-3">🔵 知识入库时（异步）</h3>
+      <div class="bg-white rounded-lg p-4 text-sm font-mono">
+<pre>展品资料（PDF/Word/图片）
+  ↓
+[1] 文件上传 + 病毒扫描 + 去重
+  ↓
+[2] OCR 解析（PaddleOCR / Unstructured）
+  ↓
+[3] 数据清洗（去广告/标准化/实体识别）
+  ↓
+[4] 质量评分（≥ 0.6 入库，< 0.8 进审核）
+  ↓
+[5] 语义切片（512 token + 64 overlap）
+  ↓
+[6] 元数据标注（朝代/位置/类别）
+  ↓
+[7] Embedding（BGE-M3, 1024 维）
+  ↓
+[8] 写入 Milvus（向量 + BM25 索引）
+  ↓
+[9] 写入 PostgreSQL（结构化数据）
+  ↓
+[10] 失效 Redis 缓存
+  ↓
+[11] 异步通知运营人员 ✅ 入库完成</pre>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mt-6">
+      <div class="bg-white rounded-lg p-4 border">
+        <div class="text-2xl mb-2">⚡</div>
+        <div class="font-medium">实时路径</div>
+        <div class="text-xs text-slate-500 mt-1">用户提问 → 答案，&lt; 2s</div>
+      </div>
+      <div class="bg-white rounded-lg p-4 border">
+        <div class="text-2xl mb-2">📥</div>
+        <div class="font-medium">入库路径</div>
+        <div class="text-xs text-slate-500 mt-1">文档上传 → 入库，&lt; 5min</div>
+      </div>
+      <div class="bg-white rounded-lg p-4 border">
+        <div class="text-2xl mb-2">🔄</div>
+        <div class="font-medium">更新路径</div>
+        <div class="text-xs text-slate-500 mt-1">FAQ 实时 / 切片 5min</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 时延预算 -->
+  <section id="latency" class="section">
+    <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-2">⏱️ 时延预算</h2>
+      <p class="text-sm text-green-100">端到端目标 P95 &lt; 1.5s，每个环节严格控时</p>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+      <h3 class="font-semibold mb-4">单次问答时延分配（毫秒）</h3>
+      <div class="space-y-3">
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>① Query 改写</span>
+            <span class="text-slate-500">30 / 50 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-blue-400" style="width:1.5%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>② Embedding</span>
+            <span class="text-slate-500">80 / 100 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-blue-400" style="width:4%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>③ 多路召回</span>
+            <span class="text-slate-500">150 / 200 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-green-400" style="width:7.5%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>④ Rerank</span>
+            <span class="text-slate-500">150 / 200 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-orange-400" style="width:7.5%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>⑤ 过滤 + Prompt</span>
+            <span class="text-slate-500">60 / 100 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-purple-400" style="width:3%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>⑥ LLM 首 token</span>
+            <span class="text-slate-500">400 / 500 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-pink-500" style="width:20%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>⑦ LLM 完整生成</span>
+            <span class="text-slate-500">600 / 800 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-pink-500" style="width:30%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>⑧ TTS + 驱动</span>
+            <span class="text-slate-500">250 / 300 ms</span>
+          </div>
+          <div class="h-6 bg-slate-100 rounded relative overflow-hidden">
+            <div class="h-full bg-cyan-400" style="width:12.5%"></div>
+          </div>
+        </div>
+        <div class="pt-3 border-t-2 border-slate-300">
+          <div class="flex justify-between text-base font-semibold">
+            <span>📊 端到端总延迟</span>
+            <span class="text-green-600">1720 / 2050 ms</span>
+          </div>
+          <div class="h-8 bg-slate-200 rounded mt-2 relative overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-green-400 to-emerald-500" style="width:86%"></div>
+            <div class="absolute inset-0 flex items-center justify-center text-xs font-medium text-white">
+              P95 = 1.72s ✅ 目标 1.5s ⚠️ 略超
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mt-6">
+      <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="text-2xl font-bold text-green-700">P50</div>
+        <div class="text-sm text-slate-600">1.2s</div>
+      </div>
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <div class="text-2xl font-bold text-yellow-700">P95</div>
+        <div class="text-sm text-slate-600">1.72s（目标 1.5s）</div>
+      </div>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="text-2xl font-bold text-red-700">P99</div>
+        <div class="text-sm text-slate-600">2.5s</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 冷启动 -->
+  <section id="coldstart" class="section">
+    <div class="bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-2">🚀 冷启动方案</h2>
+      <p class="text-sm text-purple-100">新展馆 1 周内上线，模板化快速部署</p>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+      <div class="grid grid-cols-7 gap-2 mb-4">
+        <div class="bg-blue-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-blue-700">D1</div>
+          <div class="text-xs">爬取资料</div>
+        </div>
+        <div class="bg-blue-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-blue-700">D2</div>
+          <div class="text-xs">爬取资料</div>
+        </div>
+        <div class="bg-orange-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-orange-700">D3</div>
+          <div class="text-xs">导入 FAQ</div>
+        </div>
+        <div class="bg-orange-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-orange-700">D4</div>
+          <div class="text-xs">核心展品</div>
+        </div>
+        <div class="bg-green-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-green-700">D5</div>
+          <div class="text-xs">入库测试</div>
+        </div>
+        <div class="bg-green-100 rounded p-3 text-center">
+          <div class="text-2xl font-bold text-green-700">D6</div>
+          <div class="text-xs">调优</div>
+        </div>
+        <div class="bg-purple-100 rounded p-3 text-center border-2 border-purple-500">
+          <div class="text-2xl font-bold text-purple-700">D7</div>
+          <div class="text-xs">上线 🎉</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mt-6">
+        <div class="border rounded-lg p-4">
+          <h4 class="font-medium mb-2">📋 通用模板（开箱即用）</h4>
+          <ul class="text-sm space-y-1 text-slate-600">
+            <li>✅ 50+ 通用 FAQ（开馆时间/票务/导览）</li>
+            <li>✅ 参观须知模板</li>
+            <li>✅ 应急处理话术</li>
+            <li>✅ 多语种欢迎语</li>
+            <li>✅ 默认剧本库</li>
+          </ul>
+        </div>
+        <div class="border rounded-lg p-4">
+          <h4 class="font-medium mb-2">🏛️ 行业模板</h4>
+          <ul class="text-sm space-y-1 text-slate-600">
+            <li>✅ 博物馆通用讲解模板</li>
+            <li>✅ 科技馆科普模板</li>
+            <li>✅ 企业展厅模板</li>
+            <li>✅ 历史文化馆模板</li>
+            <li>✅ 儿童馆趣味模板</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <h4 class="font-medium text-yellow-900 mb-2">🎯 冷启动数据要求</h4>
+        <div class="grid grid-cols-4 gap-4 text-sm">
+          <div>
+            <div class="text-2xl font-bold text-yellow-700">50+</div>
+            <div class="text-xs text-slate-600">FAQ 条数</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-yellow-700">20+</div>
+            <div class="text-xs text-slate-600">核心展品</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-yellow-700">100+</div>
+            <div class="text-xs text-slate-600">知识切片</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-yellow-700">3</div>
+            <div class="text-xs text-slate-600">基础剧本</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 监控指标 -->
+  <section id="metrics" class="section">
+    <div class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-2">📈 监控指标体系</h2>
+      <p class="text-sm text-cyan-100">从覆盖到质量，6 维 30+ 核心指标</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">📊</div>
+        <h3 class="font-semibold mb-2">覆盖率</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• 知识覆盖率 ≥ 80%</li>
+          <li>• 未回答问题率 ≤ 5%</li>
+          <li>• FAQ 命中率 ≥ 30%</li>
+          <li>• 多语种覆盖 = 100%</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">🎯</div>
+        <h3 class="font-semibold mb-2">准确率</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• Top1 准确率 ≥ 95%</li>
+          <li>• 召回率@5 ≥ 90%</li>
+          <li>• 召回率@10 ≥ 98%</li>
+          <li>• 答案溯源率 = 100%</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">⏱️</div>
+        <h3 class="font-semibold mb-2">性能</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• 检索 P50 < 200ms</li>
+          <li>• 检索 P95 < 500ms</li>
+          <li>• Embedding < 100ms</li>
+          <li>• Rerank < 200ms</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">😊</div>
+        <h3 class="font-semibold mb-2">满意度</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• 评分均值 ≥ 4.5/5</li>
+          <li>• 👍 占比 ≥ 70%</li>
+          <li>• 👎 占比 ≤ 5%</li>
+          <li>• 主动反馈率 ≥ 10%</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">🔄</div>
+        <h3 class="font-semibold mb-2">运营</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• 文档总数 (动态)</li>
+          <li>• 切片总数 (动态)</li>
+          <li>• 周更新次数 (动态)</li>
+          <li>• 知识陈旧率 ≤ 5%</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-3xl mb-2">🛡️</div>
+        <h3 class="font-semibold mb-2">安全</h3>
+        <ul class="text-sm space-y-1.5 text-slate-600">
+          <li>• 敏感词拦截 = 100%</li>
+          <li>• 幻觉率 ≤ 2%</li>
+          <li>• 答案合规率 = 100%</li>
+          <li>• 数据本地化 = 100%</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm mt-6">
+      <h3 class="font-semibold mb-4">🚨 自动巡检（每日）</h3>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="border rounded-lg p-3">
+          <div class="font-medium mb-1">📊 未覆盖问题</div>
+          <div class="text-xs text-slate-500">阈值：单日新增 &gt; 50</div>
+        </div>
+        <div class="border rounded-lg p-3">
+          <div class="font-medium mb-1">📉 准确率下降</div>
+          <div class="text-xs text-slate-500">阈值：&lt; 0.9</div>
+        </div>
+        <div class="border rounded-lg p-3">
+          <div class="font-medium mb-1">⏰ 知识陈旧</div>
+          <div class="text-xs text-slate-500">阈值：30 天未更新</div>
+        </div>
+        <div class="border rounded-lg p-3">
+          <div class="font-medium mb-1">⚠️ 低质量切片</div>
+          <div class="text-xs text-slate-500">阈值：&gt; 100</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+  数字人展馆导览 · 知识库与 RAG 架构 v1.0 · 配套详细设计文档
+</footer>
+
+<script>
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>

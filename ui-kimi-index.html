@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>展馆导览数字人 · UI/UX 线框图（终端界面 + 运营后台）</title>
+<style>
+:root{
+  --ink:#33424F; --line:#C3CDD6; --fill:#EDF1F5; --fill2:#E2E8EE;
+  --accent:#F2994A; --blue:#2B6C8C; --bg:#F7F9FB; --ok:#4CAF7D; --mut:#7A8A99;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+#side{position:fixed;left:0;top:0;bottom:0;width:236px;background:#fff;border-right:1px solid var(--fill2);overflow-y:auto;padding:16px 0;z-index:100}
+#side .logo{font-weight:700;font-size:15px;padding:0 18px 12px;border-bottom:1px solid var(--fill2);margin-bottom:8px}
+#side .logo small{display:block;font-weight:400;color:var(--mut);font-size:11px;margin-top:2px}
+#side .grp{font-size:11px;color:var(--mut);padding:12px 18px 4px;letter-spacing:1px}
+#side a{display:block;padding:5px 18px;font-size:12.5px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+#side a:hover{background:var(--fill)}
+#side a.act{border-left-color:var(--accent);background:#FDF3E8;color:var(--blue);font-weight:600}
+#main{margin-left:236px;padding:32px 40px 120px;max-width:1200px}
+section{margin-bottom:72px;scroll-margin-top:20px}
+h1{font-size:24px;margin-bottom:6px}
+h2{font-size:19px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+h2 .tag{font-size:11px;font-weight:400;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px}
+h2 .tag.orange{background:var(--accent)}
+.purpose{color:var(--mut);font-size:12.5px;margin-bottom:16px}
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.wf{border:2.5px solid var(--ink);background:#fff;position:relative;border-radius:6px;overflow:hidden;flex-shrink:0}
+.box{background:var(--fill);border:1.5px dashed #9FB0BE;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:11px;text-align:center;line-height:1.5}
+.bar{height:8px;background:var(--fill2);border-radius:4px}
+.chip{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;background:#fff;white-space:nowrap}
+.chip.on{border-color:var(--accent);color:var(--accent);background:#FDF3E8}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:8px;padding:5px 12px;font-size:11px;background:#fff;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.n{position:absolute;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:6;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.n.b{background:var(--blue)}
+.imgx{background:
+  linear-gradient(to top right,transparent 48.5%,#B8C4CE 49.5%,#B8C4CE 50.5%,transparent 51.5%),
+  linear-gradient(to bottom right,transparent 48.5%,#B8C4CE 49.5%,#B8C4CE 50.5%,transparent 51.5%),var(--fill);
+  border:1.5px dashed #9FB0BE}
+.term{width:302px;height:556px;border-radius:22px;border-width:3px;display:flex;flex-direction:column}
+.tbar{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:10px;color:var(--mut);border-bottom:1px solid var(--fill2);background:#fff;z-index:3}
+.aibadge{background:var(--blue);color:#fff;font-size:9px;padding:2px 7px;border-radius:4px;font-weight:600;letter-spacing:.5px}
+.stage{flex:1;position:relative;background:linear-gradient(180deg,#FCFDFE 0%,#EFF4F8 100%);overflow:hidden}
+.char{position:absolute;left:50%;transform:translateX(-50%);width:150px;border:2px dashed #9FB0BE;background:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:10.5px;text-align:center;border-radius:80px 80px 24px 24px;padding:10px}
+.pose{font-size:10px;color:var(--blue);background:#E3EEF4;border-radius:4px;padding:2px 7px;font-weight:600}
+.subs{position:absolute;left:10px;right:10px;bottom:66px;background:rgba(255,255,255,.95);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.55;box-shadow:0 2px 8px rgba(51,66,79,.06)}
+.subs .dim{color:#9AA9B8}
+.subs .hl{color:var(--blue);font-weight:600}
+.ctrl{height:56px;border-top:1px solid var(--fill2);background:#fff;display:flex;align-items:center;gap:6px;padding:8px 10px;z-index:3}
+.wave{display:flex;gap:2.5px;align-items:center;height:22px}
+.wave i{width:3px;background:var(--blue);border-radius:2px;animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.1)}}
+.notice{position:absolute;top:8px;left:10px;right:10px;background:#FDF3E8;border:1.5px solid var(--accent);border-radius:8px;padding:6px 9px;font-size:10.5px;color:#8A5A2B;z-index:4}
+.notice.gray{background:var(--fill);border-color:#9FB0BE;color:var(--ink)}
+.priv{position:absolute;bottom:0;left:0;right:0;background:rgba(51,66,79,.88);color:#fff;font-size:8.5px;padding:4px 10px;z-index:5;line-height:1.4}
+.admin{width:972px;min-height:600px;display:flex;flex-direction:column}
+.ahead{height:44px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:14px;padding:0 16px;background:#fff}
+.ahead .lg{font-weight:700;font-size:13px;color:var(--blue)}
+.abody{flex:1;display:flex;min-height:0}
+.anav{width:132px;border-right:1px solid var(--fill2);background:#FBFCFD;padding:10px 0;flex-shrink:0}
+.anav i{display:block;font-style:normal;font-size:11px;padding:6px 14px;color:var(--mut)}
+.anav i.on{color:var(--blue);font-weight:700;background:#E3EEF4;border-right:3px solid var(--blue)}
+.amain{flex:1;padding:14px 16px;position:relative;overflow:hidden}
+.kpis{display:flex;gap:10px;margin-bottom:12px}
+.kpi{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px}
+.kpi b{font-size:19px;display:block;color:var(--ink)}
+.kpi span{font-size:10.5px;color:var(--mut)}
+.kpi .up{color:var(--ok);font-size:10px}
+.panel{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;position:relative}
+.panel h4{font-size:12px;margin-bottom:8px;color:var(--ink)}
+.tr{display:flex;gap:8px;border-bottom:1px solid var(--fill2);padding:6px 4px;font-size:10.5px;color:var(--ink);align-items:center}
+.tr.hd{color:var(--mut);font-weight:600;background:var(--fill);border-radius:4px}
+.tr>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.badge{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;background:var(--fill2);color:var(--mut)}
+.badge.g{background:#E3F2EA;color:var(--ok)}
+.badge.o{background:#FDF3E8;color:#B36B1F}
+.badge.bl{background:#E3EEF4;color:var(--blue)}
+.bars{position:relative;height:110px;display:flex;align-items:flex-end;gap:6px;padding:4px 2px}
+.bars i{flex:1;background:var(--fill2);border-radius:3px 3px 0 0}
+.bars i.hot{background:var(--accent)}
+.line-chart{height:110px;background:
+  repeating-linear-gradient(0deg,var(--fill2) 0 1px,transparent 1px 27px),
+  linear-gradient(12deg,transparent 46%,#B8C4CE 48%,#B8C4CE 49%,transparent 51%),var(--fill);border-radius:6px;position:relative}
+.gantt{position:relative;height:20px;background:var(--fill);border-radius:4px;margin:4px 0 2px}
+.gantt i{position:absolute;top:3px;bottom:3px;border-radius:3px;font-size:8.5px;color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.slider{display:flex;align-items:center;gap:8px;font-size:10.5px;margin:8px 0}
+.slider .track{flex:1;height:5px;background:var(--fill2);border-radius:3px;position:relative}
+.slider .knob{position:absolute;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.3)}
+.codebox{background:#2E3A45;color:#C8D6E2;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;line-height:1.65;padding:10px 12px;white-space:pre-wrap}
+.codebox em{color:#F2B54A;font-style:normal}
+.annos{flex:1;min-width:300px;list-style:none}
+.annos li{display:flex;gap:10px;margin-bottom:9px;font-size:12.5px;line-height:1.6}
+.annos li .an{flex-shrink:0;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:2px}
+.annos li .an.b{background:var(--blue)}
+.annos li b{color:var(--ink)}
+.annos li .ref{display:block;font-size:10.5px;color:var(--mut);margin-top:1px}
+.annos li .ref code{background:var(--fill);padding:1px 5px;border-radius:3px;font-size:10px;color:var(--blue)}
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:14px 0}
+.fnode{border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;background:#fff;text-align:center}
+.fnode small{display:block;font-weight:400;font-size:9.5px;color:var(--mut)}
+.fnode.warn{border-color:var(--accent);background:#FDF3E8}
+.fnode.blue{border-color:var(--blue);background:#E3EEF4}
+.farr{padding:0 7px;color:var(--mut);font-size:15px}
+.note{border-left:3px solid var(--accent);background:#FDF3E8;padding:10px 14px;font-size:12px;border-radius:0 8px 8px 0;margin:10px 0}
+.note.blue{border-color:var(--blue);background:#E3EEF4}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin:12px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+@media(max-width:900px){#side{display:none}#main{margin-left:0;padding:20px}}
+</style>
+</head>
+<body>
+
+<nav id="side">
+  <div class="logo">展馆导览数字人<small>UI/UX 线框图 V1.0 · 2026-07-21</small></div>
+  <div class="grp">总览</div>
+  <a href="#ov">使用说明与设计原则</a>
+  <div class="grp">一、终端界面（一体机竖屏）</div>
+  <a href="#t0">T0 · 界面状态流转图</a>
+  <a href="#t1">T1 · 待机吸引</a>
+  <a href="#t2">T2 · 迎宾</a>
+  <a href="#t3">T3 · 倾听</a>
+  <a href="#t4">T4 · 思考（延迟掩盖）</a>
+  <a href="#t5">T5 · 问答播报</a>
+  <a href="#t6">T6 · 讲解模式</a>
+  <a href="#t7">T7 · 触屏兜底</a>
+  <a href="#t8">T8 · 降级 / 离线</a>
+  <a href="#t9">T9 · 送别与隐私标识</a>
+  <div class="grp">二、运营后台（Web PC）</div>
+  <a href="#a0">A0 · 信息架构</a>
+  <a href="#a1">A1 · 数据看板</a>
+  <a href="#a2">A2 · 知识库 · 列表</a>
+  <a href="#a3">A3 · 知识库 · 编辑</a>
+  <a href="#a4">A4 · 垫话库</a>
+  <a href="#a5">A5 · 预生成内容池</a>
+  <a href="#a6">A6 · 热词管理</a>
+  <a href="#a7">A7 · 人设配置</a>
+  <a href="#a8">A8 · 视觉规则配置</a>
+  <a href="#a9">A9 · 设备管理</a>
+  <a href="#a10">A10 · 会话质检</a>
+</nav>
+
+<main id="main">
+
+<section id="ov">
+  <h1>展馆导览数字人 · UI/UX 线框图</h1>
+  <p class="purpose" style="font-size:13px">V1.0 · 2026-07-21 ｜ 覆盖：一体机终端界面（9 屏 + 状态流转）与运营后台（10 页 + 信息架构）｜ 配套《一期 MVP 技术设计文档》《卡通 IP 人设与形象设定文档》《视觉多模态设计方案》，标注中的<b>消息名 / 状态名 / 动作 ID</b> 均与上述文档一一对应。</p>
+
+  <div class="legend">
+    <span><span class="box" style="width:26px;height:18px"></span>虚线框＝渲染/图片占位</span>
+    <span><span class="bar" style="width:34px"></span>灰条＝文本占位</span>
+    <span><span class="n" style="position:static">1</span>橙圈＝交互/逻辑标注</span>
+    <span><span class="n b" style="position:static">1</span>蓝圈＝数据/协议来源标注</span>
+    <span><span class="aibadge">AI 数字人</span>合规标识（常驻）</span>
+  </div>
+
+  <h2 style="margin-top:18px">五条 UX 设计原则</h2>
+  <div class="note blue"><b>1. 界面即状态机。</b>终端 UI 不做"页面"概念，而是对话状态机（IDLE/GREETING/LISTENING/THINKING/SPEAKING/TOUR…）的可视化，每一屏对应一个状态，杜绝"状态变了、画面没变"的脱节。</div>
+  <div class="note blue"><b>2. 语音为主，触屏冗余。</b>所有语音能做的事，触屏都有等价入口（双模态），嘈杂环境、老人儿童、语言不通者都有退路。</div>
+  <div class="note"><b>3. 延迟是 UI 的一部分。</b>思考态不是"等待转圈"，而是分级设计的表演（垫话→思考动画→过渡话术），L1~L4 每级都有对应界面表达（见 T4）。</div>
+  <div class="note"><b>4. 隐私可见。</b>AI 合成标识、摄像头用途说明、物理遮挡指引常驻界面，把合规做成信任感而非免责条。</div>
+  <div class="note blue"><b>5. 后台为运营闭环而生。</b>内容编辑 → 预生成 → 版本发布 → 数据回看 → 待增补清单，全部在一个后台内闭环，运营同学零代码维护数字人。</div>
+</section>
+
+<section id="t0">
+  <h2>T0 · 终端界面状态流转图 <span class="tag">总览</span></h2>
+  <p class="purpose">与技术设计文档 §6 状态机对应，标注每屏线框图编号。主链路水平展开，打断与降级为纵向分支。</p>
+  <div class="flow">
+    <div class="fnode">待机吸引<small>T1 · IDLE/ATTRACT</small></div><span class="farr">→</span>
+    <div class="fnode blue">迎宾<small>T2 · GREETING</small></div><span class="farr">→</span>
+    <div class="fnode blue">倾听<small>T3 · LISTENING</small></div><span class="farr">→</span>
+    <div class="fnode warn">思考<small>T4 · THINKING 分级垫话</small></div><span class="farr">→</span>
+    <div class="fnode">问答播报<small>T5 · SPEAKING_QA</small></div><span class="farr">⇄</span>
+    <div class="fnode">讲解模式<small>T6 · TOUR</small></div><span class="farr">→</span>
+    <div class="fnode">送别<small>T9 · FAREWELL</small></div>
+  </div>
+  <div class="flow">
+    <div class="fnode warn">打断 INTERRUPTED<small>任意播报态 → 倾听（≤300ms 停播）</small></div>
+    <span class="farr">↩ 回到倾听</span>
+    <div class="fnode warn">降级 / 离线<small>T8 · DEGRADED / OFFLINE</small></div>
+    <span class="farr">↔ 自动切换/恢复</span>
+    <div class="fnode">触屏兜底<small>T7 · 任意状态可调起</small></div>
+  </div>
+  <div class="note">交互铁律：<b>任何播报中用户开口即打断</b>（终端本地先停播，不等服务器）；<b>THINKING 态驻留即表演</b>，静止发呆不得超过 1 秒。</div>
+</section>
+
+<!-- ================= T1 待机吸引 ================= -->
+<section id="t1">
+  <h2>T1 · 待机吸引 <span class="tag">IDLE / ATTRACT</span></h2>
+  <p class="purpose">无人值守时的"揽客"界面：数字人持续微动保持活感，周期性做吸引动作，配合轮播吸引语。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage">
+        <span class="n" style="top:14px;left:14px">1</span>
+        <span class="n" style="top:14px;right:14px">2</span>
+        <div class="char" style="top:70px;height:280px">
+          <span>数字人渲染区<br>（Unity 三渲二）</span>
+          <span class="pose">姿态：idle_a/b/c 轮换<br>每 30s 插入 attract_wave 招手</span>
+        </div>
+        <div class="subs">
+          <span class="hl">博小知：</span>你好呀，我是博小知～<br>
+          走近一点，我可以陪你逛展哦！<span class="dim">（吸引语 3 条轮播）</span>
+        </div>
+        <span class="n" style="bottom:120px;left:16px">3</span>
+      </div>
+      <div class="ctrl">
+        <span class="btn" style="flex:1">点我问问题</span>
+        <span class="btn">EN <span style="color:var(--mut)">（二期）</span></span>
+        <span class="n" style="bottom:44px;right:52px">4</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>AI 合成标识常驻左上角</b>——合规要求，也是信任设计，所有终端状态共享。<span class="ref">依据：《AI 生成合成内容标识办法》显式标识</div></li>
+      <li><span class="an">2</span><div><b>运行模式指示</b>：在线 / 离线状态点（绿/灰），运维远程可诊断，现场观众可感知。<span class="ref">来源：心跳检测，对应 <code>degrade.notice</code> 的反向指示</span></div></li>
+      <li><span class="an">3</span><div><b>吸引语轮播字幕</b>：与吸引动作（attract_wave）音画同步，3 条变体防重复感；无人时音量收敛至 40%，有人靠近恢复。<span class="ref">来源：预生成池 · 迎宾类；触发 <code>presence.enter</code> 距离 &lt;2.5m</span></div></li>
+      <li><span class="an">4</span><div><b>触屏入口常驻</b>：双模态冗余的最低保障，任意状态可点；语言切换按钮一期置灰占位（接口已预留 lang 字段）。</div></li>
+      <li><span class="an b">5</span><div><b>唤起双通道</b>：① 人体靠近自动迎宾（presence.enter）；② 挥手唤起（gesture.wave，视觉多模态 P2）。均免开口、免按键。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T2 迎宾 ================= -->
+<section id="t2">
+  <h2>T2 · 迎宾 <span class="tag">GREETING</span></h2>
+  <p class="purpose">检测到观众靠近/挥手后 0.3s 内开口问候（预生成秒播），并给出"可以怎么问"的示范，降低开口门槛。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage">
+        <div class="char" style="top:70px;height:280px">
+          <span>数字人渲染区</span>
+          <span class="pose">动作：wave_hello / bow<br>表情：welcome</span>
+        </div>
+        <span class="n" style="top:90px;right:20px">1</span>
+        <div class="subs">
+          <span class="hl">博小知：</span>您好呀，我是博小知，这个展馆我熟！想看什么、想问什么，尽管来～
+        </div>
+        <span class="n" style="bottom:148px;left:16px">2</span>
+        <div style="position:absolute;bottom:70px;left:10px;right:10px;display:flex;gap:6px;justify-content:center">
+          <span class="chip on">开放时间</span><span class="chip on">镇馆之宝</span><span class="chip on">参观路线</span>
+        </div>
+        <span class="n" style="bottom:66px;right:16px">3</span>
+      </div>
+      <div class="ctrl">
+        <span class="wave"><i style="height:8px"></i><i style="height:16px"></i><i style="height:11px"></i><i style="height:19px"></i><i style="height:9px"></i></span>
+        <span style="font-size:10.5px;color:var(--mut)">可以直接开口问我</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>问候语 + 动作 + 表情三同步</b>：音频、wave_hello 动作、welcome 表情均为预生成烘焙内容，开口 ≤0.3s，零生成延迟。<span class="ref">来源：预生成池 <code>pregen/match</code>（intent=greeting，3 变体轮换）</span></div></li>
+      <li><span class="an">2</span><div><b>问候话术即"使用说明书"</b>：一句话说清"我是谁 + 你能干什么"，不设功能菜单墙。</div></li>
+      <li><span class="an">3</span><div><b>示范提问 chips ×3</b>：取自高频 FAQ TOP3，点击等效语音提问（发 <code>text.query</code>），引导首次交互；内容运营可在后台更换。</div></li>
+      <li><span class="an b">4</span><div><b>人群适配</b>：视觉判断儿童/团体（profile_estimate）时，问候语切换对应变体（儿童版更活泼，团体版加"大家"称谓），话术无感化切换。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T3 倾听 ================= -->
+<section id="t3">
+  <h2>T3 · 倾听 <span class="tag">LISTENING</span></h2>
+  <p class="purpose">用户说话中：实时字幕给"被听见"的确定感，数字人面向声源注视点头，支持手动结束与触屏代说。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage">
+        <div class="char" style="top:70px;height:280px">
+          <span>数字人渲染区</span>
+          <span class="pose">注视声源方向（DOA 转头）<br>倾听点头 nod</span>
+        </div>
+        <span class="n" style="top:80px;right:16px">1</span>
+        <div class="subs">
+          <span class="dim">正在聆听…</span><br>
+          这件青铜器是<span class="dim">什么年代的……</span>
+        </div>
+        <span class="n" style="bottom:120px;left:16px">2</span>
+      </div>
+      <div class="ctrl">
+        <span class="wave"><i style="height:7px"></i><i style="height:17px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:9px"></i><i style="height:15px"></i></span>
+        <span style="font-size:10.5px;color:var(--mut);flex:1">收音中</span>
+        <span class="btn">说完了</span>
+        <span class="n" style="bottom:44px;right:8px">3</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>看向说话人</b>：麦克风阵列声源定位（DOA）输出方位角，数字人头部/视线跟随，多人围观时锁定主交互人。<span class="ref">来源：拾音前端 DOA + <code>vision.event</code> 主交互人绑定</span></div></li>
+      <li><span class="an">2</span><div><b>实时字幕双态显示</b>：已确认文本黑色（asr.final），识别中灰色（asr.partial 逐字上屏）——嘈杂环境下用户可自查"它听对了吗"。<span class="ref">来源：<code>asr.partial</code> / <code>asr.final</code> 下行消息</span></div></li>
+      <li><span class="an">3</span><div><b>"说完了"手动端点</b>：嘈杂环境 VAD 可能迟迟不判停，点按立即结束说话（等效 vad.speech_end = T0）。<span class="ref">来源：<code>vad.speech_end</code> 上行消息</span></div></li>
+      <li><span class="an b">4</span><div><b>音视频融合判停</b>：唇停 0.6s + 音频静默双条件判结束，比纯音频 VAD 更快更准（视觉多模态 §5.3）。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T4 思考（延迟掩盖） ================= -->
+<section id="t4">
+  <h2>T4 · 思考（延迟掩盖） <span class="tag orange">THINKING · 核心屏</span></h2>
+  <p class="purpose">需求 4 的界面落点：T0 后未开口的每一秒都有"表演"。下图为 L2 态（2.5~4.5s），标注覆盖 L1~L4 全部分级的界面表达。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage">
+        <div class="char" style="top:70px;height:280px">
+          <span>数字人渲染区</span>
+          <span class="pose">thinking_loop 托腮思考<br>徽章呼吸灯亮起</span>
+        </div>
+        <span class="n" style="top:80px;right:16px">1</span>
+        <div class="subs">
+          <span class="hl">博小知：</span>我翻一下我的小本本，马上来！<br>
+          <span class="dim">正在查资料…</span>
+        </div>
+        <span class="n" style="bottom:120px;left:16px">2</span>
+        <div class="notice" style="top:auto;bottom:118px;display:none"></div>
+      </div>
+      <div class="ctrl">
+        <span class="chip">换个问法</span>
+        <span class="chip">常见问题</span>
+        <span class="n" style="bottom:44px;left:70px">3</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>分级思考表演</b>（触发依据＝距 T0 墙钟时间）：<br>
+        <b>L1（1.0s）</b>垫话①"嗯，这个问题问到点子上了……"＋点头微笑；<br>
+        <b>L2（2.5s，图示）</b>垫话②＋thinking_loop 循环＋徽章呼吸灯；<br>
+        <b>L3（4.5s）</b>过渡话术＋推送展品卡片转移注意；<br>
+        <b>L4（8.0s）</b>致歉话术＋转 T8 降级界面。<span class="ref">来源：<code>filler.play</code>（level=L1/L2/L3）；垫话全部预合成，掩盖手段自身零延迟</span></div></li>
+      <li><span class="an">2</span><div><b>字幕诚实但不焦虑</b>：显示"正在查资料…"，<b>不用进度条/倒计时</b>（无法预估的进度条只会放大焦虑）。</div></li>
+      <li><span class="an">3</span><div><b>等待中的出口</b>：L2 起底部浮出"换个问法 / 常见问题"chips，用户可主动放弃本轮（发 <code>interrupt</code> + <code>text.query</code>），把等待主动权交还用户。</div></li>
+      <li><span class="an b">4</span><div><b>正式回答就绪即衔接</b>：垫话均为 ≤2s 不完整话题，切走无违和；埋点记录本轮到达的分级（L1/L2/L3 次数进数据看板 A1）。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T5 问答播报 ================= -->
+<section id="t5">
+  <h2>T5 · 问答播报 <span class="tag">SPEAKING_QA</span></h2>
+  <p class="purpose">正式回答播报：字幕与口型同步滚动，情感表情与语义手势配合，随时可打断。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage">
+        <div class="char" style="top:70px;height:280px">
+          <span>数字人渲染区</span>
+          <span class="pose">口型同步 + 表情 happy<br>手势 open_palm</span>
+        </div>
+        <span class="n" style="top:80px;right:16px">1</span>
+        <div class="subs">
+          <span class="hl">博小知：</span>这件青铜爵距今三千多年啦。<span class="hl">您看它腹部的纹路</span>——那是当时的"防伪标志"哦。<span class="dim">想不想知道它是怎么做出来的？</span>
+        </div>
+        <span class="n" style="bottom:128px;left:16px">2</span>
+      </div>
+      <div class="ctrl">
+        <span class="chip on">随时开口打断我</span>
+        <span class="chip">触屏提问</span>
+        <span class="n" style="bottom:44px;left:30px">3</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>四层驱动同步输出</b>：口型（音素→BS）、情感（happy→弯月眼+微笑）、动作（open_palm）、微动作（眨眼呼吸）四层混合，音画偏差 ≤80ms。<span class="ref">来源：<code>tts.audio</code> + <code>face.frame</code> + <code>action.cmd</code> 同钟对齐</span></div></li>
+      <li><span class="an">2</span><div><b>字幕句级高亮</b>：当前播报句高亮（蓝），未播句灰色预览，被打断时未播句直接灰显作废——用户能感知"它记住了被打断的位置"。<span class="ref">按 <code>sentence_id</code> 对齐；打断后迟到帧按 id 丢弃</span></div></li>
+      <li><span class="an">3</span><div><b>打断双入口常驻</b>：语音插话（端侧 VAD 本地 ≤300ms 停播）或点"触屏提问"等效打断。<span class="ref">来源：<code>interrupt</code> 上行（source=voice/touch）</span></div></li>
+      <li><span class="an b">4</span><div><b>注意力联动（三期）</b>：播报中主交互人注意力丢失 &gt;5s，自动快进收尾"简单来说——"30 字给结论。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T6 讲解模式 ================= -->
+<section id="t6">
+  <h2>T6 · 讲解模式 <span class="tag">TOUR</span></h2>
+  <p class="purpose">数字人讲解与屏幕内容卡片联动：左人右卡布局，数字人指向动作与卡片展品绑定，支持随时打断提问与断点续讲。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>讲解中 · 2/5 段</span></div>
+      <div class="stage" style="display:flex">
+        <div style="flex:1.15;position:relative">
+          <div class="char" style="top:80px;height:270px;width:120px">
+            <span>数字人<br>渲染区</span>
+            <span class="pose">point_left 指向</span>
+          </div>
+          <span class="n" style="top:60px;left:8px">1</span>
+        </div>
+        <div style="flex:1;border-left:1.5px dashed #9FB0BE;padding:10px 8px;display:flex;flex-direction:column;gap:8px">
+          <div class="imgx" style="height:110px"></div>
+          <div class="bar" style="width:85%"></div>
+          <div class="bar" style="width:95%"></div>
+          <div class="bar" style="width:60%"></div>
+          <span class="badge bl" style="align-self:flex-start">展品卡 · 青铜爵</span>
+          <span class="n" style="top:14px;right:14px">2</span>
+        </div>
+        <div class="subs" style="bottom:64px">
+          <span class="hl">博小知：</span>您看这尊青铜爵，三千年前的人们用它温酒……
+        </div>
+      </div>
+      <div class="ctrl">
+        <span class="chip on">打断提问</span>
+        <span class="chip">跳过本段</span>
+        <span class="chip">结束讲解</span>
+        <span class="n" style="bottom:44px;left:96px">3</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>指向—卡片绑定</b>：数字人 point_left/right 的目标点位与右侧卡片展品一一对应（讲解脚本 actions_hint 预标），"它指的就是屏幕上这个"。<span class="ref">来源：讲解脚本 <code>actions_hint</code> + <code>action.cmd</code>（params.target）</span></div></li>
+      <li><span class="an">2</span><div><b>内容卡片区</b>：图片/名称/要点结构化卡片，由知识库文档自动生成；讲解到对应段落自动翻卡。<span class="ref">来源：<code>content.card</code> 下行消息（card_type=exhibit）</span></div></li>
+      <li><span class="an">3</span><div><b>讲解过程三控</b>：打断提问（语音/点按）、跳过本段、结束讲解——进度感（2/5）+ 可控感缺一不可。<span class="ref">打断后记录断点段落号，答完可"继续讲解"从断点续讲</span></div></li>
+      <li><span class="an b">4</span><div><b>团体适配</b>：vision 判定 ≥3 人团体时，卡片字号 +20%、段落停顿 +0.5s、增加群体引导语。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T7 触屏兜底 ================= -->
+<section id="t7">
+  <h2>T7 · 触屏兜底（双模态） <span class="tag">任意状态可调起</span></h2>
+  <p class="purpose">嘈杂环境/不便开口时的完整等价体验：数字人压缩为顶部小窗保持陪伴感，主区让位给触屏信息架构。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:24 · 在线</span></div>
+      <div class="stage" style="display:flex;flex-direction:column">
+        <div style="height:150px;display:flex;border-bottom:1.5px dashed #9FB0BE">
+          <div class="char" style="position:static;transform:none;width:90px;height:130px;margin:8px;font-size:9px"><span>数字人<br>小窗</span></div>
+          <div style="flex:1;padding:10px 8px;font-size:10.5px;color:var(--mut)">
+            <span class="hl" style="color:var(--blue);font-weight:600">博小知：</span>现场有点吵，您也可以点屏幕问我～
+            <span class="n" style="top:40px;left:110px">1</span>
+          </div>
+        </div>
+        <div style="flex:1;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <span class="btn" style="padding:10px 4px">展品讲解</span>
+            <span class="btn" style="padding:10px 4px">开放服务</span>
+            <span class="btn" style="padding:10px 4px">参观路线</span>
+            <span class="btn" style="padding:10px 4px">常见问题</span>
+          </div>
+          <span class="n" style="top:196px;right:14px">2</span>
+          <div class="panel" style="margin:0;padding:8px">
+            <h4 style="font-size:10.5px">热门问题 TOP5</h4>
+            <div class="bar" style="width:92%;margin:5px 0"></div>
+            <div class="bar" style="width:80%;margin:5px 0"></div>
+            <div class="bar" style="width:86%;margin:5px 0"></div>
+          </div>
+          <span class="n" style="top:318px;right:14px">3</span>
+        </div>
+      </div>
+      <div class="ctrl">
+        <span class="box" style="flex:1;height:34px">点这里输入问题…（虚拟键盘）</span>
+        <span class="btn pri">发送</span>
+        <span class="n" style="bottom:44px;left:40px">4</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>进入场景双通道</b>：用户主动点"点我问问题"，或 ASR 连续失败 ×2 后数字人主动引导（话术+界面自动展开）。<span class="ref">来源：8.6 降级矩阵 · ASR 连续失败场景</span></div></li>
+      <li><span class="an">2</span><div><b>四分分类导航</b>：与知识库分类（展品/展项/服务/路线/FAQ）一一对应，点击后两级内必达答案。</div></li>
+      <li><span class="an">3</span><div><b>热门问题榜</b>：来自数据看板真实高频问题（周更），命中率最高的内容永远离用户一次点击。<span class="ref">来源：<code>/v1/stats/interactions</code> 高频问题统计</span></div></li>
+      <li><span class="an">4</span><div><b>文字输入等价语音</b>：输入走 <code>text.query</code>，与语音同一对话引擎、同一人设回复；数字人小窗照常口型播报，体验不断裂。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T8 降级/离线 ================= -->
+<section id="t8">
+  <h2>T8 · 降级 / 离线 <span class="tag orange">DEGRADED / OFFLINE</span></h2>
+  <p class="purpose">主链路失效时的体面兜底：明确告知、能力收窄但服务不断、自动恢复有提示。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span style="color:#B36B1F">● 离线模式</span></div>
+      <div class="stage">
+        <div class="notice"><b>网络有点累</b>，我已切换到离线模式：展品介绍和常见问题照常服务，恢复后第一时间告诉您。
+          <span class="n" style="top:-6px;right:-6px">1</span>
+        </div>
+        <div class="char" style="top:100px;height:250px">
+          <span>数字人渲染区</span>
+          <span class="pose">表情 sorry → 转 neutral<br>仍保持微动"活感"</span>
+        </div>
+        <span class="n" style="top:130px;right:16px">2</span>
+        <div style="position:absolute;bottom:70px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="chip">镇馆之宝</span><span class="chip">开放时间</span><span class="chip">卫生间在哪</span><span class="chip">参观路线</span>
+        </div>
+        <span class="n" style="bottom:66px;right:16px">3</span>
+      </div>
+      <div class="ctrl">
+        <span class="box" style="flex:1;height:34px;font-size:10px">离线语音可用 · 触屏可用</span>
+      </div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>降级告知三要素</b>：发生了什么（网络累）＋还能做什么（FAQ 照常）＋何时恢复（自动告知）。用人话不用错误码。<span class="ref">来源：<code>degrade.notice</code>（level=offline，fallback_ui=faq）</span></div></li>
+      <li><span class="an">2</span><div><b>数字人不"死"</b>：sorry 表情致歉后转回 neutral，微动作照常——离线的是服务不是角色，角色一"僵住"用户立刻流失。</div></li>
+      <li><span class="an">3</span><div><b>离线能力包</b>：终端本地缓存 TOP50 问答 + 预存讲解，触屏全可用；本地小模型可兜底简单问答。<span class="ref">来源：8.6 降级矩阵 · 边缘失联场景</span></div></li>
+      <li><span class="an b">4</span><div><b>恢复有仪式感</b>：链路探测 ×3 成功后回切，数字人播报"网络恢复了，我们继续"，避免静默切换造成困惑。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= T9 送别与隐私标识 ================= -->
+<section id="t9">
+  <h2>T9 · 送别与隐私标识 <span class="tag">FAREWELL + 合规</span></h2>
+  <p class="purpose">一次完整交互的收尾：送别 + 路线引导 + 常驻隐私说明与摄像头遮挡指引特写。</p>
+  <div class="row">
+    <div class="wf term">
+      <div class="tbar"><span class="aibadge">AI 数字人</span><span>10:31 · 在线</span></div>
+      <div class="stage">
+        <div class="char" style="top:60px;height:260px">
+          <span>数字人渲染区</span>
+          <span class="pose">wave_bye 挥手告别</span>
+        </div>
+        <div class="subs" style="bottom:118px">
+          <span class="hl">博小知：</span>今天就逛到这里啦，下次来我给你讲新的秘密！
+        </div>
+        <div style="position:absolute;bottom:64px;left:10px;right:10px" class="panel">
+          <span style="font-size:10.5px">出口在您的右手边 → ｜ 纪念品店有我的徽章哦</span>
+          <span class="n" style="top:-8px;right:-4px">1</span>
+        </div>
+        <div class="priv">本设备使用摄像头提供互动服务，不拍摄、不存储您的影像 ｜ 遮挡镜头即切换纯语音模式
+          <span class="n b" style="top:-8px;left:6px">2</span>
+        </div>
+      </div>
+      <div class="ctrl"><span class="btn" style="flex:1">再聊一会儿</span></div>
+    </div>
+    <ol class="annos">
+      <li><span class="an">1</span><div><b>送别 = 最后一次服务</b>：告别语（预生成 2 变体）＋出口/路线指引＋文创联动一句话，把离馆动线和二次消费自然带出。</div></li>
+      <li><span class="an">2</span><div><b>隐私说明常驻底部</b>（所有状态共享，此处特写）：一句话说清"用摄像头做什么、不做什么"；遮挡物理开关后界面切换提示"已切换纯语音模式"。<span class="ref">依据：视觉多模态方案 §2.2 铁律 4；PIPL 敏感个人信息告知义务</span></div></li>
+      <li><span class="an">3</span><div><b>触发时机</b>：presence.leave 或 60s 无交互进入送别；送别播完回 IDLE，中途返回可"再聊一会儿"打断送别。</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= A0 信息架构 ================= -->
+<section id="a0">
+  <h2>A0 · 运营后台信息架构 <span class="tag">总览</span></h2>
+  <p class="purpose">按"内容生产 → 交互策略 → 设备运维 → 数据回看"运营动线组织，角色权限三级：馆方管理员 / 内容运营 / 只读访客。</p>
+  <div class="panel" style="font-size:13px;line-height:2.1;max-width:560px">
+    <b>数据看板</b>（A1）<br>
+    <b>内容中心</b><br>
+    &nbsp;&nbsp;├ 知识库（A2 列表 / A3 编辑：展品·展项·服务·路线·FAQ）<br>
+    &nbsp;&nbsp;├ 垫话库（A4：persona × level × lang × emotion）<br>
+    &nbsp;&nbsp;├ 预生成内容池（A5：版本·命中率·待增补清单）<br>
+    &nbsp;&nbsp;└ 热词表（A6）<br>
+    <b>人设与形象</b><br>
+    &nbsp;&nbsp;├ 人设配置（A7：prompt·参数·音色·试聊沙盒）<br>
+    &nbsp;&nbsp;└ 动作库与绑定（随 A3 知识库动作绑定联动）<br>
+    <b>交互策略</b><br>
+    &nbsp;&nbsp;└ 视觉规则配置（A8：事件→行为映射矩阵，三期）<br>
+    <b>设备与运维</b><br>
+    &nbsp;&nbsp;├ 终端设备（A9：状态·版本·OTA）<br>
+    &nbsp;&nbsp;└ 会话质检（A10：对话回放·T0~T5 延迟分解）<br>
+    <b>系统</b>：账号权限 · 审计日志
+  </div>
+</section>
+
+<!-- ================= A1 数据看板 ================= -->
+<section id="a1">
+  <h2>A1 · 数据看板 <span class="tag">Dashboard</span></h2>
+  <p class="purpose">开馆第一眼页面：体验健康度（延迟/命中率/降级）与运营热度（交互量/高频问题）一屏掌握。</p>
+  <div class="wf admin">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">数据看板</span><span style="flex:1"></span><span class="bar" style="width:90px"></span></div>
+    <div class="abody">
+      <div class="anav"><i class="on">数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div class="kpis">
+          <div class="kpi"><b>1,284</b><span>今日交互（轮）</span><span class="up">▲ 12%</span></div>
+          <div class="kpi"><b>0.9s</b><span>开口延迟 P50</span><span class="up">达标 ≤1.2s</span></div>
+          <div class="kpi"><b>62%</b><span>预生成命中率</span></div>
+          <div class="kpi"><b>11%</b><span>垫话触发率</span><span class="n" style="top:-8px;right:-6px">1</span></div>
+          <div class="kpi"><b>2</b><span>今日降级次数</span></div>
+        </div>
+        <div style="display:flex;gap:12px">
+          <div class="panel" style="flex:1.2">
+            <h4>近 7 日交互量</h4>
+            <div class="bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:62%"></i><i class="hot" style="height:88%"></i><i style="height:66%"></i></div>
+          </div>
+          <div class="panel" style="flex:1">
+            <h4>高频问题 TOP10（点击 → 转知识库）</h4>
+            <div class="tr"><span style="flex:2">开放时间？</span><span style="flex:1">312 次</span></div>
+            <div class="tr"><span style="flex:2">镇馆之宝是什么？</span><span style="flex:1">268 次</span></div>
+            <div class="tr"><span style="flex:2">卫生间在哪里？</span><span style="flex:1">197 次</span></div>
+            <span class="n" style="top:8px;right:10px">2</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px">
+          <div class="panel" style="flex:1.2">
+            <h4>开口延迟分布（T0→T5）</h4>
+            <div class="line-chart"></div>
+            <div style="display:flex;gap:14px;font-size:10px;color:var(--mut);margin-top:6px"><span>P50 0.9s</span><span>P90 1.7s</span><span>P99 2.8s</span>
+            <span class="n" style="position:static">3</span></div>
+          </div>
+          <div class="panel" style="flex:1">
+            <h4>终端在线状态</h4>
+            <div class="tr"><span style="flex:2">一号厅·东</span><span class="badge g">在线</span><span style="flex:1">0.8s</span></div>
+            <div class="tr"><span style="flex:2">一号厅·西</span><span class="badge g">在线</span><span style="flex:1">0.9s</span></div>
+            <div class="tr"><span style="flex:2">二号厅·入口</span><span class="badge o">离线模式</span><span style="flex:1">—</span></div>
+            <span class="n" style="top:8px;right:10px">4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>垫话触发率＝体验晴雨表</b>：触发率持续 &gt;20% 说明生成链路慢（查 LLM/网络）；长期 &lt;5% 说明预生成池覆盖好。与延迟分布联动诊断。</div></li>
+    <li><span class="an">2</span><div><b>高频问题一键转内容</b>：点击问题 → 跳转知识库新建/编辑 → 保存后自动进入预生成任务队列（运营闭环的关键一跃）。</div></li>
+    <li><span class="an">3</span><div><b>延迟数据来自逐轮 T0~T5 埋点</b>，超预算轮次自动标记可下钻到会话质检（A10）。<span class="ref">来源：技术文档 §8.1 计时模型</span></div></li>
+    <li><span class="an">4</span><div><b>离线终端显眼标橙</b>：点击跳转设备管理（A9）查看降级原因与日志。</div></li>
+  </ol>
+</section>
+
+<!-- ================= A2 知识库列表 ================= -->
+<section id="a2">
+  <h2>A2 · 知识库 · 列表 <span class="tag">内容中心</span></h2>
+  <p class="purpose">展陈内容与服务信息的统一入口，预生成状态一列可视，保证"改内容 → 重新合成 → 下发"可追踪。</p>
+  <div class="wf admin" style="min-height:480px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">知识库</span><span style="flex:1"></span><span class="btn pri" style="font-size:10px">+ 新增文档</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i class="on">知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div style="display:flex;gap:12px;height:100%">
+          <div class="panel" style="width:150px;flex-shrink:0;margin:0">
+            <h4>分类</h4>
+            <div style="font-size:11px;line-height:2.2">
+              <div><b>全部（312）</b></div><div>展品（148）</div><div>展项（42）</div><div>服务（38）</div><div>路线（12）</div><div>FAQ（72）</div>
+            </div>
+            <span class="n" style="top:8px;right:8px">1</span>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <span class="box" style="flex:1;height:30px">搜索标题/内容…</span>
+              <span class="chip">语言：中 ▾</span><span class="chip">预生成状态 ▾</span>
+              <span class="btn acc" style="font-size:10px">批量重新预生成</span>
+              <span class="n" style="position:static">2</span>
+            </div>
+            <div class="tr hd"><span style="flex:2.2">标题</span><span style="flex:1">分类</span><span style="flex:.8">语言</span><span style="flex:1.1">预生成</span><span style="flex:1">更新时间</span><span style="flex:.8">操作</span></div>
+            <div class="tr"><span style="flex:2.2">青铜爵 · 讲解词</span><span style="flex:1">展品</span><span style="flex:.8">中</span><span style="flex:1.1"><span class="badge g">已合成 v12</span></span><span style="flex:1">07-18</span><span style="flex:.8">编辑</span></div>
+            <div class="tr"><span style="flex:2.2">开放时间与服务设施</span><span style="flex:1">服务</span><span style="flex:.8">中</span><span style="flex:1.1"><span class="badge g">已合成 v12</span></span><span style="flex:1">07-17</span><span style="flex:.8">编辑</span></div>
+            <div class="tr"><span style="flex:2.2">暑期特展 · 前言</span><span style="flex:1">展项</span><span style="flex:.8">中</span><span style="flex:1.1"><span class="badge o">待合成</span></span><span style="flex:1">07-21</span><span style="flex:.8">编辑</span></div>
+            <div class="tr"><span style="flex:2.2">亲子参观推荐路线</span><span style="flex:1">路线</span><span style="flex:.8">中/英</span><span style="flex:1.1"><span class="badge bl">排队中</span></span><span style="flex:1">07-21</span><span style="flex:.8">编辑</span></div>
+            <span class="n" style="position:static">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>分类与终端触屏导航（T7）同源</b>：后台改分类结构，终端四分导航同步更新，一处维护两端一致。</div></li>
+    <li><span class="an">2</span><div><b>批量重新预生成</b>：换音色/换人设语气后一键全量重合成（后台任务队列执行，不阻塞编辑）。</div></li>
+    <li><span class="an">3</span><div><b>预生成状态三态</b>：已合成（含版本号）/ 待合成（内容已改未合成）/ 排队中——杜绝"改了内容数字人还在讲旧的"。<span class="ref">来源：<code>/v1/kb/docs</code> CRUD + <code>/v1/pregen/jobs</code></span></div></li>
+  </ol>
+</section>
+
+<!-- ================= A3 知识库编辑 ================= -->
+<section id="a3">
+  <h2>A3 · 知识库 · 编辑 <span class="tag">内容中心</span></h2>
+  <p class="purpose">单篇内容编辑：中英双栏（英文二期）、动作绑定、预生成状态卡，保存即触发合成流水线。</p>
+  <div class="wf admin" style="min-height:480px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">知识库 / 编辑：青铜爵 · 讲解词</span><span style="flex:1"></span><span class="btn" style="font-size:10px">预览</span><span class="btn pri" style="font-size:10px">保存并预生成</span></div>
+    <div class="abody">
+      <div class="amain" style="display:flex;gap:12px">
+        <div style="flex:1.35">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <span class="chip on">中文</span><span class="chip">English（二期占位）</span>
+            <span class="n" style="position:static">1</span>
+          </div>
+          <div class="panel" style="margin-bottom:8px">
+            <h4>标题 / 分类 / 标签</h4>
+            <div class="bar" style="width:60%;margin-bottom:6px"></div>
+            <div style="display:flex;gap:6px"><span class="chip">展品</span><span class="chip">青铜器</span><span class="chip">一层·A12 柜</span></div>
+          </div>
+          <div class="panel" style="min-height:180px">
+            <h4>讲解词正文（口播文体，短句优先）</h4>
+            <div class="bar" style="width:96%;margin:6px 0"></div>
+            <div class="bar" style="width:88%;margin:6px 0"></div>
+            <div class="bar" style="width:92%;margin:6px 0"></div>
+            <div class="bar" style="width:70%;margin:6px 0"></div>
+            <span style="font-size:10px;color:var(--blue)">［光标处插入动作标签 ▾］</span>
+            <span class="n" style="top:26px;right:12px">2</span>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div class="panel">
+            <h4>动作与情感绑定（actions_hint）</h4>
+            <div class="tr hd"><span style="flex:1.6">文本位置</span><span style="flex:1.4">标签</span></div>
+            <div class="tr"><span style="flex:1.6">"您看它腹部的纹路"</span><span style="flex:1.4"><span class="badge bl">action:point_left</span></span></div>
+            <div class="tr"><span style="flex:1.6">段首</span><span style="flex:1.4"><span class="badge bl">emotion:curious</span></span></div>
+            <div class="tr"><span style="flex:1.6">结尾提问</span><span style="flex:1.4"><span class="badge bl">emotion:happy</span></span></div>
+            <span class="n" style="top:8px;right:10px">3</span>
+          </div>
+          <div class="panel">
+            <h4>预生成状态</h4>
+            <div style="font-size:11px;line-height:2">
+              音频 <span class="badge g">✓ 已合成</span>　表情曲线 <span class="badge g">✓ 已烘焙</span><br>
+              版本 v12 · 用时 0.3s 开口 · 试听 ▶
+            </div>
+            <span class="n" style="top:8px;right:10px">4</span>
+          </div>
+          <div class="panel">
+            <h4>生效范围</h4>
+            <div style="font-size:11px;line-height:2">全馆终端 · 立即生效<br>关联讲解脚本：一层通览路线（第 2 段）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>中英双栏同构</b>：英文 Tab 一期占位，结构/动作绑定复用中文，二期只录文本不重做绑定。</div></li>
+    <li><span class="an">2</span><div><b>正文写作引导</b>：编辑器内置"口播检查"（单句 &gt;40 字标黄提醒），与人设文档语言风格指南联动。</div></li>
+    <li><span class="an">3</span><div><b>动作绑定即写即绑</b>：光标插入动作标签，右栏实时列出绑定表；标签枚举与 prompt 模板一致，写错即时报错。<span class="ref">标签集合：技术文档 §7.2 / 人设文档 §3.2</span></div></li>
+    <li><span class="an">4</span><div><b>保存 = 触发流水线</b>：TTS 合成 → 表情烘焙 → 版本打包 → 终端 OTA，全过程状态在本卡可视，支持试听。<span class="ref">来源：预生成构建流水线（技术文档 §8.5）</span></div></li>
+  </ol>
+</section>
+
+<!-- ================= A4 垫话库 ================= -->
+<section id="a4">
+  <h2>A4 · 垫话库 <span class="tag">内容中心</span></h2>
+  <p class="purpose">延迟体验的"弹药库"：按 人设 × 级别 × 语言 × 情感 四维管理，每条可试听、可看使用数据。</p>
+  <div class="wf admin" style="min-height:440px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">垫话库</span><span style="flex:1"></span><span class="btn pri" style="font-size:10px">+ 新增垫话</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i class="on">垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <span class="chip on">人设：导游 ▾</span><span class="chip on">级别：全部 ▾</span><span class="chip">语言：中 ▾</span><span class="chip">情感 ▾</span>
+          <span class="n" style="position:static">1</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="panel" style="margin:0"><span class="badge o">L1</span><div style="font-size:11.5px;margin:6px 0">"嗯，这个问题问到点子上了……"</div><div style="font-size:10px;color:var(--mut)">动画 nod_smile · ▶ 试听 · 本周用 83 次</div></div>
+          <div class="panel" style="margin:0"><span class="badge o">L1</span><div style="font-size:11.5px;margin:6px 0">"让我想想怎么说最清楚……"</div><div style="font-size:10px;color:var(--mut)">动画 nod · ▶ 试听 · 本周用 61 次</div></div>
+          <div class="panel" style="margin:0"><span class="badge bl">L2</span><div style="font-size:11.5px;margin:6px 0">"我翻一下我的小本本，马上来！"</div><div style="font-size:10px;color:var(--mut)">动画 thinking_loop · ▶ 试听 · 本周用 24 次</div>
+          <span class="n" style="top:8px;right:8px">2</span></div>
+          <div class="panel" style="margin:0"><span class="badge bl">L2</span><div style="font-size:11.5px;margin:6px 0">"这个问题我得查仔细点，稍等哦～"</div><div style="font-size:10px;color:var(--mut)">动画 thinking_loop · ▶ 试听 · 本周用 19 次</div></div>
+          <div class="panel" style="margin:0"><span class="badge">L3</span><div style="font-size:11.5px;margin:6px 0">"这里面的故事可长了——先带您看件好东西！"</div><div style="font-size:10px;color:var(--mut)">动画 point_left + content.card · ▶ 试听</div>
+          <span class="n" style="top:8px;right:8px">3</span></div>
+          <div class="panel" style="margin:0;border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:11px">＋ 新增（文案 → 选动画 → 合成）</div>
+        </div>
+        <div class="note" style="margin-top:12px;font-size:11px"><b>去重规则</b>：同会话同级别不重复、近 5 轮不重复同一条（exclude_ids 实现）；文案 ≤2s、不做"马上就好"式空头承诺。</div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>四维筛选</b>：与人设文档 §8 垫话库结构一致；切换"人设"可直接对比导游/辅导员的语气差异。</div></li>
+    <li><span class="an">2</span><div><b>使用数据反哺文案</b>：使用率过低（如连续两周垫底）的垫话提示"建议换文案"，避免观众总听同一句。</div></li>
+    <li><span class="an">3</span><div><b>L3 垫话带动作+卡片</b>：过渡话术绑定 point_left 与展品卡推送（content.card），转移注意力是设计好的组合技。<span class="ref">来源：技术文档 §8.3 L3 策略</span></div></li>
+  </ol>
+</section>
+
+<!-- ================= A5 预生成内容池 ================= -->
+<section id="a5">
+  <h2>A5 · 预生成内容池 <span class="tag">内容中心</span></h2>
+  <p class="purpose">"秒开"体验的基础设施：版本化管理全部预合成内容，命中率与待增补清单驱动内容自我扩编。</p>
+  <div class="wf admin" style="min-height:460px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">预生成内容池</span><span style="flex:1"></span><span style="font-size:11px">当前版本 <b>v12</b> · 终端同步 3/4</span><span class="btn pri" style="font-size:10px">发布新版本</span>
+    <span class="n" style="top:12px;right:110px">1</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i class="on">预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div class="kpis" style="margin-bottom:10px">
+          <div class="kpi"><b>233</b><span>内容总数</span></div>
+          <div class="kpi"><b>62%</b><span>本周命中率</span><span class="up">目标 ≥60%</span></div>
+          <div class="kpi"><b>0.28s</b><span>命中开口均时</span></div>
+          <div class="kpi"><b>17</b><span>待增补问题</span>
+          <span class="n" style="top:-8px;right:-6px">2</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <span class="chip on">全部</span><span class="chip">迎宾 5</span><span class="chip">送别 2</span><span class="chip">FAQ 100</span><span class="chip">讲解段 86</span><span class="chip">垫话 40</span><span class="chip on">待增补 17</span>
+        </div>
+        <div class="tr hd"><span style="flex:2">意图 / 文本</span><span style="flex:.9">类别</span><span style="flex:1">音频</span><span style="flex:1">表情曲线</span><span style="flex:.9">命中率</span><span style="flex:.8">操作</span></div>
+        <div class="tr"><span style="flex:2">faq.open_hours · "开放时间"</span><span style="flex:.9">FAQ</span><span style="flex:1"><span class="badge g">✓</span></span><span style="flex:1"><span class="badge g">✓</span></span><span style="flex:.9">高</span><span style="flex:.8">试听</span></div>
+        <div class="tr"><span style="flex:2">tour.bronze.s2 · "青铜爵第2段"</span><span style="flex:.9">讲解</span><span style="flex:1"><span class="badge g">✓</span></span><span style="flex:1"><span class="badge g">✓</span></span><span style="flex:.9">中</span><span style="flex:.8">试听</span></div>
+        <div class="tr" style="background:#FDF3E8"><span style="flex:2">"三星堆的面具是金子做的吗？"</span><span style="flex:.9">待增补</span><span style="flex:1">—</span><span style="flex:1">—</span><span style="flex:.9">本周 46 次未命中</span><span style="flex:.8"><span class="badge o">→ 建文档</span></span>
+        <span class="n" style="position:static;margin-left:4px">3</span></div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>版本化发布</b>：内容打包为版本（含音频+表情曲线+动作绑定），终端按版本整体同步，支持回滚；同步进度（3/4）实时可见。</div></li>
+    <li><span class="an">2</span><div><b>命中率看板</b>：低于目标（60%）时自动提示"建议扩充待增补清单"，与 A1 看板联动。</div></li>
+    <li><span class="an">3</span><div><b>待增补清单＝内容自增长机制</b>：未命中的高频问题自动收集（脱敏），一键转知识库建文档 → 预生成 → 入库，池子越用越大。<span class="ref">来源：技术文档 §8.5 · 意图分类器阈值 0.85，宁缺毋滥</span></div></li>
+  </ol>
+</section>
+
+<!-- ================= A6 热词管理 ================= -->
+<section id="a6">
+  <h2>A6 · 热词管理 <span class="tag">内容中心</span></h2>
+  <p class="purpose">展品名、人名、地名等识别命门词汇的运营管理，热加载生效、无需重启，识别效果可量化。</p>
+  <div class="wf admin" style="min-height:400px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">热词表</span><span style="flex:1"></span><span class="btn" style="font-size:10px">批量导入</span><span class="btn pri" style="font-size:10px">发布热加载</span>
+    <span class="n" style="top:12px;right:96px">1</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i class="on">热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div style="display:flex;gap:12px">
+          <div style="flex:1.5">
+            <div class="tr hd"><span style="flex:1.4">词条</span><span style="flex:1">分类</span><span style="flex:.9">权重</span><span style="flex:1">本周命中</span><span style="flex:.8">状态</span></div>
+            <div class="tr"><span style="flex:1.4">曾侯乙编钟</span><span style="flex:1">展品名</span><span style="flex:.9">80</span><span style="flex:1">312</span><span style="flex:.8"><span class="badge g">生效中</span></span></div>
+            <div class="tr"><span style="flex:1.4">郭沫若</span><span style="flex:1">人名</span><span style="flex:.9">70</span><span style="flex:1">204</span><span style="flex:.8"><span class="badge g">生效中</span></span></div>
+            <div class="tr"><span style="flex:1.4">夔龙纹</span><span style="flex:1">术语</span><span style="flex:.9">60</span><span style="flex:1">41</span><span style="flex:.8"><span class="badge g">生效中</span></span></div>
+            <div class="tr"><span style="flex:1.4">数字敦煌特展</span><span style="flex:1">展项</span><span style="flex:.9">75</span><span style="flex:1">—</span><span style="flex:.8"><span class="badge o">待发布</span></span>
+            <span class="n" style="position:static;margin-left:4px">2</span></div>
+          </div>
+          <div class="panel" style="flex:1;margin:0">
+            <h4>识别效果（65dB 噪声实测集）</h4>
+            <div style="font-size:11px;line-height:2.1">热词命中率 <b>96.2%</b>（上周 94.8%）<br>字准率 <b>91.3%</b><br>建议：词条总量 &lt;500，权重 50~90</div>
+            <div class="note" style="font-size:10.5px;margin-top:8px">新增展品上架时，知识库建文档会<b>自动建议</b>把展品名加入热词，一键确认。</div>
+            <span class="n" style="top:8px;right:10px">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>热加载发布</b>：PUT 即生效，终端不掉线、对话不中断。<span class="ref">来源：<code>PUT /v1/asr/hotwords</code>（技术文档 §5.2.1）</span></div></li>
+    <li><span class="an">2</span><div><b>权重可调</b>：生僻字/多音字（如"夔"）需更高权重；命中数回流帮助判断词条去留。</div></li>
+    <li><span class="an">3</span><div><b>效果闭环</b>：质检页（A10）标记"识别错误"的会话会自动建议候选热词，运营确认即入库。</div></li>
+  </ol>
+</section>
+
+<!-- ================= A7 人设配置 ================= -->
+<section id="a7">
+  <h2>A7 · 人设配置 <span class="tag">人设与形象</span></h2>
+  <p class="purpose">一个引擎四套人设：prompt 模板版本化管理 + 参数化调节 + 试聊沙盒，改人设不发版、可回滚。</p>
+  <div class="wf admin" style="min-height:480px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">人设配置</span>
+      <span class="chip on">导游</span><span class="chip">接待员</span><span class="chip">咨询师</span><span class="chip">辅导员</span>
+      <span class="n" style="top:12px;left:260px">1</span>
+      <span style="flex:1"></span><span style="font-size:11px;color:var(--mut)">v7 · 07-19 发布</span><span class="btn" style="font-size:10px">回滚</span><span class="btn pri" style="font-size:10px">保存并灰度</span>
+      <span class="n" style="top:12px;right:12px">2</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i class="on">人设配置</i><i>视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain" style="display:flex;gap:12px">
+        <div style="flex:1.4">
+          <h4 style="font-size:12px;margin-bottom:6px">System Prompt 模板（导游 · v7）</h4>
+          <div class="codebox" style="height:300px;overflow:hidden"># 角色
+你是"博小知"，{场馆名}的虚拟讲解员。你12岁出头、
+在展馆里长大……
+# 知识边界
+- 只回答展陈与参观服务相关内容
+- 事实必须来自【知识库检索结果】，<em>禁止编造</em>
+# 输出格式
+- 句首可插入 <em>[emotion:happy]</em> / <em>[action:point_left]</em>
+- 首句 ≤20 字，单句 ≤40 字
+……</div>
+          <span class="n" style="position:static">3</span>
+        </div>
+        <div style="flex:1">
+          <div class="panel">
+            <h4>表现参数</h4>
+            <div class="slider"><span style="width:64px">语速系数</span><div class="track"><div class="knob" style="left:55%"></div></div><span>1.05</span></div>
+            <div class="slider"><span style="width:64px">动作幅度</span><div class="track"><div class="knob" style="left:70%"></div></div><span>1.2</span></div>
+            <div class="slider"><span style="width:64px">音量增益</span><div class="track"><div class="knob" style="left:50%"></div></div><span>0dB</span></div>
+            <div style="font-size:11px;margin-top:6px">音色：博小知·少年音 ▶ 试听</div>
+            <span class="n" style="top:8px;right:10px">4</span>
+          </div>
+          <div class="panel">
+            <h4>试聊沙盒</h4>
+            <div class="box" style="height:90px">对话模拟区<br>（文本进 → 文本+标签出，不开声音）</div>
+            <div style="display:flex;gap:6px;margin-top:8px"><span class="box" style="flex:1;height:30px">输入测试问题…</span><span class="btn pri" style="font-size:10px">发送</span></div>
+            <span class="n" style="top:8px;right:10px">5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>四人设 Tab 切换</b>：共用模板骨架，差异段落高亮对比（如辅导员的启发式规则段），避免四套 prompt 各自漂移。</div></li>
+    <li><span class="an">2</span><div><b>灰度发布</b>：新人设先发 1 台终端试运行（对比试聊与真实会话抽检），确认后全量；任何版本一键回滚。</div></li>
+    <li><span class="an">3</span><div><b>模板变量化</b>：{场馆名}、标签枚举为系统变量，多馆复制时只改变量不改模板。</div></li>
+    <li><span class="an">4</span><div><b>参数与人设矩阵联动</b>：默认值取自人设文档 §3.1（导游 1.05/1.2、接待员 0.95/0.8…），现场可按展厅声学微调。</div></li>
+    <li><span class="an">5</span><div><b>沙盒验标签</b>：模拟回复展示 emotion/action 标签解析结果，验证 prompt 改动不破坏输出格式（标签错误是驱动异常的头号来源）。</div></li>
+  </ol>
+</section>
+
+<!-- ================= A8 视觉规则配置 ================= -->
+<section id="a8">
+  <h2>A8 · 视觉规则配置 <span class="tag">交互策略 · 三期</span></h2>
+  <p class="purpose">视觉多模态的"事件 → 行为"映射矩阵后台化：阈值、话术、开关全部可配，顶部一键全局降级纯语音模式。</p>
+  <div class="wf admin" style="min-height:440px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">视觉规则</span><span style="flex:1"></span>
+      <span style="font-size:11px">视觉感知总开关 <b style="color:var(--ok)">ON</b></span>
+      <span class="btn acc" style="font-size:10px">切纯语音模式</span>
+      <span class="n" style="top:12px;right:12px">1</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i class="on">视觉规则</i><i>终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div class="tr hd"><span style="flex:1.5">感知事件</span><span style="flex:1.7">触发条件（阈值）</span><span style="flex:1.9">行为</span><span style="flex:1.6">话术模板</span><span style="flex:.7">冷却</span><span style="flex:.5">开关</span></div>
+        <div class="tr"><span style="flex:1.5">gesture.wave</span><span style="flex:1.7">置信度≥0.7 · 持续10帧</span><span style="flex:1.9">立即迎宾</span><span style="flex:1.6">"您好呀，看到我啦？"</span><span style="flex:.7">30s</span><span style="flex:.5">✅</span></div>
+        <div class="tr"><span style="flex:1.5">profile=child</span><span style="flex:1.7">主交互人 · 置信度≥0.75</span><span style="flex:1.9">切儿童模式（语速×0.9）</span><span style="flex:1.6">（无感切换，无话术）</span><span style="flex:.7">会话级</span><span style="flex:.5">✅</span></div>
+        <div class="tr"><span style="flex:1.5">emotion=confused</span><span style="flex:1.7">持续 ≥3s</span><span style="flex:1.9">主动询问换讲法</span><span style="flex:1.6">"我讲得有点绕？换个方式？"</span><span style="flex:.7">60s</span><span style="flex:.5">✅</span></div>
+        <div class="tr"><span style="flex:1.5">attention 丢失</span><span style="flex:1.7">讲解中 &gt;5s</span><span style="flex:1.9">段落快进收尾</span><span style="flex:1.6">"简单来说——"</span><span style="flex:.7">段落级</span><span style="flex:.5">✅</span></div>
+        <div class="tr"><span style="flex:1.5">lip_active 无音频</span><span style="flex:1.7">唇动活跃但 VAD 静默 &gt;2s</span><span style="flex:1.9">引导靠近/触屏</span><span style="flex:1.6">"有点吵，靠近一点说～"</span><span style="flex:.7">45s</span><span style="flex:.5">✅</span>
+        <span class="n" style="position:static;margin-left:4px">2</span></div>
+        <div class="note" style="margin-top:12px;font-size:11px"><b>无感化铁律</b>：所有模式切换话术不得暴露判断依据——说"我讲得简单点哦"，永远不说"你是小朋友所以我讲简单点"。误判不可避免，无感话术保证误判无代价。
+        <span class="n" style="position:static;margin-left:6px">3</span></div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>全局降级开关</b>：隐私敏感场合（如接待未成年人团体活动报备期间）一键切纯语音，界面同步提示，终端摄像头物理遮挡时此开关自动跟随。</div></li>
+    <li><span class="an">2</span><div><b>每行五要素</b>：事件 / 阈值 / 行为 / 话术 / 冷却，规则引擎 v1 的全部配置项，改动即生效无需发版。<span class="ref">来源：视觉多模态方案 §5.2 映射矩阵</span></div></li>
+    <li><span class="an">3</span><div><b>铁律内嵌编辑约束</b>：话术模板保存时做敏感表述检查（"小朋友/老人/你是不是…"类词触发警告），把设计原则做成系统校验。</div></li>
+  </ol>
+</section>
+
+<!-- ================= A9 设备管理 ================= -->
+<section id="a9">
+  <h2>A9 · 终端设备管理 <span class="tag">设备与运维</span></h2>
+  <p class="purpose">全馆终端的运行状态、内容版本与远程运维入口，OTA 推送进度可视。</p>
+  <div class="wf admin" style="min-height:400px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">终端设备</span><span style="flex:1"></span><span class="btn pri" style="font-size:10px">推送内容 v13（OTA）</span>
+    <span class="n" style="top:12px;right:12px">1</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i class="on">终端设备</i><i>会话质检</i></div>
+      <div class="amain">
+        <div class="tr hd"><span style="flex:1.4">终端</span><span style="flex:1">位置</span><span style="flex:.8">状态</span><span style="flex:1.2">内容/系统版本</span><span style="flex:.9">今日交互</span><span style="flex:.9">延迟 P50</span><span style="flex:1.1">操作</span></div>
+        <div class="tr"><span style="flex:1.4">kiosk-01</span><span style="flex:1">一号厅·东</span><span style="flex:.8"><span class="badge g">在线</span></span><span style="flex:1.2">v12 / 1.3</span><span style="flex:.9">486</span><span style="flex:.9">0.8s</span><span style="flex:1.1">日志 · 重启</span></div>
+        <div class="tr"><span style="flex:1.4">kiosk-02</span><span style="flex:1">一号厅·西</span><span style="flex:.8"><span class="badge g">在线</span></span><span style="flex:1.2">v12 / 1.3</span><span style="flex:.9">512</span><span style="flex:.9">0.9s</span><span style="flex:1.1">日志 · 重启</span></div>
+        <div class="tr" style="background:#FDF3E8"><span style="flex:1.4">kiosk-03</span><span style="flex:1">二号厅·入口</span><span style="flex:.8"><span class="badge o">离线 32min</span></span><span style="flex:1.2">v11 / 1.3</span><span style="flex:.9">121</span><span style="flex:.9">—</span><span style="flex:1.1">日志 · 重启</span>
+        <span class="n" style="position:static;margin-left:4px">2</span></div>
+        <div class="tr"><span style="flex:1.4">kiosk-04</span><span style="flex:1">儿童体验区</span><span style="flex:.8"><span class="badge bl">OTA 62%</span></span><span style="flex:1.2">v11→v13</span><span style="flex:.9">165</span><span style="flex:.9">1.0s</span><span style="flex:1.1">日志</span>
+        <span class="n" style="position:static;margin-left:4px">3</span></div>
+        <div class="panel" style="margin-top:12px">
+          <h4>边缘服务器 hall1-edge</h4>
+          <div style="font-size:11px;line-height:2">GPU 占用 41% · 推理队列 0 · 并发会话 3/10 · 公网链路正常</div>
+          <span class="n" style="top:8px;right:10px">4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>OTA 灰度推送</b>：内容版本按台推送（可先推 1 台观察），推送中终端照常服务，闲时自动切换。</div></li>
+    <li><span class="an">2</span><div><b>异常行醒目</b>：离线/降级终端整行标橙，"日志"直达最近 50 条事件（含 degrade.notice 原因）。</div></li>
+    <li><span class="an">3</span><div><b>版本不一致可见</b>：内容版本与系统版本分列，杜绝"有的厅讲新版讲解词、有的厅讲旧版"。</div></li>
+    <li><span class="an">4</span><div><b>边缘服务器同页监控</b>：GPU 占用、并发水位是扩容决策依据（技术文档 §11.2：单机支撑 5~10 终端）。</div></li>
+  </ol>
+</section>
+
+<!-- ================= A10 会话质检 ================= -->
+<section id="a10">
+  <h2>A10 · 会话质检 <span class="tag orange">设备与运维 · 体验闭环</span></h2>
+  <p class="purpose">每一轮对话可回放、可分解、可一键转化为改进动作——这是延迟预案与内容运营的最后一环。</p>
+  <div class="wf admin" style="min-height:480px">
+    <div class="ahead"><span class="lg">博小知 · 运营后台</span><span class="chip on">会话质检</span><span style="flex:1"></span><span class="chip">筛选：异常会话 ▾</span></div>
+    <div class="abody">
+      <div class="anav"><i>数据看板</i><i>知识库</i><i>垫话库</i><i>预生成池</i><i>热词表</i><i>人设配置</i><i>视觉规则</i><i>终端设备</i><i class="on">会话质检</i></div>
+      <div class="amain" style="display:flex;gap:12px">
+        <div style="width:220px;flex-shrink:0">
+          <div class="tr hd"><span style="flex:1">会话（脱敏）</span></div>
+          <div class="tr"><span style="flex:1">10:24 · kiosk-01 · 6 轮</span></div>
+          <div class="tr" style="background:#E3EEF4"><span style="flex:1">10:11 · kiosk-02 · 3 轮 ⚠️</span></div>
+          <div class="tr"><span style="flex:1">09:58 · kiosk-01 · 12 轮</span></div>
+          <div class="tr"><span style="flex:1">09:47 · kiosk-04 · 2 轮 ⚠️</span></div>
+          <span class="n" style="position:static">1</span>
+        </div>
+        <div style="flex:1">
+          <div class="panel">
+            <h4>第 2 轮 · 用户："这件青铜器是什么年代的？"</h4>
+            <div style="font-size:10.5px;color:var(--mut);margin-bottom:4px">开口耗时 1.06s（T0→T5）· 未触发垫话 · 来源：LLM 生成</div>
+            <div class="gantt">
+              <i style="left:0%;width:18%;background:#9FB0BE">VAD+ASR 300ms</i>
+              <i style="left:18%;width:24%;background:#7FA8C0">LLM 420ms</i>
+              <i style="left:42%;width:20%;background:var(--accent)">TTS 210ms</i>
+              <i style="left:62%;width:14%;background:var(--ok)">驱动 130ms</i>
+            </div>
+            <div style="font-size:10.5px;margin:6px 0"><b>回复：</b>"这件青铜爵距今三千多年啦。您看它腹部的纹路——那是当时的防伪标志哦。" <span class="badge bl">emotion:happy</span> <span class="badge bl">action:point_left</span></div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <span class="btn" style="font-size:10px">标记：识别错误 → 加热词</span>
+              <span class="btn" style="font-size:10px">标记：回答欠佳 → 待增补</span>
+              <span class="btn" style="font-size:10px">回放语音 ▶</span>
+            </div>
+            <span class="n" style="top:8px;right:10px">2</span>
+          </div>
+          <div class="panel">
+            <h4>第 3 轮 · 开口耗时 4.9s ⚠️（触发 L3 垫话）</h4>
+            <div class="gantt">
+              <i style="left:0%;width:8%;background:#9FB0BE">ASR</i>
+              <i style="left:8%;width:66%;background:#B36B1F">LLM 超时 3.9s</i>
+              <i style="left:74%;width:12%;background:var(--accent)">TTS</i>
+              <i style="left:86%;width:8%;background:var(--ok)">驱动</i>
+            </div>
+            <div style="font-size:10.5px;margin-top:6px">垫话链：L1(1.0s) → L2(2.5s) → L3(4.5s) 均按时触发 ✓ 用户未流失（继续交互 2 轮）</div>
+            <span class="n" style="top:8px;right:10px">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="annos" style="margin-top:14px">
+    <li><span class="an">1</span><div><b>隐私合规的会话记录</b>：只存脱敏文本与指标，不存原始音频/影像；"回放语音"为 TTS 重合成而非录音回放。<span class="ref">依据：技术文档 §10 数据规范</span></div></li>
+    <li><span class="an">2</span><div><b>异常一键转改进</b>：识别错误 → 候选热词（A6）；回答欠佳 → 预生成待增补清单（A5）——质检不是看热闹，是改进流水线入口。</div></li>
+    <li><span class="an">3</span><div><b>延迟甘特图＝T0~T5 可视化</b>：每轮各段耗时一目了然，超标段标橙；垫话链触发记录验证延迟预案是否按设计工作（本例 L1~L3 按时触发且用户未流失＝预案有效）。<span class="ref">来源：技术文档 §8.1 埋点</span></div></li>
+  </ol>
+</section>
+
+<div style="text-align:center;color:var(--mut);font-size:11.5px;margin-top:40px">
+  展馆导览数字人 · UI/UX 线框图 V1.0 ｜ 终端 9 屏 + 后台 10 页 ｜ 与技术设计文档、人设文档、视觉多模态方案完全对应
+</div>
+
+</main>
+
+<script>
+const links=[...document.querySelectorAll('#side a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function spy(){
+  let idx=0;
+  secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)idx=i});
+  links.forEach((a,i)=>a.classList.toggle('act',i===idx));
+}
+document.addEventListener('scroll',spy,{passive:true});window.addEventListener('scroll',spy,{passive:true});spy();
+links.forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  const t=document.querySelector(a.getAttribute('href'));
+  if(t)t.scrollIntoView({behavior:'smooth'});
+}));
+</script>
+</body>
+</html>

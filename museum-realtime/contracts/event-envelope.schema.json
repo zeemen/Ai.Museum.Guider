@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/event-envelope.schema.json",
+  "title": "Event Envelope",
+  "description": "Museum AI Guide 统一事件信封。所有 WS / ASR / TTS / Agent / Avatar 消息都必须封装在此信封内。对应 B04 Task 002。",
+  "type": "object",
+  "required": ["event_id", "trace_id", "session_id", "turn_id", "seq", "type", "ts", "source", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^EVT-[0-9a-f]{8}-[0-9]{4}$",
+      "description": "全局唯一事件 ID。幂等去重的键。"
+    },
+    "trace_id": {
+      "type": "string",
+      "description": "一次 Conversation Turn 的追踪 ID，贯穿 ASR→Agent→TTS→Avatar。"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "终端会话 ID，与终端绑定（SpaceContext）。"
+    },
+    "turn_id": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "会话内第几个 Turn，从 1 开始；0 为系统级事件。"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "同一 turn 内单调递增序号。接收方按 seq 排序与去重。"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z_]+\\.[a-z_]+$",
+      "description": "命名空间.动作，例如 turn.state_changed / asr.partial / avatar.command。"
+    },
+    "ts": {
+      "type": "string",
+      "description": "事件产生时间，ISO-8601 带毫秒。"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["client", "asr", "agent", "tts", "avatar", "knowledge", "ui", "system"],
+      "description": "事件产生方。"
+    },
+    "payload": {
+      "type": "object",
+      "description": "事件载荷，结构由 type 决定。"
+    }
+  }
+}

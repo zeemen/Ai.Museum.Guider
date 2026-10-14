@@ -1,0 +1,14 @@
+{
+  "mode": "synthetic-rule-regression",
+  "total": 200,
+  "passed": 200,
+  "states": {
+    "CONFIRMED": 25,
+    "PARTIAL": 25,
+    "INFERRED": 25,
+    "CONFLICT": 25,
+    "UNKNOWN": 100
+  },
+  "failures": [],
+  "real_museum_accuracy": null
+}

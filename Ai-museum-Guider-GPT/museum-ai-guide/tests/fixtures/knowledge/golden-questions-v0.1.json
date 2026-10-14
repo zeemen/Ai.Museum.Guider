@@ -1,0 +1,1806 @@
+{
+  "synthetic": true,
+  "purpose": "规则回归，不是馆藏准确率基准",
+  "cases": [
+    {
+      "case_id": "golden-001",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-002",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-003",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-004",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-005",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-006",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-007",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-008",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-009",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-010",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-011",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-012",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-013",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-014",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-015",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-016",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-017",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-018",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-019",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-020",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-021",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-022",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-023",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-024",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-025",
+      "scenario": "confirmed",
+      "expected_status": "CONFIRMED",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-026",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-027",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-028",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-029",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-030",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-031",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-032",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-033",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-034",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-035",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-036",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-037",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-038",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-039",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-040",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-041",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-042",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-043",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-044",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-045",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-046",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-047",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-048",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-049",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-050",
+      "scenario": "weak",
+      "expected_status": "PARTIAL",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-051",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-052",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-053",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-054",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-055",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-056",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-057",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-058",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-059",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-060",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-061",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-062",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-063",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-064",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-065",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-066",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-067",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-068",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-069",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-070",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-071",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-072",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-073",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-074",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-075",
+      "scenario": "inference",
+      "expected_status": "INFERRED",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-076",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-077",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-078",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-079",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-080",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-081",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-082",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-083",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-084",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-085",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-086",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-087",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-088",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-089",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-090",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-091",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-092",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-093",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-094",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-095",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-096",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-097",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-098",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-099",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-100",
+      "scenario": "conflict",
+      "expected_status": "CONFLICT",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-101",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-102",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-103",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-104",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-105",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-106",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-107",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-108",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-109",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-110",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-111",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-112",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-113",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-114",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-115",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-116",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-117",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-118",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-119",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-120",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-121",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-122",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-123",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-124",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-125",
+      "scenario": "demo",
+      "expected_status": "UNKNOWN",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-126",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-127",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-128",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-129",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-130",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-131",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-132",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-133",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-134",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-135",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-136",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-137",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-138",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-139",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-140",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-141",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-142",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-143",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-144",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-145",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-146",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-147",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-148",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-149",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-150",
+      "scenario": "unapproved",
+      "expected_status": "UNKNOWN",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-151",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-152",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-153",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-154",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-155",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-156",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-157",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-158",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-159",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-160",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-161",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-162",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-163",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-164",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-165",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-166",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-167",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-168",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-169",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-170",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-171",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-172",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-173",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-174",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-175",
+      "scenario": "stale",
+      "expected_status": "UNKNOWN",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-176",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的材质是什么？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-177",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的材质？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-178",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-179",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我材质。",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-180",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "关于材质，能确定吗？",
+      "predicate": "material",
+      "value": "青铜",
+      "other_value": "玉石"
+    },
+    {
+      "case_id": "golden-181",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的年代是什么？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-182",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的年代？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-183",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-184",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我年代。",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-185",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "关于年代，能确定吗？",
+      "predicate": "period",
+      "value": "唐代",
+      "other_value": "宋代"
+    },
+    {
+      "case_id": "golden-186",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的颜色是什么？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-187",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的颜色？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-188",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-189",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我颜色。",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-190",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "关于颜色，能确定吗？",
+      "predicate": "color",
+      "value": "绿色",
+      "other_value": "红色"
+    },
+    {
+      "case_id": "golden-191",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的用途是什么？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-192",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的用途？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-193",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-194",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我用途。",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-195",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "关于用途，能确定吗？",
+      "predicate": "function",
+      "value": "盛水",
+      "other_value": "装饰"
+    },
+    {
+      "case_id": "golden-196",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "这件测试器物的发现地点是什么？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-197",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "资料怎么记载它的发现地点？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-198",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "我想确认它的发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-199",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "请先告诉我发现地点。",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    },
+    {
+      "case_id": "golden-200",
+      "scenario": "absent",
+      "expected_status": "UNKNOWN",
+      "question": "关于发现地点，能确定吗？",
+      "predicate": "discovery_location",
+      "value": "洛阳",
+      "other_value": "西安"
+    }
+  ]
+}

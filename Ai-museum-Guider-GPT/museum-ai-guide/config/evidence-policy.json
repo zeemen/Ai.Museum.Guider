@@ -1,0 +1,12 @@
+{
+  "version": "evidence-policy/0.1",
+  "authority_weights": {"A1": 1.0, "A2": 0.95, "A3": 0.9, "A4": 0.8, "A5": 0.65, "A6": 0.45, "A7": 0.25},
+  "confirmation_threshold": 0.8,
+  "predicates": {"material": "材质", "period": "年代", "color": "颜色", "function": "用途", "discovery_location": "发现地点"},
+  "fallbacks": {
+    "UNKNOWN": "现有资料不足以回答这个问题，我不能据此确定。",
+    "PARTIAL": "有相关资料，但证据还不足以确认，需要进一步核实。",
+    "INFERRED": "目前只有推测性信息，不能把它当作已确认的事实。",
+    "CONFLICT": "现有资料存在不一致，暂时不能给出确定答案。"
+  }
+}

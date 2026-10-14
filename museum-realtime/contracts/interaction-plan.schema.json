@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/interaction-plan.schema.json",
+  "title": "Interaction Plan",
+  "description": "Interaction Director 的输出契约（Speech / Avatar / UI / Timing 的一致编排）。对应 B02 §125、B04 Task 073/096。",
+  "type": "object",
+  "required": ["interaction_id", "trace_id", "turn_id", "turn", "speech", "avatar", "ui", "timing"],
+  "additionalProperties": false,
+  "properties": {
+    "interaction_id": { "type": "string", "pattern": "^INT-[0-9]{3,4}$" },
+    "trace_id": { "type": "string" },
+    "turn_id": { "type": "integer", "minimum": 1 },
+    "turn": {
+      "type": "object",
+      "required": ["mode", "barge_in"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["respond", "proactive_welcome", "clarify", "recover"] },
+        "barge_in": { "type": "boolean" },
+        "expected_duration_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "speech": {
+      "type": "object",
+      "required": ["segments", "speed", "pause_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "segments": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+        "speed": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "pause_profile": { "type": "string", "enum": ["tight", "natural", "relaxed"] }
+      }
+    },
+    "avatar": {
+      "type": "object",
+      "required": ["emotion_tag", "gaze_variant", "clips", "camera_direction"],
+      "additionalProperties": false,
+      "properties": {
+        "emotion_tag": { "type": "string" },
+        "gaze_variant": {
+          "type": "string",
+          "enum": ["look_left", "look_center", "look_right", "look_visitor"]
+        },
+        "camera_direction": {
+          "type": "string",
+          "enum": ["front", "three_quarter_left", "three_quarter_right", "side"]
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["clip_id", "at_ms"],
+            "additionalProperties": false,
+            "properties": {
+              "clip_id": { "type": "string" },
+              "at_ms": { "type": "integer", "minimum": 0 },
+              "duration_ms": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "required": ["subtitle", "media"],
+      "additionalProperties": false,
+      "properties": {
+        "subtitle": { "type": "boolean" },
+        "media": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "timing": {
+      "type": "array",
+      "description": "关键动作的时间轴（ms 相对 turn 开始）。",
+      "items": {
+        "type": "object",
+        "required": ["at_ms", "action"],
+        "additionalProperties": false,
+        "properties": {
+          "at_ms": { "type": "integer", "minimum": 0 },
+          "action": { "type": "string" },
+          "deictic_side": { "type": ["string", "null"], "enum": ["left", "right", "front", null] }
+        }
+      }
+    }
+  }
+}

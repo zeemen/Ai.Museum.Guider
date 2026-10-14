@@ -1,0 +1,35 @@
+{
+  "_note": "路线由规则引擎在预设路线上装配,LLM 不得自由生成路线(§5.3 show_route 只接受路线引擎产物)。",
+  "routes": [
+    {
+      "id": "route-classic",
+      "name": "经典全览线",
+      "duration_min": 60,
+      "audience": "首次参观",
+      "stops": ["hall-0", "hall-1", "hall-2", "hall-3", "hall-4"],
+      "highlight_exhibits": ["exh-A12", "exh-B03", "exh-C05"],
+      "polyline": [[50, 58], [25, 40], [25, 27], [50, 27], [75, 27], [75, 44], [50, 44], [25, 27], [75, 27]],
+      "desc": "从序厅出发,先看一层青铜文明和陶瓷之路,再乘电梯上二层看丝路交流,最后在数字体验区观看光影秀,全程约一小时。"
+    },
+    {
+      "id": "route-express",
+      "name": "精华半小时线",
+      "duration_min": 30,
+      "audience": "时间有限",
+      "stops": ["hall-0", "hall-1", "hall-4"],
+      "highlight_exhibits": ["exh-A12", "exh-D01"],
+      "polyline": [[50, 58], [25, 40], [25, 20], [50, 44], [75, 27]],
+      "desc": "时间有限的话,重点看第一展厅的四羊方尊,然后直接上二层赶最近一场光影秀,全程约三十分钟。"
+    },
+    {
+      "id": "route-family",
+      "name": "亲子互动线",
+      "duration_min": 45,
+      "audience": "亲子家庭",
+      "stops": ["hall-0", "hall-4", "hall-2"],
+      "highlight_exhibits": ["exh-D01", "exh-B07"],
+      "polyline": [[50, 58], [50, 44], [75, 27], [75, 20]],
+      "desc": "带小朋友建议先上二层数字体验区玩沉浸式光影秀,再回一层看陶瓷之路,互动性强,不容易累。"
+    }
+  ]
+}

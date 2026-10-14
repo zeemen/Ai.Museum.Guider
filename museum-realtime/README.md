@@ -1,0 +1,170 @@
+# museum-realtime（W1 Conversation Skeleton）
+
+Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先行」交付物。
+
+> 一句话：**在 4090 工作站和商用 AIGC API 到位之前，先把整条链路的"形状"钉死。**
+> 所有外部依赖（ASR / Agent / TTS / 口型引擎 / 形象播放器）都在 Adapter 后面，
+> 现在是 Mock，将来逐个换成真家伙，**编排层与契约层零改动**。
+
+- 对应任务：B04 **Task 001–024**（**5 周基线 = Week 1**；12 周延期预案下为 W1–W2）
+- 对应 Gate：**UX-G0 / W1 Gate** — TTFMA P95 < 2.5s、Barge-in < 400ms、连续 5 轮无崩溃
+- 零依赖、零构建：只需 Node ≥ 20，无 `node_modules`
+
+---
+
+## 快速开始
+
+```bash
+cd museum-realtime
+npm test          # 40 项（契约正反例 + 状态机 + R0 端到端 + Golden Set 14 项）
+npm run demo      # 打印 R0 全链路事件轨迹 + 时延报告
+npm run golden    # 打印 Golden Conversation Set 覆盖报告 + 校验结果
+```
+
+`npm run demo` 实测输出（本机跑通）：
+
+```
+Turn 1: TTFMA=144ms  TurnDetection=1ms  Agent=81ms  TTS首音=62ms
+Turn 2: TTFMA=151ms  TurnDetection=0ms  Agent=89ms  TTS首音=62ms  BargeIn=26ms  (已打断)
+
+TTFMA  P50=144ms  P95=151ms  → W1 Gate (<2500ms): PASS ✅
+Barge-in P95=26ms            → W1 Gate (<400ms): PASS ✅
+```
+
+---
+
+## 目录结构
+
+```
+museum-realtime/
+├── CONTRACTS.md                      契约冻结总览（先读这个）
+├── contracts/                        7 份 JSON Schema（W1 冻结）
+│   ├── event-envelope.schema.json        一切消息的外壳
+│   ├── turn-state.schema.json            12 态 + W1 五态粗投影
+│   ├── speech-segment.schema.json        流式语音片段（2D 语义）
+│   ├── agent-request.schema.json
+│   ├── agent-response.schema.json
+│   ├── avatar-command.schema.json        Avatar Adapter 唯一指令
+│   └── interaction-plan.schema.json      Interaction Director 输出（W8 定稿）
+├── src/
+│   ├── contract/
+│   │   ├── validate.js               极简 JSON Schema 子集校验器（零依赖）
+│   │   └── envelope.js               Event Envelope 工厂 + per-turn Seq 分配
+│   ├── turn/
+│   │   └── turn-state-machine.js      Turn-taking Engine（12 态）
+│   ├── golden/
+│   │   └── golden-set.js             ★ Golden Set 加载 + 校验 + 覆盖报告
+│   ├── adapters/                     ← 换真家伙的地方，只改这几个文件
+│   │   ├── mock-asr.js
+│   │   ├── mock-tts.js
+│   │   ├── mock-agent.js
+│   │   └── mock-avatar.js            Mock Avatar Player（2D 素材层）
+│   ├── runtime/
+│   │   ├── cancellation.js           CancellationToken + Registry
+│   │   └── skeleton.js               ★ 编排层（ConversationSkeleton）
+│   ├── metrics/
+│   │   └── latency-logger.js         T0–T7 里程碑 + TTFMA/Barge-in 报告
+│   └── r0-demo.js                    端到端演示入口
+├── golden/                           ← 评测资产（受控，见 12 号文档）
+│   ├── gc-v1.0.jsonl                 Golden Conversation Set（122 组 × 420 轮）
+│   ├── anchors.json                  12 个展品锚点（占位，待馆方资料替换）
+│   └── avatar-samples.json           B02 §136 六段形象视频样本
+└── test/
+    ├── turn-state-machine.test.js    10 项
+    ├── contract.test.js              11 项
+    ├── r0-demo.test.js               5 项
+    └── golden-set.test.js            14 项（结构 / 覆盖度 / 反路线回退）
+```
+
+---
+
+## R0 场景（已跑通）
+
+```
+用户："你好"        → AI listening → AI 开始说话
+用户："停一下"      → 数字人立即停止 → 重新 Listening
+```
+
+`src/runtime/skeleton.js` 里的实际链路：
+
+```
+Visitor
+  → MockAsr            （asr.partial … asr.final）
+  → TurnStateMachine   （voice_start → speech_continue → silence → eot）
+  → MockAgent          （agent.request → agent.response）
+  → MockAvatarPlayer   （avatar.event: start_speaking / stopped）
+  → MockTts            （tts.segment，流式，首音即 TTFMA 落点）
+  → UI / 字幕
+```
+
+打断时：`barge_in` → `CancellationToken.cancel()` → Avatar `stop_speaking` → `cancel_ack` → `AI_INTERRUPTED` → `turn_closed` → 回到 `NO_SPEECH`。
+
+---
+
+## 十二态状态机
+
+| # | 状态 | W1 粗投影 | 说明 |
+|---|---|---|---|
+| 1 | `IDLE` | IDLE | 未激活 |
+| 2 | `NO_SPEECH` | LISTENING | 已激活、无语音 |
+| 3 | `USER_STARTING` | LISTENING | 人声起始 |
+| 4 | `USER_SPEAKING` | LISTENING | 用户说话中 |
+| 5 | `USER_PAUSING` | LISTENING | 用户停顿（可能没说完） |
+| 6 | `USER_FINISHED` | THINKING | 语义 EOT 判定说完 |
+| 7 | `AI_THINKING` | THINKING | 检索/生成中 |
+| 8 | `AI_SPEAKING` | SPEAKING | AI 说话（含口型/动作） |
+| 9 | `USER_BARGE_IN` | INTERRUPTED | 检出用户打断 |
+| 10 | `AI_INTERRUPTED` | INTERRUPTED | AI 已收口停止 |
+| 11 | `RECOVERING` | LISTENING | 用户纠错后恢复（"不是问这个"） |
+| 12 | `ERROR` | IDLE | 异常兜底 |
+
+- **非法迁移一律被拒绝并保持原状态**（返回 `{ok:false}`，不抛异常）；
+- 每次迁移输出一条 `turn.state_changed` Event Envelope —— **状态变化本身就是契约事件**，可回放、可观测。
+
+---
+
+## 把 Mock 换成真家伙
+
+| 现在（Mock） | 将来（真实） | 替换文件 | 阻塞条件 |
+|---|---|---|---|
+| `MockAsr` | 流式 ASR（FunASR / 讯飞 / 云厂商） | `src/adapters/mock-asr.js` | — |
+| `MockAgent` | Museum Supervisor + Skill Router | `src/adapters/mock-agent.js` | 知识底座 |
+| `MockTts` | 流式 TTS（CosyVoice / 云 TTS） | `src/adapters/mock-tts.js` | — |
+| `MockAvatarPlayer` | **口型引擎 SoulX-FlashHead Lite + 2D 播放器** | `src/adapters/mock-avatar.js` | **RTX 4090 工作站** |
+
+替换时**不需要动**：`contracts/*`、`turn-state-machine.js`、`skeleton.js`、`latency-logger.js`、全部测试。
+——这正是「契约先行」的收益。
+
+---
+
+## Golden Conversation Set（`gc-v1.0`）
+
+W1 另一件「不依赖 GPU」的交付：**122 组 × 420 轮**对话剧本 + 12 个展品锚点 + 6 段形象样本。
+
+它不是「一份给人读的剧本集」，而是**带校验器的受控评测资产**：
+
+| 保障 | 手段 |
+|---|---|
+| 结构合法 | `test/golden-set.test.js`：组数区间 / 轮数 3–8 / `mode` 与 `avatar` 封闭集 / 锚点有效性 |
+| 覆盖达标 | 16 类场景全覆盖且每类 ≥2；六维 / G1–G5、G7 / 15 条 rubric / **4 种行为模式**全覆盖 |
+| 反路线回退 | `avatar` 动作必须属 Avatar 指令封闭集；**禁止** `gesture` / `emotion` / `gaze_target` 等 3D 遗留字段 |
+| 防锚点垄断 | 任一展品锚点占比 ≤25%（否则馆藏替换后样本失去多样性） |
+
+设计要点：**判定全部落在行为层**（是否纠错、是否拒答、是否有证据、长度、状态与动作时序），不含任何具体史实断言 —— 所以馆方资料交割后只需替换 `anchors.json`，**122 组剧本一字不改**。
+
+详见 `12.Golden Conversation Set 首版 V1.0.md`。
+
+---
+
+## 与上位文档的对应
+
+| 本仓库对象 | 上位依据 |
+|---|---|
+| 12 态状态机 | B02 §17 + 10 总表裁决 ⑨③（W1 五态 → W8 十二态） |
+| 5 态粗投影 | B03 §5 Week 1（IDLE/LISTENING/THINKING/SPEAKING/INTERRUPTED） |
+| T0–T7 里程碑与 TTFMA | B02 §24 / §25 / §26（P50 ≤1.2s、P95 ≤2.0s） |
+| 延迟预算 | B02 §27 |
+| Avatar 2D 字段集 | 06 §151（`clip_id` / `emotion_tag` / `gaze_variant` / `camera_direction`）+ §152（Avatar 不是 Tool） |
+| W1 Gate | B03 §5 UX-G0 / B04 Week 1 Gate |
+| Golden Set（122 组 × 420 轮） | B02 §131–137 + `12.Golden Conversation Set 首版 V1.0.md` |
+| 在整体计划中的位置 | 10 总表 **V3.0 §4.3** · WP01 · B04 Task 001–024 · **5 周基线 Week 1** |

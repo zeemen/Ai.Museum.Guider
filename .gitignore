@@ -1,0 +1,77 @@
+# ============================================================
+# Ai.Museum.Guider —— 同步范围：方案文档 + 源码
+# 排除：构建产物 / 依赖 / 缓存 / 3D 模型 / 超大二进制
+# 说明：本目录原始体积 31G，其中 UE 构建产物约 30G，不进版本库
+# ============================================================
+
+# ---------- 系统文件 ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---------- Unreal Engine 工程构建产物（约 30G）----------
+MuseumGuideUE/Saved/
+MuseumGuideUE/Intermediate/
+MuseumGuideUE/Binaries/
+MuseumGuideUE/DerivedDataCache/
+MuseumGuideUE/Plugins/*/Intermediate/
+MuseumGuideUE/Plugins/*/Binaries/
+MuseumGuideUE/Plugins/*/Saved/
+MuseumGuideUE/.vs/
+# UE 二进制资产（含 135M 的 MetaHuman uasset，如需托管请走 Git LFS 或网盘）
+MuseumGuideUE/Content/
+
+# ---------- 依赖与缓存 ----------
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+dist/
+build/
+*.log
+
+# ---------- 3D 模型与工程文件 ----------
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.abc
+*.uasset
+*.umap
+*.usd
+*.usdc
+*.usdz
+*.stl
+*.step
+*.stp
+
+# ---------- 编译产物（本机可执行/对象）----------
+*.o
+*.obj
+*.a
+*.dylib
+*.so
+*.exe
+MuseumGuideUE/Plugins/GuideDriver/Source/GuideCore/guide_core_tests
+
+# ---------- 超大单文件 ----------
+Ai数字人/*.pptx
+
+# ---------- 已停用的嵌套仓库元数据（内容已并入本仓库）----------
+**/.git.inactive/
+
+# ---------- 空目录占位与临时 ----------
+Saved/
+Intermediate/
+mocap_in/
+graft/

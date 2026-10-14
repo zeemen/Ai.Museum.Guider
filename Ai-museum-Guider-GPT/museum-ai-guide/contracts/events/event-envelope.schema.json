@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/events/event-envelope.schema.json",
+  "title": "Museum Event Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "event", "event_id", "timestamp", "payload"],
+  "properties": {
+    "schema": {"const": "museum-event/1.0"},
+    "event": {"type": "string", "minLength": 1},
+    "event_id": {"type": "string", "minLength": 1},
+    "session_id": {"type": ["string", "null"]},
+    "trace_id": {"type": ["string", "null"]},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "source": {"type": ["string", "null"]},
+    "payload": {"type": "object"}
+  }
+}

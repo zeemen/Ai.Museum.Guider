@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>博小知 · 展馆 3D 实时交互数字人 (PoC)</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 竖屏一体机:数字人终端(界面即状态机) -->
+      <section id="human-screen">
+        <div id="tbar">
+          <span id="ai-badge">AI 数字人</span>
+          <span id="tbar-right">
+            <span id="clock">--:--</span>
+            <span id="online-dot" title="边缘服务连接状态"></span>
+            <span id="online-text">在线</span>
+          </span>
+        </div>
+
+        <div id="stage-wrap">
+          <canvas id="stage"></canvas>
+          <div id="notice"></div>
+          <div id="state-chip">BOOT</div>
+          <div id="latency-chip" title="asr.final → 声卡首播">— ms</div>
+          <div id="subtitle-card"></div>
+          <div id="chips-row"></div>
+        </div>
+
+        <div id="ctrl">
+          <span class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></span>
+          <button id="btn-mic" class="mic">🎤 按住说话</button>
+          <input id="text-input" placeholder="触屏提问:输入问题,回车发送" />
+          <button id="btn-stop" title="停止播报">⏹</button>
+        </div>
+        <div id="priv-bar">本设备不进行人脸识别、不存储您的影像与声音,交互数据匿名处理 ｜ 内容由 AI 生成,展品信息以馆方标识为准</div>
+      </section>
+
+      <!-- 联动横屏:地图/展品卡/路线 -->
+      <section id="linked-screen">
+        <header id="linked-header">
+          <span id="museum-name">华博文明博物馆</span>
+          <span class="hint">联动大屏 · scene.cmd 驱动</span>
+        </header>
+        <div id="map-wrap">
+          <svg id="map-svg" viewBox="0 0 210 78" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div id="card-area"></div>
+      </section>
+
+      <!-- 现场模拟:毫米波存在检测等传感器的演示替身 -->
+      <footer id="sim-bar">
+        <span class="label">现场模拟</span>
+        <button id="btn-enter">👤 观众进入交互区</button>
+        <button id="btn-leave">🚶 观众离开</button>
+        <span class="spacer"></span>
+        <a href="/api/metrics" target="_blank">延迟瀑布 T0–T5 ↗</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

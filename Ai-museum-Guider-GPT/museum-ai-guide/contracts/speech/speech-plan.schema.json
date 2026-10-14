@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/speech/speech-plan.schema.json",
+  "title": "Speech Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["language", "streaming", "segments"],
+  "properties": {
+    "language": {"type": "string"},
+    "voice_id": {"type": ["string", "null"]},
+    "speed": {"type": "number", "minimum": 0.5, "maximum": 2.0, "default": 1.0},
+    "streaming": {"type": "boolean"},
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["segment_id", "text", "priority", "pause_after_ms"],
+        "properties": {
+          "segment_id": {"type": "string"},
+          "text": {"type": "string"},
+          "priority": {"enum": ["answer", "explanation", "evidence", "observation", "follow_up"]},
+          "pause_after_ms": {"type": "integer", "minimum": 0, "maximum": 5000},
+          "gesture": {"type": ["string", "null"]},
+          "gaze_target": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

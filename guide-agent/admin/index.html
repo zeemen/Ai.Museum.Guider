@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1421">
+<title>导览员运营后台 · 华博文明博物馆</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+
+<!-- ==================== 登录闸门 ==================== -->
+<div class="gate" data-role="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-mark">华博</div>
+    <h1>导览员运营后台</h1>
+    <p class="gate-sub">华博文明博物馆 · AI导览员数字人</p>
+
+    <div class="tabs" data-role="login-tabs">
+      <button class="tab is-on" data-tab="password">邮箱 + 密码</button>
+      <button class="tab" data-tab="otp">邮箱验证码</button>
+    </div>
+
+    <!-- 密码登录 -->
+    <form data-role="form-password" class="gate-form" autocomplete="on">
+      <label>邮箱
+        <input type="email" name="email" data-role="pw-email" placeholder="you@example.com" autocomplete="username" required>
+      </label>
+      <label>密码
+        <input type="password" name="password" data-role="pw-password" placeholder="请输入密码" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn-primary" data-role="pw-submit">登录</button>
+    </form>
+
+    <!-- 验证码登录 / 注册 -->
+    <form data-role="form-otp" class="gate-form" hidden autocomplete="on">
+      <label>邮箱
+        <input type="email" data-role="otp-email" placeholder="you@example.com" autocomplete="username" required>
+      </label>
+      <label>验证码
+        <div class="code-row">
+          <input data-role="otp-code" inputmode="numeric" placeholder="6 位验证码" autocomplete="one-time-code" required>
+          <button type="button" class="btn-ghost" data-role="otp-send">获取验证码</button>
+        </div>
+      </label>
+      <label data-role="otp-pw-wrap">设置密码（首次注册需要）
+        <input type="password" data-role="otp-password" placeholder="至少 8 位" autocomplete="new-password">
+      </label>
+      <button type="submit" class="btn-primary" data-role="otp-submit">登录 / 注册</button>
+    </form>
+
+    <div class="gate-msg" data-role="gate-msg"></div>
+    <div class="gate-foot">仅限授权运营人员使用。访客数据受行级安全策略保护。</div>
+  </div>
+</div>
+
+<!-- ==================== 无权限 / 首位管理员认领 ==================== -->
+<div class="gate" data-role="claim" hidden>
+  <div class="gate-card">
+    <div class="gate-mark">华博</div>
+    <h1 data-role="claim-title">正在校验权限…</h1>
+    <p class="gate-sub" data-role="claim-sub"></p>
+    <div class="claim-user" data-role="claim-user"></div>
+    <div class="gate-actions">
+      <button class="btn-primary" data-role="claim-btn" hidden>成为首位管理员</button>
+      <button class="btn-ghost" data-role="signout">退出登录</button>
+    </div>
+    <div class="gate-msg" data-role="claim-msg"></div>
+  </div>
+</div>
+
+<!-- ==================== 主控台 ==================== -->
+<div class="shell" data-role="shell" hidden>
+
+  <aside class="side">
+    <div class="side-brand">
+      <div class="brand-mark">华博</div>
+      <div>
+        <strong>导览员运营后台</strong>
+        <span>华博文明博物馆</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-on" data-view="overview"><i>◧</i>数据总览</button>
+      <button class="nav-item" data-view="conversations"><i>◍</i>对话记录<span class="badge" data-role="badge-sessions">0</span></button>
+      <button class="nav-item" data-view="satisfaction"><i>★</i>满意度</button>
+      <button class="nav-item" data-view="intents"><i>◈</i>意图与话术</button>
+      <button class="nav-item" data-view="handoff"><i>⚑</i>转人工工单<span class="badge warn" data-role="badge-handoff">0</span></button>
+      <button class="nav-item" data-view="faq"><i>▤</i>知识库维护</button>
+      <button class="nav-item" data-view="admins"><i>⚿</i>管理员</button>
+      <button class="nav-item" data-view="system"><i>◎</i>系统状态</button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="who" data-role="who">—</div>
+      <div class="side-actions">
+        <a href="../" class="btn-mini">观众端 ↗</a>
+        <button class="btn-mini" data-role="refresh">刷新</button>
+        <button class="btn-mini danger" data-role="signout2">退出</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 data-role="view-title">数据总览</h2>
+        <p data-role="view-sub">—</p>
+      </div>
+      <div class="topbar-right">
+        <div class="range" data-role="range">
+          <button class="chip is-on" data-days="1">今日</button>
+          <button class="chip" data-days="7">近 7 天</button>
+          <button class="chip" data-days="30">近 30 天</button>
+          <button class="chip" data-days="0">全部</button>
+        </div>
+        <div class="cloud-dot" data-role="cloud-state" title="云服务连接状态"><span></span><em>连接中</em></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ---------- 数据总览 ---------- -->
+      <section class="view" data-view="overview">
+        <div class="kpis" data-role="kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>每日会话量</h3><span class="card-note">按首次提问时间归集</span></div>
+            <div class="chart" data-role="chart-daily"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>应答来源构成</h3><span class="card-note">知识库命中越高，成本越低、口径越稳</span></div>
+            <div class="chart" data-role="chart-source"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>观众最关心的问题</h3><span class="card-note">按提问次数排序，点标题可跳到知识库</span></div>
+          <div data-role="top-questions"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 对话记录 ---------- -->
+      <section class="view" data-view="conversations" hidden>
+        <div class="split">
+          <div class="list-pane">
+            <div class="pane-search">
+              <input data-role="conv-search" placeholder="搜索会话 ID 或对话内容…">
+            </div>
+            <div class="list" data-role="conv-list"></div>
+          </div>
+          <div class="detail-pane" data-role="conv-detail">
+            <div class="empty">
+              <strong>选择左侧会话查看完整对话</strong>
+              <span>含每轮的意图判定、应答来源、命中依据与响应耗时</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 满意度 ---------- -->
+      <section class="view" data-view="satisfaction" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>评分分布</h3><span class="card-note" data-role="sat-count">—</span></div>
+            <div class="chart" data-role="chart-sat"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>满意度趋势</h3><span class="card-note">均值越高越好；无评价的日期留空</span></div>
+            <div class="chart" data-role="chart-sat-trend"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>观众留言</h3><span class="card-note">低分留言优先跟进</span></div>
+          <div data-role="sat-comments"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 意图与话术 ---------- -->
+      <section class="view" data-view="intents" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>意图分布</h3><span class="card-note">导览 / 问答 / 设备支持 / 转人工</span></div>
+            <div class="chart" data-role="chart-intent"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>响应耗时</h3><span class="card-note">P50 / P90 决定观众体感</span></div>
+            <div class="chart" data-role="chart-latency"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>意图置信度低于阈值的问题</h3>
+            <span class="card-note">这些是知识库该补的缺口 —— 也是导览员最容易答歪的地方</span></div>
+          <div data-role="weak-intents"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>走大模型兜底的问题</h3>
+            <span class="card-note">未命中知识库、由大模型临场作答，建议沉淀为标准问答</span></div>
+          <div data-role="llm-questions"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 转人工工单 ---------- -->
+      <section class="view" data-view="handoff" hidden>
+        <div class="card">
+          <div class="card-head"><h3>转人工工单</h3><span class="card-note">导览员主动移交人工服务台的记录</span></div>
+          <div data-role="handoff-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>建议转人工（尚未移交）</h3>
+            <span class="card-note">连续答不上来的信号，人工可主动介入</span></div>
+          <div data-role="escalate-list"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 知识库 ---------- -->
+      <section class="view" data-view="faq" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h3>FAQ 知识库</h3>
+            <div class="card-tools">
+              <input data-role="faq-search" placeholder="搜索问题 / 答案 / 关键词…">
+              <button class="btn-primary sm" data-role="faq-new">新增问答</button>
+            </div>
+          </div>
+          <div class="card-note block" data-role="faq-note">
+            后台保存后立即生效：观众端每次开新会话都会重新拉取。命中次数用于判断哪些问题最该优化。
+          </div>
+          <div data-role="faq-table"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 管理员 ---------- -->
+      <section class="view" data-view="admins" hidden>
+        <div class="card">
+          <div class="card-head"><h3>管理员白名单</h3>
+            <span class="card-note">只有名单内的账号能读到访客对话与评价</span></div>
+          <div data-role="admin-table"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 系统状态 ---------- -->
+      <section class="view" data-view="system" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>服务端</h3></div>
+            <div data-role="sys-server"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>UE 指令网关</h3>
+              <span class="card-note">浏览器数字人 → 驱动协议 v1 → UE</span></div>
+            <div data-role="sys-ue"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>最近驱动指令</h3>
+            <span class="card-note">UE 联调时最直观的一页</span></div>
+          <div data-role="sys-cmds"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ==================== 知识库编辑弹层 ==================== -->
+<div class="modal" data-role="faq-modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong data-role="faq-modal-title">新增问答</strong>
+      <button class="btn-mini" data-role="faq-cancel">关闭</button>
+    </div>
+    <div class="modal-body">
+      <label>问题（观众看到的问法）
+        <input data-role="faq-f-question" placeholder="例如：有轮椅可以借用吗？">
+      </label>
+      <label>答案（导览员会照着说，尽量口语化）
+        <textarea data-role="faq-f-answer" rows="4" placeholder="例如：有的，一层服务台可以免费借用轮椅…"></textarea>
+      </label>
+      <label>近义变体（每行一条，越多越不容易答漏）
+        <textarea data-role="faq-f-variants" rows="4" placeholder="有轮椅吗&#10;轮椅在哪借&#10;行动不便怎么办"></textarea>
+      </label>
+      <div class="modal-row">
+        <label>分类
+          <select data-role="faq-f-category">
+            <option value="馆情服务">馆情服务</option>
+            <option value="展品知识">展品知识</option>
+            <option value="参观导览">参观导览</option>
+            <option value="设备帮助">设备帮助</option>
+            <option value="general">其他</option>
+          </select>
+        </label>
+        <label>意图
+          <select data-role="faq-f-intent">
+            <option value="qa">知识问答</option>
+            <option value="guide">参观导览</option>
+            <option value="support">设备支持</option>
+          </select>
+        </label>
+        <label>排序（小在前）
+          <input type="number" data-role="faq-f-sort" value="100">
+        </label>
+      </div>
+      <label>依据出处（可选，每行一条）
+        <textarea data-role="faq-f-refs" rows="2" placeholder="服务台公示"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" data-role="faq-f-enabled" checked> 启用（取消勾选则观众端不再命中）</label>
+      <div class="gate-msg" data-role="faq-msg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" data-role="faq-save">保存</button>
+      <button class="btn-ghost" data-role="faq-delete" hidden>删除这条</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="../config.js"></script>
+<script src="../assets/js/cloud.js"></script>
+<script src="./admin.js"></script>
+</body>
+</html>

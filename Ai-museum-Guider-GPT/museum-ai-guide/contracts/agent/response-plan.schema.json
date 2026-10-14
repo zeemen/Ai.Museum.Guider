@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/agent/response-plan.schema.json",
+  "title": "Response Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "response_id", "session_id", "status", "speech", "avatar", "actions", "evidence"],
+  "properties": {
+    "schema": {"const": "museum-response-plan/1.0"},
+    "response_id": {"type": "string"},
+    "session_id": {"type": "string"},
+    "skill_id": {"type": ["string", "null"]},
+    "status": {"enum": ["SUCCESS", "PARTIAL_SUCCESS", "NEED_CLARIFICATION", "NO_EVIDENCE", "TOOL_FAILED", "NOT_ALLOWED", "UNSUPPORTED", "ERROR"]},
+    "speech": {"$ref": "../speech/speech-plan.schema.json"},
+    "avatar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emotion", "gesture", "gaze_target"],
+      "properties": {
+        "emotion": {"enum": ["neutral", "friendly", "curious", "serious", "excited", "empathetic"]},
+        "gesture": {"enum": ["idle", "welcome", "explain", "emphasize", "point_left", "point_right", "show_screen", "invite", "count", "compare", "thinking", "goodbye"]},
+        "gaze_target": {"enum": ["visitor", "current_exhibit", "screen_left", "screen_right", "direction_left", "direction_right", "neutral"]}
+      }
+    },
+    "actions": {"type": "array", "items": {"type": "object"}},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_ids"],
+      "properties": {
+        "status": {"enum": ["CONFIRMED", "PARTIAL", "INFERRED", "UNKNOWN", "CONFLICT"]},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "follow_up": {"type": ["object", "null"]},
+    "context_updates": {"type": "array", "items": {"type": "object"}}
+  }
+}

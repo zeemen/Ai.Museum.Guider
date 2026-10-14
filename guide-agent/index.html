@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c2e">
+<title>AI导览员数字人 · 华博文明博物馆</title>
+<meta name="description" content="华博文明博物馆智能导览员：可对话、会讲解、能答问，答不上来还会转人工。">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/css/app.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= 左：数字人舞台 ================= -->
+  <section class="stage-col">
+    <header class="brand">
+      <div class="brand-mark">华博</div>
+      <div class="brand-text">
+        <h1>华博文明博物馆</h1>
+        <p>智能导览员 · <span data-bind="agentName">博小知</span></p>
+      </div>
+      <div class="brand-actions">
+        <button class="ghost-btn" data-act="switch-renderer" title="切换数字人渲染方式">
+          <span data-bind="rendererLabel">SVG 形象引擎</span>
+        </button>
+        <a class="ghost-btn" href="./admin/" title="管理后台">管理后台</a>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div class="stage-slot" data-role="stage"></div>
+      <div class="stage-overlay">
+        <div class="speaking-indicator" data-role="speaking" hidden>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="stage-hint" data-role="hint">把鼠标移到画面上，我会看着您</div>
+      </div>
+    </div>
+
+    <footer class="stage-foot">
+      <div class="chip-row" data-role="capabilities"></div>
+      <button class="link-btn" data-act="monitor" hidden>查看驱动指令流</button>
+    </footer>
+  </section>
+
+  <!-- ================= 右：对话面板 ================= -->
+  <section class="chat-col">
+    <div class="chat-head">
+      <div class="chat-title">
+        <span class="dot" data-role="conn-dot"></span>
+        <span data-bind="museumName">华博文明博物馆</span>
+      </div>
+      <div class="chat-sub" data-role="status">正在准备导览…</div>
+    </div>
+
+    <div class="chat-log" data-role="log" aria-live="polite"></div>
+
+    <div class="chat-quick" data-role="quick"></div>
+
+    <div class="chat-satisfaction" data-role="satisfaction" hidden>
+      <div class="sat-q">这次导览对您有帮助吗？</div>
+      <div class="sat-stars" data-role="stars">
+        <button data-score="1">1</button><button data-score="2">2</button>
+        <button data-score="3">3</button><button data-score="4">4</button><button data-score="5">5</button>
+      </div>
+      <input class="sat-input" data-role="sat-comment" placeholder="想对我们说的话（可留空）" maxlength="120">
+      <div class="sat-actions">
+        <button class="primary-btn" data-act="sat-submit">提交评价</button>
+        <button class="link-btn" data-act="sat-skip">稍后再说</button>
+      </div>
+    </div>
+
+    <form class="chat-input" data-role="form" autocomplete="off">
+      <button type="button" class="icon-btn" data-act="mic" title="按住说话 / 点击开始语音">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" fill="currentColor"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <input data-role="text" placeholder="问问开放时间、展品故事，或者让我带您逛一圈…" maxlength="200">
+      <button type="submit" class="primary-btn">发送</button>
+    </form>
+    <div class="chat-tip" data-role="partial"></div>
+  </section>
+</div>
+
+<!-- 驱动指令监视器（UE 联调时用，导出/查看） -->
+<div class="monitor-modal" data-role="monitor-modal" hidden>
+  <div class="monitor-card">
+    <div class="monitor-head">
+      <strong>驱动指令流 · 协议 v1</strong>
+      <button class="link-btn" data-act="monitor-close">关闭</button>
+    </div>
+    <p class="monitor-desc">
+      下面每一条都是发往 UE 数字人的指令。UE 侧按《驱动协议 v1》实现后，
+      收到同样内容即应产生一致的表情、动作与口型。
+    </p>
+    <pre class="monitor-body" data-role="monitor-body"></pre>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="./config.js"></script>
+<script src="./assets/js/protocol.js"></script>
+<script src="./assets/js/transport.js"></script>
+<script src="./assets/js/avatar.js"></script>
+<script src="./assets/js/renderer-svg.js"></script>
+<script src="./assets/js/renderer-ue.js"></script>
+<script src="./assets/js/speech.js"></script>
+<script src="./assets/js/stage.js"></script>
+<script src="./assets/js/cloud.js"></script>
+<script src="./assets/js/seed-faq.js"></script>
+<script src="./assets/js/dialogue.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
