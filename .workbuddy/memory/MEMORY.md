@@ -12,6 +12,18 @@
 
 ---
 
+## 🔗 代码仓库（2026-10-14 建立）
+
+**https://github.com/zeemen/Ai.Museum.Guider**（**私有**，默认分支 main）
+
+- **本项目目录 `RT-3D-DigitialHuman/` 已独立成仓**（原本只是父仓库 `~/App_develop`（remote=`zeemen/wenli`）里的 untracked 子目录，0 tracked 文件）。父仓库 `.git/info/exclude` 已加 `RT-3D-DigitialHuman/` 做隔离，**勿把本项目并入 wenli**。
+- 范围 = **文档 + 源码**：473 文件 / 5.1 MB（原始 31G）。`.gitignore` 排除 UE 构建产物（Saved 29G 等）、`MuseumGuideUE/Content`、3D 模型（blend/glb）、`node_modules`/`.venv`、>40M 单文件
+- 未纳入的资产（UE Content、3D 模型、46M pptx）如需交付走**网盘 / Git LFS**
+- ⚠️ `Ai-museum-Guider-GPT/museum-ai-guide/.git` 已改名为 **`.git.inactive`**（可逆）—— 它是 0 提交的嵌套仓库，不改名会被 git 记成 gitlink 而丢掉源码
+- 日常同步：`cd RT-3D-DigitialHuman && git add -A && git commit -m "..." && git push`
+
+---
+
 ## 📚 文档体系与任务索引（2026-10-13 定稿）
 
 **六层结构**：第0层路线裁决 `01 V3.1` → 第0.5层体验方法论 `B01` → 第1层对外协议 `04/05/06` → 第1.5层体验规格 `B02` → 第2层产品引擎 `02/03` → 第3层实施交付 `B03/B04/07v2 + 07/08/09/10`
