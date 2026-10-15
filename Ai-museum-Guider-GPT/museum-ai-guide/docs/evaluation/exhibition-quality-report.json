@@ -1,0 +1,36 @@
+{
+  "batch": "AC-081-090",
+  "mode": "local-software-and-loopback-integration",
+  "full_suite": {
+    "passed": 369,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 1,
+    "duration_seconds": 17.816
+  },
+  "exhibition_test_cases": 57,
+  "lint": "PASS",
+  "format": "PASS",
+  "mypy": {
+    "status": "PASS",
+    "source_files": 49
+  },
+  "diff_check": "PASS",
+  "database_backend_verified": "SQLite",
+  "exhibition_postgres_verified": false,
+  "loopback_http": "PASS",
+  "presenter": "recording emulator",
+  "avatar_fixtures": {
+    "passed": 18,
+    "failed": 0
+  },
+  "explanation_fixtures": {
+    "passed": 20,
+    "failed": 0
+  },
+  "real_facility_accuracy": null,
+  "real_route_accuracy": null,
+  "physical_display_acceptance": null,
+  "external_redis_postgres_rerun": false
+}

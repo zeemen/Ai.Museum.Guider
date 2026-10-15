@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/interaction/response-envelope.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data",
+    "interaction"
+  ],
+  "properties": {
+    "data": {
+      "$ref": "../agent/response-plan.schema.json"
+    },
+    "interaction": {
+      "$ref": "interaction-plan.schema.json"
+    }
+  }
+}

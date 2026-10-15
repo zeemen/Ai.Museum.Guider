@@ -1,0 +1,14 @@
+{
+  "version": "interaction-policy/0.1",
+  "characters_per_second": 4,
+  "speed": 1.0,
+  "gesture_cooldown_ms": 4000,
+  "gesture_duration_ms": 900,
+  "subtitle_line_chars": 18,
+  "subtitle_max_lines": 2,
+  "max_pause_ms": 500,
+  "emotion_by_status": {"SUCCESS": "friendly", "PARTIAL_SUCCESS": "neutral", "NEED_CLARIFICATION": "curious", "NO_EVIDENCE": "empathetic", "TOOL_FAILED": "empathetic", "NOT_ALLOWED": "neutral", "UNSUPPORTED": "neutral", "ERROR": "serious"},
+  "spatial_fallback": "当前方向信息尚未核实，请查看现场指引。",
+  "short_spatial_fallback": "看指引。",
+  "pronunciations": []
+}

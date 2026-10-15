@@ -1,0 +1,80 @@
+{
+  "version": "explanation-policy/0.1",
+  "default_max_duration_ms": 30000,
+  "characters_per_second": 4,
+  "pause_after_ms": 180,
+  "max_facts": 5,
+  "max_speech_chars": 500,
+  "on_target_threshold": 0.95,
+  "labels": {
+    "material": "材质",
+    "period": "年代",
+    "color": "颜色",
+    "function": "用途",
+    "discovery_location": "发现地点"
+  },
+  "additional_keywords": {
+    "material": [
+      "什么制成",
+      "什么做成"
+    ],
+    "period": [
+      "什么朝代",
+      "哪个时期"
+    ],
+    "color": [
+      "什么颜色",
+      "什么色"
+    ],
+    "function": [
+      "干什么",
+      "用来做什么"
+    ],
+    "discovery_location": [
+      "哪儿出土",
+      "出土地"
+    ]
+  },
+  "premise_values": {
+    "material": [
+      "青铜",
+      "黄金",
+      "陶瓷",
+      "木头"
+    ],
+    "period": [
+      "宋代",
+      "汉代",
+      "明代",
+      "清代"
+    ],
+    "color": [
+      "绿色",
+      "蓝色",
+      "红色",
+      "白色"
+    ],
+    "function": [],
+    "discovery_location": []
+  },
+  "copy": {
+    "clarify_focus": "您想了解它的哪个方面，例如材质、年代或用途？",
+    "correction_ack": "明白了，",
+    "premise_correction": "资料中核实的{focus}是{value}。",
+    "partial": "关于{focus}，现有资料还不足以确认。",
+    "cause": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+    "budget": "已核实的内容无法在当前时长内完整表达，请指定一个更具体的问题。",
+    "short_fallback": "请细问。",
+    "unknown": "现有资料不足以给出确定回答，我不能据此补造信息。",
+    "conflict": "现有资料存在不一致，暂时不能给出确定答案。",
+    "omitted": "关于{focus}，当前限制下没有展开说明。",
+    "unrenderable": "当前限制下无法完整说明这部分内容，请提出更具体的问题。"
+  },
+  "direct_templates": {
+    "material": "材质是{value}。",
+    "period": "年代是{value}。",
+    "color": "颜色是{value}。",
+    "function": "用途是{value}。",
+    "discovery_location": "发现地点是{value}。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": "agent-policy/0.1",
+  "max_input_chars": 2000,
+  "minimum_asr_confidence": 0.6,
+  "max_speech_chars": 500,
+  "max_explanation_facts": 2,
+  "control_commands": {"停": "stop", "停止": "stop", "停一下": "stop", "等一下": "stop", "暂停": "stop", "别说了": "stop", "不要说了": "stop", "继续": "resume", "继续说": "resume"},
+  "facility_keywords": {"厕所": "restroom", "卫生间": "restroom", "洗手间": "restroom", "出口": "exit", "服务台": "service_desk"},
+  "predicate_keywords": {"material": ["材质", "材料", "什么做的"], "period": ["年代", "哪个朝代", "什么时候制作"], "color": ["颜色", "什么色"], "function": ["用途", "做什么用", "有什么用"], "discovery_location": ["哪里发现", "哪里出土", "发现地点"]},
+  "explain_keywords": ["这是什么", "介绍", "讲讲", "解释一下"],
+  "media_keywords": ["给我看看", "显示", "播放", "展示图片", "看图片", "看照片"],
+  "fallbacks": {
+    "clarify": "请先在屏幕上选择一件展品，或告诉我您指的是哪件。",
+    "unknown": "现有资料不足以给出确定回答，我不能据此补造信息。",
+    "conflict": "现有资料存在不一致，暂时不能给出确定答案。",
+    "unsupported": "目前还不能处理这类请求。您可以询问展品信息或馆内设施。",
+    "causal": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+    "asr": "我没有听清，请再说一次。",
+    "tool_failed": "这项服务暂时不可用，请稍后再试。",
+    "not_allowed": "当前终端没有执行这个操作的权限。"
+  }
+}

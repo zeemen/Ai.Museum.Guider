@@ -1,0 +1,171 @@
+{
+  "schema": "museum-exhibition-registry/1.0",
+  "catalogue_id": "synthetic-directory",
+  "demo": true,
+  "pois": [
+    {
+      "poi_id": "origin",
+      "label": "演示服务区",
+      "aliases": [
+        "服务台"
+      ],
+      "kind": "service_desk",
+      "entity_id": null,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "poi_id": "restroom",
+      "label": "演示卫生间",
+      "aliases": [
+        "厕所",
+        "卫生间",
+        "洗手间"
+      ],
+      "kind": "restroom",
+      "entity_id": null,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "poi_id": "e1",
+      "label": "演示展品一",
+      "aliases": [
+        "展品一"
+      ],
+      "kind": "exhibit",
+      "entity_id": "demo-exhibit-01",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "poi_id": "e2",
+      "label": "演示展品二",
+      "aliases": [
+        "展品二"
+      ],
+      "kind": "exhibit",
+      "entity_id": "demo-exhibit-02",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "poi_id": "e3",
+      "label": "演示展品三",
+      "aliases": [
+        "展品三"
+      ],
+      "kind": "exhibit",
+      "entity_id": "demo-exhibit-03",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "poi_id": "other",
+      "label": "别厅展品",
+      "aliases": [
+        "别厅"
+      ],
+      "kind": "exhibit",
+      "entity_id": "other-exhibit",
+      "museum_id": "demo-museum",
+      "gallery_id": "other-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "r1",
+      "from_poi_id": "origin",
+      "to_poi_id": "restroom",
+      "distance_m": 10,
+      "landmark": "演示走廊",
+      "accessible": true,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "edge_id": "r2",
+      "from_poi_id": "origin",
+      "to_poi_id": "e1",
+      "distance_m": 5,
+      "landmark": "一号演示柜",
+      "accessible": true,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "edge_id": "r3",
+      "from_poi_id": "origin",
+      "to_poi_id": "e2",
+      "distance_m": 8,
+      "landmark": "二号演示柜",
+      "accessible": true,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "edge_id": "r4",
+      "from_poi_id": "origin",
+      "to_poi_id": "e3",
+      "distance_m": 20,
+      "landmark": "外圈演示走廊",
+      "accessible": true,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    },
+    {
+      "edge_id": "r5",
+      "from_poi_id": "e2",
+      "to_poi_id": "e3",
+      "distance_m": 2,
+      "landmark": "连接演示通道",
+      "accessible": true,
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    }
+  ],
+  "terminals": [
+    {
+      "terminal_id": "demo-terminal",
+      "origin_poi_id": "origin",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery"
+    }
+  ],
+  "media": [
+    {
+      "media_id": "demo-photo",
+      "entity_id": "demo-exhibit-01",
+      "kind": "photo",
+      "rights": "demo-only",
+      "license_expires_at": "2099-01-01T00:00:00Z",
+      "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "museum_id": "demo-museum",
+      "gallery_id": "demo-gallery",
+      "approved": true,
+      "source_id": "synthetic-directory"
+    }
+  ]
+}

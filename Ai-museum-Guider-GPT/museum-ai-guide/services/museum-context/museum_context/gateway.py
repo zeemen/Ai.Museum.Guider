@@ -66,6 +66,13 @@ class ContextGateway:
                 {"session_id": ID, "text": TEXT},
                 ["session_id", "text"],
             ),
+            (
+                "reference.resolve_snapshot",
+                "context.read",
+                "reference_at",
+                {"session_id": ID, "snapshot_id": ID, "text": TEXT},
+                ["session_id", "snapshot_id", "text"],
+            ),
             ("context.replay", "context.read", "replay", {"session_id": ID}, ["session_id"]),
         ]
         for operation, permission, method, props, required in definitions:

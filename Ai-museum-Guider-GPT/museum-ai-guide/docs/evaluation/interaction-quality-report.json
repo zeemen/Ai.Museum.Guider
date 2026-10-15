@@ -1,0 +1,33 @@
+{
+  "batch": "AC-071-080",
+  "mode": "local-software-protocol-regression",
+  "full_suite": {
+    "passed": 311,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 1,
+    "duration_seconds": 15.976
+  },
+  "agent_test_cases": 183,
+  "avatar_fixtures": {
+    "passed": 18,
+    "failed": 0
+  },
+  "explanation_fixtures": {
+    "passed": 20,
+    "failed": 0
+  },
+  "lint": "PASS",
+  "format": "PASS",
+  "mypy": {
+    "status": "PASS",
+    "source_files": 45
+  },
+  "diff_check": "PASS",
+  "ue5_build": null,
+  "real_avatar_naturalness": null,
+  "real_tts_timing": null,
+  "physical_direction_accuracy": null,
+  "external_redis_postgres_rerun": false
+}

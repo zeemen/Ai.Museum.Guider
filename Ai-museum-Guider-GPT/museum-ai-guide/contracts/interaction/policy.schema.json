@@ -1,0 +1,205 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "characters_per_second",
+    "speed",
+    "gesture_cooldown_ms",
+    "gesture_duration_ms",
+    "subtitle_line_chars",
+    "subtitle_max_lines",
+    "max_pause_ms",
+    "emotion_by_status",
+    "spatial_fallback",
+    "short_spatial_fallback",
+    "pronunciations"
+  ],
+  "properties": {
+    "version": {
+      "const": "interaction-policy/0.1"
+    },
+    "characters_per_second": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 8
+    },
+    "speed": {
+      "type": "number",
+      "minimum": 0.85,
+      "maximum": 1.15
+    },
+    "gesture_cooldown_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 10000
+    },
+    "gesture_duration_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 3000
+    },
+    "subtitle_line_chars": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 30
+    },
+    "subtitle_max_lines": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 3
+    },
+    "max_pause_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "emotion_by_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "SUCCESS",
+        "PARTIAL_SUCCESS",
+        "NEED_CLARIFICATION",
+        "NO_EVIDENCE",
+        "TOOL_FAILED",
+        "NOT_ALLOWED",
+        "UNSUPPORTED",
+        "ERROR"
+      ],
+      "properties": {
+        "SUCCESS": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "PARTIAL_SUCCESS": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "NEED_CLARIFICATION": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "NO_EVIDENCE": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "TOOL_FAILED": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "NOT_ALLOWED": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "UNSUPPORTED": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        },
+        "ERROR": {
+          "enum": [
+            "neutral",
+            "friendly",
+            "curious",
+            "serious",
+            "excited",
+            "empathetic"
+          ]
+        }
+      }
+    },
+    "spatial_fallback": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "short_spatial_fallback": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "pronunciations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "ipa",
+          "source_ids",
+          "approved"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "ipa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "approved": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/interaction/policy.schema.json"
+}

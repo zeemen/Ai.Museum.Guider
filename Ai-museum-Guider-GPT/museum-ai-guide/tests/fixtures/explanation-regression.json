@@ -1,0 +1,27 @@
+{
+  "schema": "museum-explanation-fixture/0.1",
+  "notice": "合成规则夹具，不是真实馆藏资料或游客评测。direct_answer故意包含无关内容以验证其不会被朗读。",
+  "values": {"material": "青铜", "period": "汉代", "color": "绿色", "function": "盛水", "discovery_location": "合成遗址"},
+  "cases": [
+    {"id": "material-direct", "question": "它的材质是什么？", "predicates": ["material"], "status": "SUCCESS", "contains": ["青铜"], "forbidden": ["汉代", "宋代"]},
+    {"id": "period-direct", "question": "这件是什么朝代的？", "predicates": ["period"], "status": "SUCCESS", "contains": ["汉代"], "forbidden": ["青铜", "宋代"]},
+    {"id": "color-direct", "question": "它是什么颜色？", "predicates": ["color"], "status": "SUCCESS", "contains": ["绿色"], "forbidden": ["青铜", "宋代"]},
+    {"id": "function-direct", "question": "它干什么用？", "predicates": ["function"], "status": "SUCCESS", "contains": ["盛水"], "forbidden": ["汉代", "宋代"]},
+    {"id": "discovery-direct", "question": "它是哪儿出土的？", "predicates": ["discovery_location"], "status": "SUCCESS", "contains": ["合成遗址"], "forbidden": ["汉代", "宋代"]},
+    {"id": "avoid-background", "question": "不要讲年代，告诉我它的材质。", "predicates": ["material"], "status": "SUCCESS", "contains": ["青铜"], "forbidden": ["汉代", "宋代"]},
+    {"id": "multi-focus", "question": "它的年代和材质是什么？", "predicates": ["period", "material"], "status": "SUCCESS", "contains": ["汉代", "青铜"], "forbidden": ["宋代"]},
+    {"id": "partial-evidence", "question": "它的材质和年代是什么？", "states": {"period": "UNKNOWN"}, "predicates": ["material", "period"], "status": "PARTIAL_SUCCESS", "contains": ["青铜", "不足以确认"], "forbidden": ["汉代", "宋代"]},
+    {"id": "conflict-block", "question": "它的材质和年代是什么？", "states": {"period": "CONFLICT"}, "predicates": ["material", "period"], "status": "NO_EVIDENCE", "contains": ["不一致"], "forbidden": ["青铜", "汉代", "宋代"]},
+    {"id": "inferred-block", "question": "它的材质是什么？", "states": {"material": "INFERRED"}, "predicates": ["material"], "status": "NO_EVIDENCE", "contains": ["资料不足"], "forbidden": ["青铜", "宋代"]},
+    {"id": "partial-block", "question": "它的材质是什么？", "states": {"material": "PARTIAL"}, "predicates": ["material"], "status": "NO_EVIDENCE", "contains": ["资料不足"], "forbidden": ["青铜", "宋代"]},
+    {"id": "unknown-block", "question": "它的材质是什么？", "states": {"material": "UNKNOWN"}, "predicates": ["material"], "status": "NO_EVIDENCE", "contains": ["资料不足"], "forbidden": ["青铜", "宋代"]},
+    {"id": "cause-no-evidence", "question": "为什么它是绿色的？", "predicates": ["color"], "status": "UNSUPPORTED", "contains": ["原因说明"], "forbidden": ["釉", "氧化", "宋代"]},
+    {"id": "cause-wrong-premise", "question": "为什么它是蓝色的？", "predicates": ["color"], "status": "PARTIAL_SUCCESS", "contains": ["核实", "绿色", "原因说明"], "forbidden": ["釉", "氧化", "宋代"]},
+    {"id": "wrong-material", "question": "它的材质是黄金吗？", "predicates": ["material"], "status": "SUCCESS", "contains": ["核实", "青铜"], "forbidden": ["黄金", "宋代"]},
+    {"id": "topic-correction", "question": "不是问年代，我问的是材质。", "predicates": ["material"], "status": "SUCCESS", "contains": ["明白", "青铜"], "forbidden": ["汉代", "宋代"]},
+    {"id": "ambiguous-correction", "question": "不是这个。", "predicates": [], "status": "NEED_CLARIFICATION", "contains": ["哪个方面"], "forbidden": ["青铜", "汉代", "宋代"]},
+    {"id": "small-budget", "question": "它的材质是什么？", "max_duration_ms": 1000, "predicates": ["material"], "status": "NEED_CLARIFICATION", "contains": ["请细问"], "forbidden": ["青铜", "宋代"]},
+    {"id": "sparse-explain", "question": "介绍一下这件展品。", "explain": true, "predicates": ["material", "period"], "status": "SUCCESS", "contains": ["青铜", "汉代"], "forbidden": ["宋代", "历史悠久"]},
+    {"id": "descriptive-color", "question": "绿色的这件展品的年代是什么？", "predicates": ["period"], "status": "SUCCESS", "contains": ["汉代"], "forbidden": ["绿色", "宋代"]}
+  ]
+}

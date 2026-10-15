@@ -1,0 +1,19 @@
+{
+  "version": "exhibition-policy/0.1",
+  "navigation_keywords": ["怎么走", "怎么去", "带我去", "导航到"],
+  "compare_keywords": ["比较", "对比", "有什么区别"],
+  "recommend_keywords": ["推荐下一件", "接下来看什么", "下一件看什么"],
+  "copy": {
+    "demo": "这是虚构演示目录。",
+    "route": "从本终端出发，依次经过{landmarks}，到达{destination}，目录路程约{distance}米。",
+    "at_origin": "目的地{destination}即本终端所在的目录位置。",
+    "recommend": "可以接着参观{label}，目录路程约{distance}米。",
+    "compare": "这件的{focus}是{current}；刚才那件的{focus}是{previous}。",
+    "compare_clarify": "请明确比较当前这件和刚才那件的哪个方面，例如材质或年代。",
+    "compare_unknown": "目前资料不足以核实两件展品的这项信息，暂时不能比较。",
+    "route_unknown": "当前目录没有可用路线，请查看现场导览。",
+    "route_long": "路线说明超出当前时长，请查看现场导览或指定更近的目标。",
+    "poi_clarify": "请明确要去的设施或展品；同名位置需要进一步选择。",
+    "recommend_unknown": "当前目录没有可推荐的下一件展品。"
+  }
+}

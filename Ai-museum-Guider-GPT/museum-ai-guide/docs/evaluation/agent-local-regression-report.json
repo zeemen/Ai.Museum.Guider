@@ -1,0 +1,28 @@
+{
+  "batch": "AC-051-060",
+  "mode": "synthetic-local-regression",
+  "agent_tests": 26,
+  "full_suite": {
+    "passed": 148,
+    "skipped": 4,
+    "warnings": 1,
+    "duration_seconds": 13.96
+  },
+  "lint": "PASS",
+  "format": "PASS",
+  "mypy": {
+    "status": "PASS",
+    "source_files": 42
+  },
+  "diff_check": "PASS",
+  "verified": [
+    "input-snapshot reference after exhibit switch",
+    "per-claim evidence gate and approval revocation",
+    "terminal ownership and API authentication",
+    "demo media denial and authorized media idempotency",
+    "local realtime pipeline cancellation"
+  ],
+  "real_museum_accuracy": null,
+  "real_device_acceptance": null,
+  "external_redis_postgres_rerun": false
+}

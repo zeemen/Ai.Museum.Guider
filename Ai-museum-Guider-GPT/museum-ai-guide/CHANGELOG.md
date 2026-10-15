@@ -1,5 +1,51 @@
 # Changelog
 
+## Unreleased — AC-091～AC-100
+- Added strict, bounded UX event journals, atomic batches, stage profiling and slow observation analysis.
+- Added explicit correction/cut-review denominators and closed-session conversation depth metrics.
+- Added observed-playback gesture frequency review and opt-in proactive cooldown reservations.
+- Added deterministic, non-executing interaction replay and escaped local HTML/JSON dashboards.
+- Added optional Agent API successful-response timing; retries deduplicate and capacity failures preserve responses.
+- Synthetic evaluation fixtures remain separate from real visitor UX and audible latency acceptance.
+
+## Unreleased — AC-081～AC-090
+- Added scoped POI resolution, approved-edge routes and versioned SQL catalogue publication with CAS.
+- Added facility/media persistence, explicit V1 migration, timezone-aware license checks and asset SHA256 validation.
+- Added request-bound HTTP display adapter/receiver with session verification, strict acknowledgements and retry protection.
+- Added grounded CompareExhibits, directory-based RecommendNext and complete landmark navigation speech.
+- Added actual loopback HTTP integration and reproducible synthetic smoke report; physical display acceptance remains pending.
+
+## Unreleased — AC-071～AC-080
+- Added Interaction Director, gesture scheduling/cooldowns, gaze protocol and status-based emotion mapping.
+- Added speech settings, bounded pause markup, approved IPA dictionaries and paginated subtitles.
+- Added screen-binding consistency checks with receipt-preserving direction fallbacks.
+- Added an authenticated response envelope with a separate interaction plan; frozen Response Plan remains compatible.
+- Added expected-response playback guards, cancellation cleanup and 18 synthetic avatar protocol fixtures.
+- UE5 playback, physical direction and real TTS/IPA acceptance remain pending.
+
+## Unreleased — AC-061～AC-070
+- Added structured question focus and explanation contracts, verified Answer Plan compilation and fact-only conversational rendering.
+- Added whole-fact duration control, bounded response fallbacks, avoid-topic checks and structural relevance scoring/gating.
+- Added evidence-backed premise correction and conservative topic correction without canonical context mutation.
+- Added optional max_duration_ms request constraints; authority overrides remain forbidden.
+- Added synthetic explanation regression fixtures, a reproducible report and Agent integration coverage.
+- Causal explanations remain unsupported without reviewed causal evidence; human UX scores remain unmeasured.
+
+## Unreleased — AC-051～AC-060
+- Added authenticated terminal-scoped Agent API, Supervisor, rule router and six registered skills.
+- Added input-snapshot reference resolution and per-fact evidence verification without database access.
+- Added independent facility/media registries, permission/rights gates and deny-by-default device sinks.
+- Added explicit realtime interrupt binding and bounded execution receipts to prevent duplicate actions.
+- Added frozen Response Plan composition, safe fallbacks and 26 Agent regressions.
+
+## Unreleased — AC-041～AC-050
+- Added canonical context/snapshot and terminal registry contracts, immutable snapshots and resolver-owned transitions.
+- Added permission-checked Context API with terminal scope and read-only audit credentials.
+- Added Redis CAS transactions, separate session/history TTLs, pinned terminal/policy versions and replay.
+- Added scoped touch/alias selection, current/previous/comparison references and confidence/expiry guards.
+- Added eight-turn history bound to the original input snapshot, idempotent completed-turn writes and stale-revision protection.
+- Added isolated HTTP demos and context regressions; measured local Redis-backed queries separately from real museum accuracy.
+
 ## Unreleased — AC-031～AC-040
 - Added additive v2 migration for scoped chunks, curated assertions and RAGFlow chunk mappings; preserves v1 records and guards extension rollback.
 - Added keyword/vector/hybrid retrieval with injected embedding/reranking interfaces and entity/source scope checks.

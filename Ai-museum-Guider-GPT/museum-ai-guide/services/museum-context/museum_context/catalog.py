@@ -33,6 +33,7 @@ class HTTPKnowledgeCatalog:
             headers={"Authorization": f"Bearer {read_key}"},
             timeout=3,
             follow_redirects=False,
+            trust_env=False,
             transport=transport,
         )
 

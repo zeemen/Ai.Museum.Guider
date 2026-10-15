@@ -13,3 +13,6 @@ remain future work. No raw SQL, MQTT, shell or arbitrary HTTP tool is registered
 Curated assertion, text-binding and remote chunk mapping tools require
 `evidence.curate`; read-only knowledge clients cannot approve evidence.
 Gate/plan tools load stored provenance and do not accept client evidence verdicts.
+
+ExhibitionGateway与显式SQL目录初始化/发布命令见[AC-081～AC-090](../../docs/AC-081-090.md)。
+技能通过业务工具读取目录，发布仅授予exhibition.curate。

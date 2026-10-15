@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "demo",
+    "facilities",
+    "media"
+  ],
+  "properties": {
+    "schema": {
+      "const": "museum-tools-registry/0.1"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "facilities": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "museum_id",
+          "gallery_id",
+          "approved",
+          "facility_id",
+          "kind",
+          "answer",
+          "citation"
+        ],
+        "properties": {
+          "museum_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "gallery_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "facility_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "kind": {
+            "enum": [
+              "restroom",
+              "exit",
+              "service_desk"
+            ]
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "museum_id",
+          "gallery_id",
+          "approved",
+          "media_id",
+          "entity_id",
+          "kind",
+          "rights"
+        ],
+        "properties": {
+          "museum_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "gallery_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "media_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "entity_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+          },
+          "kind": {
+            "enum": [
+              "photo"
+            ]
+          },
+          "rights": {
+            "enum": [
+              "cleared",
+              "demo-only",
+              "denied"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

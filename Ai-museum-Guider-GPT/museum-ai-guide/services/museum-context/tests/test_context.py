@@ -170,7 +170,7 @@ def test_alias_selection_ambiguity_and_no_context_mutation(context):
 
 
 @pytest.mark.parametrize(
-    "question", ["这是什么？", "它为什么这么长？", "那后来呢？", "这个是做什么的？", "这件是什么材料？"]
+    "question", ["这是什么？", "它为什么这么长？", "那后来呢？", "这个是做什么的？", "这件是什么材料？", "为什么？"]
 )
 def test_followup_current_reference(context, question):
     gateway, _, _ = context
@@ -530,4 +530,17 @@ def test_real_redis_expires_session_key_without_expiring_snapshots():
         == 1
     )
     client.delete(*store.keys(initial["session_id"]))
+    client.close()
+
+
+def test_corrupt_redis_json_fails_closed():
+    client = fakeredis.FakeRedis(decode_responses=True)
+    store = RedisContextStore(client, namespace="corrupt-test")
+    state_key, history_key = store.keys("test-session")
+    client.set(state_key, "not json")
+    with pytest.raises(ContextError, match="store_corrupt"):
+        store.load("test-session")
+    client.set(history_key, "[]oops")
+    with pytest.raises(ContextError, match="store_corrupt"):
+        store.history("test-session")
     client.close()

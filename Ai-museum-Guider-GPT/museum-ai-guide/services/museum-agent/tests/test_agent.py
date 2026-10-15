@@ -1,0 +1,556 @@
+from __future__ import annotations
+
+import copy
+import json
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from museum_agent.api import TerminalRuntime, create_app
+from museum_agent.contracts import ROOT, AgentError, validate
+from museum_agent.runtime import ResponseOrchestrator, Supervisor
+from museum_agent.tools import MuseumTools
+from museum_context.gateway import ContextGateway
+from museum_context.resolver import ContextResolver
+from museum_context.store import MemoryContextStore
+from museum_tool_gateway.gateway import Principal
+
+OWNER = Principal(
+    "terminal:t1",
+    frozenset(
+        {
+            "context.read",
+            "context.write",
+            "terminal:t1",
+            "agent.reply",
+            "facility.read",
+            "media.read",
+            "conversation.stop",
+            "device.show",
+        }
+    ),
+)
+
+
+class Catalog:
+    def exhibit(self, entity_id):
+        return {"entity_id": entity_id, "museum_id": "demo-museum", "gallery_id": "demo-gallery"}
+
+    def aliases(self, label, museum_id):
+        return []
+
+
+class ContextClient:
+    def __init__(self):
+        self.gateway = ContextGateway(
+            ContextResolver(
+                MemoryContextStore(),
+                Catalog(),
+                {
+                    "schema": "museum-terminal-registry/1.0",
+                    "bindings": [
+                        {
+                            "terminal_id": "t1",
+                            "museum_id": "demo-museum",
+                            "gallery_id": "demo-gallery",
+                            "space_id": "s1",
+                            "version": 1,
+                            "default_entity_id": None,
+                        }
+                    ],
+                },
+            )
+        )
+        self.snapshot = self.call("session.open", {"terminal_id": "t1"})
+        self.snapshot = self.select("demo-exhibit-01", self.snapshot)
+
+    def call(self, operation, payload):
+        return self.gateway.execute(operation, payload, OWNER)
+
+    def select(self, entity_id, snapshot):
+        return self.call(
+            "exhibit.select",
+            {"session_id": snapshot["session_id"], "entity_id": entity_id, "expected_revision": snapshot["revision"]},
+        )
+
+
+class Knowledge:
+    def __init__(self):
+        self.state = "CONFIRMED"
+        self.calls = []
+        self.supported = True
+
+    def call(self, operation, payload):
+        self.calls.append((operation, payload))
+        if operation == "exhibit.get":
+            assert "identifier" in payload
+            return Catalog().exhibit(payload["identifier"])
+        if operation == "claim.verify":
+            return {"status": self.state, "supported": self.supported}
+        assert operation == "answer.plan"
+        return {
+            "schema": "museum-answer-plan/1.0",
+            "question": payload["question"],
+            "entity_id": payload["entity_id"],
+            "focus": payload["predicate"],
+            "direct_answer": "合成对象的材质为青铜。" if self.state == "CONFIRMED" else None,
+            "facts": [{"predicate": payload["predicate"], "value": "青铜", "evidence_ids": ["a1"]}]
+            if self.state == "CONFIRMED"
+            else [],
+            "evidence": {
+                "status": self.state,
+                "evidence_ids": ["a1"],
+                "support_score": 1,
+                "policy_version": "evidence-policy/0.1",
+            },
+            "fallback": None if self.state == "CONFIRMED" else "资料不足。",
+            "max_duration_ms": 15000,
+            "avoid_topics": [],
+        }
+
+
+class Sink:
+    def __init__(self):
+        self.calls = []
+
+    def stop(self, session_id):
+        self.calls.append(session_id)
+
+    def show(self, media_id, session_id):
+        self.calls.append((media_id, session_id))
+
+
+@pytest.fixture
+def runtime():
+    context, knowledge, sink = ContextClient(), Knowledge(), Sink()
+    registry = json.loads((ROOT / "config/museum-tools.demo.json").read_text())
+    supervisor = Supervisor(context, knowledge, MuseumTools(registry, control=sink, device=sink))
+    request = {
+        "schema": "museum-agent-request/1.0",
+        "request_id": "r1",
+        "session_id": context.snapshot["session_id"],
+        "context_snapshot_id": context.snapshot["snapshot_id"],
+        "input": {"type": "text", "text": "它的材质是什么？", "language": "zh-CN"},
+    }
+    return supervisor, request, context, knowledge, sink
+
+
+def test_confirmed_answer_and_input_snapshot_survive_switch(runtime):
+    supervisor, request, context, knowledge, _ = runtime
+    context.select("demo-exhibit-02", context.snapshot)
+    result = supervisor.run(request, OWNER)
+    assert result["status"] == "SUCCESS"
+    assert result["evidence"]["status"] == "CONFIRMED"
+    assert all(payload.get("entity_id", "demo-exhibit-01") == "demo-exhibit-01" for _, payload in knowledge.calls)
+    validate("agent/response-plan.schema.json", result)
+
+
+@pytest.mark.parametrize("state", ["PARTIAL", "INFERRED", "UNKNOWN", "CONFLICT"])
+def test_nonconfirmed_never_speaks_fact(runtime, state):
+    supervisor, request, _, knowledge, _ = runtime
+    knowledge.state = state
+    result = supervisor.run(request, OWNER)
+    assert result["status"] == "NO_EVIDENCE"
+    assert result["evidence"]["status"] == state
+    assert "青铜" not in result["speech"]["segments"][0]["text"]
+    assert not result["actions"]
+
+
+def test_revoked_claim_not_cached(runtime):
+    supervisor, request, _, knowledge, _ = runtime
+    assert supervisor.run(request, OWNER)["status"] == "SUCCESS"
+    knowledge.supported = False
+    assert supervisor.run(request, OWNER)["status"] == "TOOL_FAILED"
+
+
+@pytest.mark.parametrize(
+    ("text", "skill", "status"),
+    [
+        ("这是什么？", "ExplainExhibit", "SUCCESS"),
+        ("厕所在哪里？", "FacilityQuery", "PARTIAL_SUCCESS"),
+        ("为什么它是这种材质？", "AnswerKnowledgeQuestion", "UNSUPPORTED"),
+        ("给我看看它的照片", "ShowMedia", "NOT_ALLOWED"),
+        ("天气怎么样", "Fallback", "UNSUPPORTED"),
+        ("继续", "ConversationControl", "UNSUPPORTED"),
+    ],
+)
+def test_routes(runtime, text, skill, status):
+    supervisor, request, _, _, _ = runtime
+    request["input"]["text"] = text
+    result = supervisor.run(request, OWNER)
+    assert (result["skill_id"], result["status"]) == (skill, status)
+
+
+def test_stop_receipt_and_idempotency(runtime):
+    supervisor, request, _, _, sink = runtime
+    request["input"]["text"] = "停一下"
+    first = supervisor.run(request, OWNER)
+    assert first == supervisor.run(request, OWNER)
+    assert len(sink.calls) == 1
+    assert first["speech"]["segments"] == []
+    request["input"]["text"] = "停止"
+    with pytest.raises(AgentError, match="request_id_reused"):
+        supervisor.run(request, OWNER)
+
+
+def test_demo_media_denied_even_with_device_bound(runtime):
+    supervisor, request, _, _, sink = runtime
+    request["input"]["text"] = "给我看看它的照片"
+    assert supervisor.run(request, OWNER)["status"] == "NOT_ALLOWED"
+    assert not sink.calls
+
+
+def test_facility_never_queries_knowledge(runtime):
+    supervisor, request, _, knowledge, _ = runtime
+    request["input"]["text"] = "厕所在哪里"
+    assert "虚构" in supervisor.run(request, OWNER)["speech"]["segments"][0]["text"]
+    assert not knowledge.calls
+
+
+def test_low_confidence_and_partial_voice_do_not_execute(runtime):
+    supervisor, request, _, _, sink = runtime
+    request["input"].update(type="voice", text="停一下", asr_confidence=None, is_final=False)
+    assert supervisor.run(request, OWNER)["status"] == "NEED_CLARIFICATION"
+    assert not sink.calls
+
+
+def test_owner_scope_and_api_auth(runtime):
+    supervisor, request, _, _, _ = runtime
+    with pytest.raises(AgentError, match="context_owner_mismatch"):
+        supervisor.run(request, Principal("terminal:t2", OWNER.permissions))
+    app = create_app({"t1": TerminalRuntime("test-key", OWNER, supervisor)})
+    client = TestClient(app)
+    assert client.post("/v1/respond", json=request).status_code == 401
+    assert client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).status_code == 200
+
+
+def test_orchestrator_rejects_device_command(runtime):
+    supervisor, request, _, _, _ = runtime
+    result = supervisor.result("Fallback", actions=[{"tool": "mqtt.publish"}])
+    with pytest.raises(AgentError, match="invalid_action_receipt"):
+        ResponseOrchestrator(supervisor.policy).compose(request, result)
+
+
+def test_expired_input_cannot_use_live_selection(runtime):
+    supervisor, request, context, _, _ = runtime
+    old_call = context.call
+
+    def call(operation, payload):
+        result = old_call(operation, payload)
+        if operation == "snapshot.get":
+            result = copy.deepcopy(result)
+            result["valid_until"] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+        return result
+
+    context.call = call
+    assert supervisor.run(request, OWNER)["status"] == "NEED_CLARIFICATION"
+
+
+def test_stop_cancels_real_realtime_pipeline(runtime):
+    import asyncio
+
+    from museum_agent.control import RealtimeControlSink
+    from museum_realtime.runtime import RealtimeSession
+
+    async def scenario():
+        supervisor, request, _, _, _ = runtime
+        events = []
+
+        async def send(value):
+            events.append(value)
+
+        realtime = RealtimeSession(send)
+        sink = RealtimeControlSink({request["session_id"]: (asyncio.get_running_loop(), realtime)})
+        supervisor.tools.control = sink
+        await realtime.handle("user.text", {"text": "合成实时测试"})
+        async with asyncio.timeout(2):
+            while not any(event["event"] == "speech.audio" for event in events):
+                await asyncio.sleep(0.001)
+        request["input"]["text"] = "停止"
+        result = await asyncio.to_thread(supervisor.run, request, OWNER)
+        boundary = len(events)
+        await asyncio.sleep(0.05)
+        assert result["status"] == "SUCCESS"
+        assert any(event["event"] == "speech.cancelled" for event in events)
+        assert not any(event["event"] == "speech.audio" for event in events[boundary:])
+        assert realtime.turn_id is None
+        assert realtime.metrics.report()["cancel_dispatch"]["p95_ms"] < 400
+        await realtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_historical_reference_expiry_without_context_mutation(runtime):
+    _, request, context, _, _ = runtime
+    resolver = context.gateway.resolver
+    original = resolver.clock
+    resolver.clock = lambda: original() + timedelta(seconds=301)
+    result = context.call(
+        "reference.resolve_snapshot",
+        {"session_id": request["session_id"], "snapshot_id": request["context_snapshot_id"], "text": "它"},
+    )
+    assert result["status"] == "unknown"
+    retained = context.call(
+        "snapshot.get", {"session_id": request["session_id"], "snapshot_id": request["context_snapshot_id"]}
+    )
+    assert retained["exhibit"]["entity_id"] == "demo-exhibit-01"
+
+
+def test_real_knowledge_gateway_and_review_revocation(runtime):
+    import base64
+    import io
+
+    from docx import Document
+    from museum_knowledge.database import make_engine, migrate
+    from museum_knowledge.gateway import KnowledgeGateway
+
+    supervisor, request, _, _, _ = runtime
+    engine = make_engine("sqlite://")
+    migrate(engine)
+    gateway = KnowledgeGateway(engine)
+    curator = Principal(
+        "curator", frozenset({"knowledge.write", "knowledge.read", "knowledge.ingest", "evidence.curate"})
+    )
+
+    def write(operation, payload):
+        return gateway.execute(operation, payload, curator)
+
+    source = {
+        "source_id": "s1",
+        "title": "合成规则来源",
+        "source_type": "catalog",
+        "authority": "A1",
+        "citation": "合成测试原文",
+        "rights": "开发测试",
+        "review_status": "approved",
+        "version": 1,
+    }
+    entity = {
+        "entity_id": "demo-exhibit-01",
+        "name": "合成对象",
+        "entity_type": "exhibit",
+        "aliases": [],
+        "source_ids": ["s1"],
+    }
+    write("source.create", {"payload": source})
+    write("entity.create", {"payload": entity})
+    write(
+        "exhibit.create",
+        {
+            "payload": {
+                "entity_id": entity["entity_id"],
+                "museum_id": "demo-museum",
+                "gallery_id": "demo-gallery",
+                "inventory_number": "synthetic-1",
+                "period": "合成",
+                "materials": ["青铜"],
+                "description": "合成规则测试",
+                "source_ids": ["s1"],
+            }
+        },
+    )
+    document = Document()
+    document.add_paragraph("合成对象的材质为青铜。")
+    stream = io.BytesIO()
+    document.save(stream)
+    write(
+        "document.ingest",
+        {
+            "source_id": "s1",
+            "filename": "synthetic.docx",
+            "content_base64": base64.b64encode(stream.getvalue()).decode(),
+        },
+    )
+    chunk = write("source.chunks", {"source_id": "s1"})[0]
+    write("chunk.bind", {"chunk_id": chunk["chunk_id"], "entity_ids": [entity["entity_id"]]})
+    write(
+        "assertion.create",
+        {
+            "payload": {
+                "assertion_id": "a1",
+                "entity_id": entity["entity_id"],
+                "predicate": "material",
+                "value": "青铜",
+                "source_id": "s1",
+                "source_version": 1,
+                "chunk_id": chunk["chunk_id"],
+                "quote": chunk["text"],
+                "relation": "direct",
+                "review_status": "approved",
+            }
+        },
+    )
+
+    class Client:
+        def call(self, operation, payload):
+            return gateway.execute(operation, payload, curator)
+
+    supervisor.knowledge = Client()
+    try:
+        result = supervisor.run(request, OWNER)
+        assert result["status"] == "SUCCESS"
+        assert "青铜" in result["speech"]["segments"][0]["text"]
+        write("assertion.review", {"assertion_id": "a1", "review_status": "rejected"})
+        assert supervisor.run(request, OWNER)["status"] == "NO_EVIDENCE"
+    finally:
+        engine.dispose()
+
+
+def test_http_gateway_only_business_endpoint():
+    import httpx
+    from museum_agent.clients import HTTPBusinessGateway
+
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json={"data": {"status": "ok"}})
+
+    client = HTTPBusinessGateway("http://knowledge.test", "read-test", transport=httpx.MockTransport(handler))
+    assert client.call("answer.plan", {"entity_id": "e1"}) == {"status": "ok"}
+    assert requests[0].url.path == "/v1/tools/answer.plan"
+    assert requests[0].headers["Authorization"] == "Bearer read-test"
+    client.close()
+
+
+def test_registry_rejects_duplicates(runtime):
+    supervisor, _, _, _, _ = runtime
+    registry = copy.deepcopy(supervisor.tools.registry)
+    registry["media"].append(copy.deepcopy(registry["media"][0]))
+    with pytest.raises(AgentError, match="duplicate_registry_id"):
+        MuseumTools(registry)
+
+
+def test_cleared_media_executes_once(runtime):
+    supervisor, request, _, _, sink = runtime
+    supervisor.tools.registry["demo"] = False
+    supervisor.tools.registry["media"][0]["rights"] = "cleared"
+    request["input"]["text"] = "给我看看它的照片"
+    first = supervisor.run(request, OWNER)
+    assert first["status"] == "SUCCESS"
+    assert first == supervisor.run(request, OWNER)
+    assert len(sink.calls) == 1
+
+
+def test_stop_without_bound_sink_never_claims_success(runtime):
+    supervisor, request, _, _, _ = runtime
+    supervisor.tools.control = None
+    request["input"]["text"] = "停止"
+    result = supervisor.run(request, OWNER)
+    assert result["status"] == "TOOL_FAILED"
+    assert not result["actions"]
+
+
+@pytest.mark.parametrize(
+    "question", ["不是问年代，我问的是材质。", "不是问厕所，我问它的材质。", "我问的是材质，不是年代。"]
+)
+def test_explicit_topic_correction_keeps_canonical_entity(runtime, question):
+    supervisor, request, context, knowledge, _ = runtime
+    before = context.call("context.get", {"session_id": request["session_id"]})
+    request["input"]["text"] = question
+    result = supervisor.run(request, OWNER)
+    assert result["status"] == "SUCCESS"
+    assert result["skill_id"] == "AnswerKnowledgeQuestion"
+    assert all(payload.get("predicate", "material") == "material" for _, payload in knowledge.calls)
+    assert context.call("context.get", {"session_id": request["session_id"]}) == before
+
+
+@pytest.mark.parametrize("question", ["不是这个", "不是问这个，我问另一个的材质。", "不是问这个，我问展品二的材质。"])
+def test_ambiguous_correction_does_not_retarget(runtime, question):
+    supervisor, request, _, knowledge, _ = runtime
+    request["input"]["text"] = question
+    result = supervisor.run(request, OWNER)
+    assert result["status"] == "NEED_CLARIFICATION"
+    assert not knowledge.calls
+
+
+@pytest.mark.parametrize("duration", [0, True, 30001, "1000"])
+def test_caller_cannot_override_duration_bounds(runtime, duration):
+    supervisor, request, _, _, _ = runtime
+    request["constraints"] = {"max_duration_ms": duration}
+    with pytest.raises(AgentError, match="unsupported_constraints"):
+        supervisor.run(request, OWNER)
+
+
+def test_response_can_request_short_duration(runtime):
+    supervisor, request, _, _, _ = runtime
+    request["constraints"] = {"max_duration_ms": 1000}
+    response = supervisor.run(request, OWNER)
+    assert response["status"] == "NEED_CLARIFICATION"
+    assert len("".join(s["text"] for s in response["speech"]["segments"])) <= 4
+
+
+def test_wrong_premise_response_is_verified_fact_only(runtime):
+    supervisor, request, _, _, _ = runtime
+    request["input"]["text"] = "它的材质是黄金吗？"
+    response = supervisor.run(request, OWNER)
+    assert response["status"] == "SUCCESS"
+    assert response["speech"]["segments"][0]["text"] == "资料中核实的材质是青铜。"
+    assert not response["actions"]
+
+
+@pytest.mark.parametrize("question", ["不是这个。", "天气怎么样？", "不是问材质。"])
+def test_short_budget_also_bounds_clarification_and_fallback(runtime, question):
+    supervisor, request, _, knowledge, _ = runtime
+    request["constraints"] = {"max_duration_ms": 1000}
+    request["input"]["text"] = question
+    response = supervisor.run(request, OWNER)
+    assert response["status"] == "NEED_CLARIFICATION"
+    assert len("".join(s["text"] for s in response["speech"]["segments"])) <= 4
+    assert not knowledge.calls
+
+
+def test_api_returns_frozen_response_and_separate_interaction_contract(runtime):
+    supervisor, request, _, _, _ = runtime
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, supervisor)}))
+    result = client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"})
+    assert result.status_code == 200
+    value = result.json()
+    validate("agent/response-plan.schema.json", value["data"])
+    validate("interaction/interaction-plan.schema.json", value["interaction"])
+    assert value["interaction"]["response_id"] == value["data"]["response_id"]
+    assert value["interaction"]["cancel_on_interrupt"] is True
+    assert value["interaction"]["cues"][0]["gesture"] == "explain"
+
+
+def test_api_repeated_stop_never_replays_motion(runtime):
+    supervisor, request, _, _, sink = runtime
+    request["input"]["text"] = "停止"
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, supervisor)}))
+    first = client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).json()
+    again = client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).json()
+    assert first == again
+    assert first["interaction"]["stop_requested"] is True
+    assert not first["interaction"]["cues"] and not first["interaction"]["subtitles"]
+    assert len(sink.calls) == 1
+
+
+def test_api_opt_in_ux_records_once_without_private_text(runtime):
+    from museum_agent.analytics import EventJournal, ResponseRecorder, analyze
+
+    supervisor, request, _, _, _ = runtime
+    journal = EventJournal()
+    recorder = ResponseRecorder(journal)
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, supervisor)}, recorder=recorder))
+    assert client.post("/v1/respond", json=request).status_code == 401
+    assert journal.snapshot() == []
+    for _ in range(2):
+        assert client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).status_code == 200
+    report = analyze(journal.snapshot())
+    assert report["event_count"] == 3
+    assert report["latency"]["agent_response"]["count"] == 1
+    assert report["conversation"]["open_sessions"] == 1
+    assert "tts_first_audio" not in report["latency"]
+    assert request["input"]["text"] not in json.dumps(journal.snapshot(), ensure_ascii=False)
+
+
+def test_full_ux_journal_does_not_break_api_response(runtime):
+    from museum_agent.analytics import EventJournal, ResponseRecorder
+
+    supervisor, request, _, _, _ = runtime
+    journal = EventJournal(1)
+    recorder = ResponseRecorder(journal)
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, supervisor)}, recorder=recorder))
+    assert client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).status_code == 200
+    assert recorder.dropped_turns == 1
+    assert journal.snapshot() == []

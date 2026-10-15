@@ -1,0 +1,1402 @@
+{
+  "batch": "AC-061-070",
+  "mode": "synthetic-explanation-regression",
+  "case_count": 20,
+  "passed": 20,
+  "failed": 0,
+  "human_relevance_score": null,
+  "human_natural_speech_score": null,
+  "real_museum_accuracy": null,
+  "duration_method": "4 characters/second + configured pauses; not measured TTS",
+  "results": [
+    {
+      "case_id": "material-direct",
+      "passed": true,
+      "speech": "材质是青铜。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是什么?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "period-direct",
+      "passed": true,
+      "speech": "年代是汉代。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "这件是什么朝代的?",
+          "predicates": [
+            "period"
+          ],
+          "effective_question": "这件是什么朝代的?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "period",
+            "value": "汉代",
+            "evidence_ids": [
+              "fixture-period"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "年代是汉代。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-period"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "period"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "color-direct",
+      "passed": true,
+      "speech": "颜色是绿色。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它是什么颜色?",
+          "predicates": [
+            "color"
+          ],
+          "effective_question": "它是什么颜色?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "color",
+            "value": "绿色",
+            "evidence_ids": [
+              "fixture-color"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "颜色是绿色。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-color"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "color"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "function-direct",
+      "passed": true,
+      "speech": "用途是盛水。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它干什么用?",
+          "predicates": [
+            "function"
+          ],
+          "effective_question": "它干什么用?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "function",
+            "value": "盛水",
+            "evidence_ids": [
+              "fixture-function"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "用途是盛水。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-function"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "function"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "color",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "discovery-direct",
+      "passed": true,
+      "speech": "发现地点是合成遗址。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它是哪儿出土的?",
+          "predicates": [
+            "discovery_location"
+          ],
+          "effective_question": "它是哪儿出土的?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "discovery_location",
+            "value": "合成遗址",
+            "evidence_ids": [
+              "fixture-discovery_location"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "发现地点是合成遗址。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-discovery_location"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "discovery_location"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 2680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "color",
+          "function"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "avoid-background",
+      "passed": true,
+      "speech": "材质是青铜。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "不要讲年代,告诉我它的材质。",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": ",告诉我它的材质。",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "multi-focus",
+      "passed": true,
+      "speech": "年代是汉代。材质是青铜。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的年代和材质是什么?",
+          "predicates": [
+            "period",
+            "material"
+          ],
+          "effective_question": "它的年代和材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "period",
+            "value": "汉代",
+            "evidence_ids": [
+              "fixture-period"
+            ]
+          },
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "年代是汉代。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            },
+            {
+              "segment_id": "explanation-2",
+              "text": "材质是青铜。",
+              "priority": "explanation",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-period",
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material",
+            "period"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 3360,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "partial-evidence",
+      "passed": true,
+      "speech": "材质是青铜。关于年代，现有资料还不足以确认。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质和年代是什么?",
+          "predicates": [
+            "material",
+            "period"
+          ],
+          "effective_question": "它的材质和年代是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            },
+            {
+              "segment_id": "explanation-2",
+              "text": "关于年代，现有资料还不足以确认。",
+              "priority": "follow_up",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "PARTIAL_SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.5,
+          "label": "PARTIALLY_ON_TARGET",
+          "covered": [
+            "material"
+          ],
+          "missing": [
+            "period"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 5860,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "conflict-block",
+      "passed": true,
+      "speech": "现有资料存在不一致，暂时不能给出确定答案。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质和年代是什么?",
+          "predicates": [
+            "material",
+            "period"
+          ],
+          "effective_question": "它的材质和年代是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "现有资料存在不一致，暂时不能给出确定答案。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "NO_EVIDENCE",
+        "evidence": {
+          "status": "CONFLICT",
+          "evidence_ids": [
+            "fixture-period"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "material",
+            "period"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 5430,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "inferred-block",
+      "passed": true,
+      "speech": "现有资料不足以给出确定回答，我不能据此补造信息。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是什么?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "现有资料不足以给出确定回答，我不能据此补造信息。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "NO_EVIDENCE",
+        "evidence": {
+          "status": "INFERRED",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "material"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 6180,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "partial-block",
+      "passed": true,
+      "speech": "现有资料不足以给出确定回答，我不能据此补造信息。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是什么?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "现有资料不足以给出确定回答，我不能据此补造信息。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "NO_EVIDENCE",
+        "evidence": {
+          "status": "PARTIAL",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "material"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 6180,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "unknown-block",
+      "passed": true,
+      "speech": "现有资料不足以给出确定回答，我不能据此补造信息。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是什么?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "现有资料不足以给出确定回答，我不能据此补造信息。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "NO_EVIDENCE",
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "material"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 6180,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "cause-no-evidence",
+      "passed": true,
+      "speech": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "为什么它是绿色的?",
+          "predicates": [
+            "color"
+          ],
+          "effective_question": "为什么它是绿色的?",
+          "goal": "cause",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {
+            "color": "绿色"
+          }
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "UNSUPPORTED",
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "color"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 7180,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "cause-wrong-premise",
+      "passed": true,
+      "speech": "资料中核实的颜色是绿色。目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "为什么它是蓝色的?",
+          "predicates": [
+            "color"
+          ],
+          "effective_question": "为什么它是蓝色的?",
+          "goal": "cause",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {
+            "color": "蓝色"
+          }
+        },
+        "facts": [
+          {
+            "predicate": "color",
+            "value": "绿色",
+            "evidence_ids": [
+              "fixture-color"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "资料中核实的颜色是绿色。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            },
+            {
+              "segment_id": "explanation-2",
+              "text": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
+              "priority": "follow_up",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "PARTIAL_SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-color"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.5,
+          "label": "PARTIALLY_ON_TARGET",
+          "covered": [
+            "color"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 10360,
+        "max_duration_ms": 30000,
+        "premise_corrections": [
+          "color"
+        ],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "wrong-material",
+      "passed": true,
+      "speech": "资料中核实的材质是青铜。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是黄金吗?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是黄金吗?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {
+            "material": "黄金"
+          }
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "资料中核实的材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 3180,
+        "max_duration_ms": 30000,
+        "premise_corrections": [
+          "material"
+        ],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "topic-correction",
+      "passed": true,
+      "speech": "明白了，材质是青铜。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "不是问年代,我问的是材质。",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "材质。",
+          "goal": "property",
+          "correction": true,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "明白了，材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 2680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "ambiguous-correction",
+      "passed": true,
+      "speech": "您想了解它的哪个方面，例如材质、年代或用途？",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "不是这个。",
+          "predicates": [],
+          "effective_question": "",
+          "goal": "property",
+          "correction": true,
+          "needs_clarification": true,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "您想了解它的哪个方面，例如材质、年代或用途？",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "NEED_CLARIFICATION",
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 5680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "small-budget",
+      "passed": true,
+      "speech": "请细问。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "它的材质是什么?",
+          "predicates": [
+            "material"
+          ],
+          "effective_question": "它的材质是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "请细问。",
+              "priority": "answer",
+              "pause_after_ms": 0
+            }
+          ]
+        },
+        "status": "NEED_CLARIFICATION",
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 0.0,
+          "label": "OFF_TARGET",
+          "covered": [],
+          "missing": [
+            "material"
+          ],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1000,
+        "max_duration_ms": 1000,
+        "premise_corrections": [],
+        "omitted_facts": [
+          {
+            "predicate": "material",
+            "reason": "length_or_fact_limit"
+          }
+        ],
+        "avoid_topics": [
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "sparse-explain",
+      "passed": true,
+      "speech": "材质是青铜。年代是汉代。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "介绍一下这件展品。",
+          "predicates": [
+            "material",
+            "period"
+          ],
+          "effective_question": "介绍一下这件展品。",
+          "goal": "explain",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "material",
+            "value": "青铜",
+            "evidence_ids": [
+              "fixture-material"
+            ]
+          },
+          {
+            "predicate": "period",
+            "value": "汉代",
+            "evidence_ids": [
+              "fixture-period"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            },
+            {
+              "segment_id": "explanation-2",
+              "text": "年代是汉代。",
+              "priority": "explanation",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-material",
+            "fixture-period"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "material",
+            "period"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 3360,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    },
+    {
+      "case_id": "descriptive-color",
+      "passed": true,
+      "speech": "年代是汉代。",
+      "explanation_plan": {
+        "schema": "museum-explanation-plan/0.1",
+        "entity_id": "synthetic-exhibit",
+        "focus": {
+          "schema": "museum-question-focus/0.1",
+          "question": "绿色的这件展品的年代是什么?",
+          "predicates": [
+            "period"
+          ],
+          "effective_question": "绿色的这件展品的年代是什么?",
+          "goal": "property",
+          "correction": false,
+          "needs_clarification": false,
+          "premises": {}
+        },
+        "facts": [
+          {
+            "predicate": "period",
+            "value": "汉代",
+            "evidence_ids": [
+              "fixture-period"
+            ]
+          }
+        ],
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "explanation-1",
+              "text": "年代是汉代。",
+              "priority": "answer",
+              "pause_after_ms": 180
+            }
+          ]
+        },
+        "status": "SUCCESS",
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "fixture-period"
+          ],
+          "confidence": null
+        },
+        "relevance": {
+          "score": 1.0,
+          "label": "ON_TARGET",
+          "covered": [
+            "period"
+          ],
+          "missing": [],
+          "off_topic": []
+        },
+        "estimated_duration_ms": 1680,
+        "max_duration_ms": 30000,
+        "premise_corrections": [],
+        "omitted_facts": [],
+        "avoid_topics": [
+          "material",
+          "color",
+          "function",
+          "discovery_location"
+        ],
+        "policy_version": "explanation-policy/0.1"
+      }
+    }
+  ]
+}

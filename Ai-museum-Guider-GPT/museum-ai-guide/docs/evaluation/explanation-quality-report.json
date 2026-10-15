@@ -1,0 +1,30 @@
+{
+  "batch": "AC-061-070",
+  "mode": "local-regression",
+  "full_suite": {
+    "passed": 245,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 16.37,
+    "warnings": 1
+  },
+  "agent_test_cases": 121,
+  "independent_explanation_cases": {
+    "passed": 20,
+    "failed": 0
+  },
+  "lint": "PASS",
+  "format": "PASS",
+  "mypy": {
+    "status": "PASS",
+    "source_files": 44
+  },
+  "diff_check": "PASS",
+  "human_relevance_score": null,
+  "human_natural_speech_score": null,
+  "real_tts_duration": null,
+  "real_museum_accuracy": null,
+  "causal_evidence_model": "NOT_IMPLEMENTED",
+  "external_redis_postgres_rerun": false
+}

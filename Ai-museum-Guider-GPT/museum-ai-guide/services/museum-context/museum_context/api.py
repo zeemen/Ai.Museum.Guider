@@ -69,7 +69,10 @@ def main() -> None:
     client.ping()
     catalog = HTTPKnowledgeCatalog(os.environ["KNOWLEDGE_BASE_URL"], os.environ["KNOWLEDGE_READ_API_KEY"])
     store = RedisContextStore(
-        client, retention_seconds=policy["snapshot_retention_seconds"], max_history=policy["max_history"]
+        client,
+        namespace=os.getenv("CONTEXT_REDIS_NAMESPACE", "museum-context"),
+        retention_seconds=policy["snapshot_retention_seconds"],
+        max_history=policy["max_history"],
     )
     gateway = ContextGateway(ContextResolver(store, catalog, registry, policy=policy))
     app = create_app(gateway, json.loads(os.environ["CONTEXT_TERMINAL_KEYS"]), os.getenv("CONTEXT_AUDIT_API_KEY"))

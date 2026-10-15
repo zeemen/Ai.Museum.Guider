@@ -1,0 +1,17 @@
+{
+  "batch": "AC-081-090",
+  "mode": "synthetic-sqlite-canonical-context-loopback-http",
+  "poi_resolver": "PASS",
+  "shortest_route_distance_m": 10,
+  "demo_media_denied": true,
+  "http_adapter": "PASS",
+  "presentation_callbacks": 1,
+  "retries_deduplicated": true,
+  "hash_tamper_denied": true,
+  "rights_revocation_denied": true,
+  "database_revision": 3,
+  "physical_display_acceptance": null,
+  "real_route_accuracy": null,
+  "presenter": "recording emulator",
+  "production_redis_used": false
+}

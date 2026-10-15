@@ -1,0 +1,11 @@
+{
+  "mode": "synthetic-local-http",
+  "redis_version": "7.4.9",
+  "standalone_services": 2,
+  "touch_followup_comparison_replay": "PASS",
+  "samples": 50,
+  "context_query_p50_ms": 1.533,
+  "context_query_p95_ms": 1.887,
+  "fixture_query_target_met": true,
+  "real_entity_resolution_accuracy": null
+}

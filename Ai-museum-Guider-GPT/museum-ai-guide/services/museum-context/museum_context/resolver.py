@@ -296,10 +296,25 @@ class ContextResolver:
     def reference(self, session_id: str, text: str, principal: Principal) -> dict:
         snapshot = self.get(session_id, principal)
         state = self.load(session_id, principal)
-        exhibit = snapshot["exhibit"]
+        return self.resolve_reference(snapshot, state, text)
+
+    def reference_at(self, session_id: str, snapshot_id: str, text: str, principal: Principal) -> dict:
+        state = self.load(session_id, principal)
+        snapshot = self.snapshot(session_id, snapshot_id, principal)
+        return self.resolve_reference(snapshot, state, text)
+
+    def resolve_reference(self, snapshot: dict, state: dict, text: str) -> dict:
+        exhibit = copy.deepcopy(snapshot["exhibit"])
+        now = self.clock()
+        if exhibit["expires_at"] and date(exhibit["expires_at"]) <= now:
+            exhibit["entity_id"] = None
+        if exhibit["previous_expires_at"] and date(exhibit["previous_expires_at"]) <= now:
+            exhibit["previous_entity_id"] = None
         normalized = unicodedata.normalize("NFKC", text).strip()
         previous = any(word in normalized for word in ("刚才那个", "刚才那件"))
-        current = any(word in normalized for word in ("它", "这个", "这件", "这是什么", "那后来呢"))
+        current = any(
+            word in normalized for word in ("它", "这个", "这件", "这是什么", "那后来呢")
+        ) or normalized.rstrip("？！?!。") in ("为什么", "为什么呢", "那为什么")
         if previous or current:
             ids = []
             if (

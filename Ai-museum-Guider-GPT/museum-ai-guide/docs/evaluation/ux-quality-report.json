@@ -1,0 +1,34 @@
+{
+  "batch": "AC-091-100",
+  "mode": "local-software-regression",
+  "pytest": {
+    "passed": 397,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 20.94,
+    "warnings": 1
+  },
+  "ruff_check": "passed",
+  "ruff_format": {
+    "status": "passed",
+    "files": 81
+  },
+  "mypy": {
+    "status": "passed",
+    "source_files": 50
+  },
+  "git_diff_check": "passed",
+  "ux_fixture": {
+    "event_count": 43,
+    "mode": "synthetic",
+    "report": "ux-synthetic-report.json",
+    "dashboard": "ux-synthetic-report.html"
+  },
+  "runtime_collection": "explicit-opt-in-successful-Agent-response-only",
+  "real_voice_latency": null,
+  "real_false_cut_rate": null,
+  "real_gesture_naturalness": null,
+  "human_ux_score": null,
+  "ue5_playback": null
+}

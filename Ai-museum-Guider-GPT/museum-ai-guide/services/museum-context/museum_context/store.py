@@ -94,14 +94,20 @@ class RedisContextStore:
     def load(self, session_id: str) -> dict | None:
         try:
             value = self.client.get(self.keys(session_id)[0])
-            return decode(value, None)
+            state = decode(value, None)
+            if state is not None and not isinstance(state, dict):
+                raise ContextError("context_store_corrupt", 503)
+            return state
         except RedisError as exc:
             raise ContextError("context_store_unavailable", 503) from exc
 
     def history(self, session_id: str) -> list[dict]:
         try:
             value = self.client.get(self.keys(session_id)[1])
-            return decode(value, [])
+            history = decode(value, [])
+            if not isinstance(history, list) or any(not isinstance(record, dict) for record in history):
+                raise ContextError("context_store_corrupt", 503)
+            return history
         except RedisError as exc:
             raise ContextError("context_store_unavailable", 503) from exc
 

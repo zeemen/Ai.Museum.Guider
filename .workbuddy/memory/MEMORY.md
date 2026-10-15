@@ -24,6 +24,32 @@
 
 ---
 
+## 🔧 D0 技术验证阶段（2026-10-14 启动）★ 5 周生死线已解除
+
+**状态**：用户 2026-10-14 确认 **4090 工作站 + 商用 AIGC API 账号均已就绪** → 裁决 31 的硬前提**条件达成**，**T1「立即回退 12 周」风险解除**，5 周基线成立。
+⚠️ **但「资源就位」≠「D0 通过」**：D0 是**一票否决制**，资源到位只是让判定能开始。
+
+**执行入口**：`D0技术验证/D0-启动包（执行清单·记录模板·许可尽调初步）V1.0.md`（245 行；含 D-1 + Day1–3 可勾选命令、T4 记录模板、许可尽调预填）。上位文档 = `D0技术验证/D0-验证执行计划.md`（V1.1，判定标准一字不改）。
+
+**主力口型引擎 = SoulX-FlashHead**（Soul AI Lab / Soul App）
+- 仓库 `github.com/Soul-AILab/SoulX-FlashHead`（⚠️ `seven-ocean/SoulX-FlashHead` 是 fork，非官方）；权重 HF `Soul-AILab/SoulX-FlashHead-1_3B`（含 `Model_Lite` / `Model_Pro` 子目录）；另需 `facebook/wav2vec2-base-960h`
+- 1.3B 参数；**Lite 单卡 4090 = 96 FPS / 6.4G 显存 / 3 路并发**；Pro 版 4090 单卡 10.8 FPS、双卡 5090 可实时
+- 环境：conda py3.10 + `torch==2.7.1`(cu128) + `flash_attn==2.8.0.post2` + `sageattention==2.2.0` + ffmpeg
+- ⚠️ **`export HF_ENDPOINT=https://hf-mirror.com` 必须先设**（国内不设权重下载必卡死，D-1 最常见翻车点）
+
+**★ 许可尽调结论（D0-5，商用前必看）**
+- ✅ **SoulX-FlashHead 代码 = Apache License 2.0**（逐字核对官方 LICENSE 全文，无附加限制/无非商用/无地域限制）
+- 🔴 **权重许可待确认** —— README 通篇未提 License 与商用授权，`Model_Pretrained` 写作 "for community research"
+- 🔴 **上游传导待核** —— SoulX 基于 **Wan2.1**（base model），Lite 版 **VAE 来自 LTX-Video**；**许可链式传导**，最易忽略
+- ✅ **Qwen Image 走百炼 API** → 合成内容知识产权归用户（《百炼服务协议》§7.5）
+- ❌ **Qwen Image 开源权重版 = Qwen Research License（仅非商用）** → **必须走 API，不得自部署权重**
+- ⚠️ **即梦** → 火山引擎《即梦AI服务专用条款》§3.5 生成内容权属归用户自行维护；**个人免费账户不适用商用**，须企业版/API
+- ❌ Wav2Lip 系确认禁用（仅研究/非商用）
+- **最低成本动作**：Day 1 发 SoulX 商用确认邮件（`yutan@soulapp.cn` / `qiaoqian@soulapp.cn` / `zhouke@soulapp.cn` / `liusiyuan@soulapp.cn`）
+
+**D0 时间盒**：D-1 准备 → Day1 环境+自有形象出片 → Day2 **T4 延迟（目标 ≤300ms/不可逾 500ms）+ 形象一致性** → Day3 并发（3 路 ≥20fps）+ 素材标识合规 + 许可尽调 + 结论评审。
+**判定项**：D0-1 延迟画质 / D0-2 形象一致性 / D0-3 单卡并发数 / D0-4 素材与标识合规 / D0-5 许可尽调。
+
 ## 📚 文档体系与任务索引（2026-10-13 定稿）
 
 **六层结构**：第0层路线裁决 `01 V3.1` → 第0.5层体验方法论 `B01` → 第1层对外协议 `04/05/06` → 第1.5层体验规格 `B02` → 第2层产品引擎 `02/03` → 第3层实施交付 `B03/B04/07v2 + 07/08/09/10`

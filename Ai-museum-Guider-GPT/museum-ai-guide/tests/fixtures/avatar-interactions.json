@@ -1,0 +1,24 @@
+{
+  "schema": "museum-avatar-fixtures/0.1",
+  "notice": "合成协议夹具；空间左右仅为测试绑定，不代表真实安装位置。",
+  "cases": [
+    {"id":"answer", "text":"材质是青铜。", "status":"SUCCESS", "evidence":"CONFIRMED", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"explain"},
+    {"id":"partial", "text":"资料只核实了材质。", "status":"PARTIAL_SUCCESS", "evidence":"UNKNOWN", "expected_status":"PARTIAL_SUCCESS", "emotion":"neutral", "gesture":"idle"},
+    {"id":"clarify", "text":"您指的是哪件展品？", "status":"NEED_CLARIFICATION", "evidence":"UNKNOWN", "expected_status":"NEED_CLARIFICATION", "emotion":"curious", "gesture":"idle"},
+    {"id":"no-evidence", "text":"资料不足，不能确定。", "status":"NO_EVIDENCE", "evidence":"UNKNOWN", "expected_status":"NO_EVIDENCE", "emotion":"empathetic", "gesture":"idle"},
+    {"id":"tool-failed", "text":"服务暂时不可用。", "status":"TOOL_FAILED", "evidence":"UNKNOWN", "expected_status":"TOOL_FAILED", "emotion":"empathetic", "gesture":"idle"},
+    {"id":"not-allowed", "text":"当前终端没有操作权限。", "status":"NOT_ALLOWED", "evidence":"UNKNOWN", "expected_status":"NOT_ALLOWED", "emotion":"neutral", "gesture":"idle"},
+    {"id":"unsupported", "text":"目前还不能处理这类请求。", "status":"UNSUPPORTED", "evidence":"UNKNOWN", "expected_status":"UNSUPPORTED", "emotion":"neutral", "gesture":"idle"},
+    {"id":"error", "text":"服务遇到问题。", "status":"ERROR", "evidence":"UNKNOWN", "expected_status":"ERROR", "emotion":"serious", "gesture":"idle"},
+    {"id":"left-media", "text":"请看左侧的屏幕。", "status":"SUCCESS", "evidence":"UNKNOWN", "action":"media.show", "layout":{"screen_side":"left"}, "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"point_left"},
+    {"id":"right-media", "text":"请看右侧的屏幕。", "status":"SUCCESS", "evidence":"UNKNOWN", "action":"media.show", "layout":{"screen_side":"right"}, "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"point_right"},
+    {"id":"unbound-media", "text":"图片已显示。", "status":"SUCCESS", "evidence":"UNKNOWN", "action":"media.show", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"idle"},
+    {"id":"mismatch", "text":"请看左侧的屏幕。", "status":"SUCCESS", "evidence":"UNKNOWN", "action":"media.show", "layout":{"screen_side":"right"}, "expected_status":"PARTIAL_SUCCESS", "emotion":"neutral", "gesture":"idle"},
+    {"id":"unbound-facility", "text":"卫生间在您的右侧。", "status":"SUCCESS", "evidence":"UNKNOWN", "expected_status":"NEED_CLARIFICATION", "emotion":"neutral", "gesture":"idle"},
+    {"id":"stop", "text":"这段语音必须取消。", "status":"SUCCESS", "evidence":"UNKNOWN", "action":"conversation.stop", "expected_status":"SUCCESS", "emotion":"neutral", "gesture":"idle"},
+    {"id":"escaped-markup", "text":"合成标记 <break time=\"9999ms\"/> & Demo。", "status":"SUCCESS", "evidence":"CONFIRMED", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"explain"},
+    {"id":"multi-page-caption", "text":"这是一段合成测试字幕，用来验证分页后不会丢字，也不会把过长内容挤到同一行。第二页继续显示剩余文字。", "status":"SUCCESS", "evidence":"CONFIRMED", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"explain"},
+    {"id":"empty-speech", "text":"", "status":"SUCCESS", "evidence":"UNKNOWN", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"idle"},
+    {"id":"location-name", "text":"发现地点是右玉县。", "status":"SUCCESS", "evidence":"CONFIRMED", "expected_status":"SUCCESS", "emotion":"friendly", "gesture":"explain"}
+  ]
+}

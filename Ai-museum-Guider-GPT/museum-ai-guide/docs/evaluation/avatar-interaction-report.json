@@ -1,0 +1,1442 @@
+{
+  "batch": "AC-071-080",
+  "mode": "synthetic-avatar-protocol-fixtures",
+  "case_count": 18,
+  "passed": 18,
+  "failed": 0,
+  "ue5_build": null,
+  "real_avatar_naturalness": null,
+  "real_tts_timing": null,
+  "physical_direction_accuracy": null,
+  "results": [
+    {
+      "case_id": "answer",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "answer",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "材质是青铜。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "explain",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "explain",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "synthetic-assertion"
+          ],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "answer",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 1680,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1500,
+            "emotion": "friendly",
+            "gesture": "explain",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1500,
+            "lines": [
+              "材质是青铜。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>材质是青铜。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "partial",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "partial",
+        "skill_id": "ExplainExhibit",
+        "status": "PARTIAL_SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "资料只核实了材质。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "partial",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2430,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "emotion": "neutral",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "lines": [
+              "资料只核实了材质。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>资料只核实了材质。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "clarify",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "clarify",
+        "skill_id": "ExplainExhibit",
+        "status": "NEED_CLARIFICATION",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "您指的是哪件展品？",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "curious",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "clarify",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2430,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "emotion": "curious",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "lines": [
+              "您指的是哪件展品？"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>您指的是哪件展品？<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "no-evidence",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "no-evidence",
+        "skill_id": "ExplainExhibit",
+        "status": "NO_EVIDENCE",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "资料不足，不能确定。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "empathetic",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "no-evidence",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2680,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2500,
+            "emotion": "empathetic",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2500,
+            "lines": [
+              "资料不足，不能确定。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>资料不足，不能确定。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "tool-failed",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "tool-failed",
+        "skill_id": "ExplainExhibit",
+        "status": "TOOL_FAILED",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "服务暂时不可用。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "empathetic",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "tool-failed",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2180,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "emotion": "empathetic",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "lines": [
+              "服务暂时不可用。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>服务暂时不可用。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "not-allowed",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "not-allowed",
+        "skill_id": "ExplainExhibit",
+        "status": "NOT_ALLOWED",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "当前终端没有操作权限。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "not-allowed",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2930,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2750,
+            "emotion": "neutral",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2750,
+            "lines": [
+              "当前终端没有操作权限。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>当前终端没有操作权限。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "unsupported",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "unsupported",
+        "skill_id": "ExplainExhibit",
+        "status": "UNSUPPORTED",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "目前还不能处理这类请求。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "unsupported",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 3180,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 3000,
+            "emotion": "neutral",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 3000,
+            "lines": [
+              "目前还不能处理这类请求。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>目前还不能处理这类请求。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "error",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "error",
+        "skill_id": "ExplainExhibit",
+        "status": "ERROR",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "服务遇到问题。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "serious",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "error",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 1930,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1750,
+            "emotion": "serious",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1750,
+            "lines": [
+              "服务遇到问题。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>服务遇到问题。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "left-media",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "left-media",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "请看左侧的屏幕。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "point_left",
+              "gaze_target": "screen_left"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "point_left",
+          "gaze_target": "screen_left"
+        },
+        "actions": [
+          {
+            "kind": "execution_receipt",
+            "tool": "media.show",
+            "status": "EXECUTED"
+          }
+        ],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "left-media",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2180,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "emotion": "friendly",
+            "gesture": "point_left",
+            "gaze_target": "screen_left",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "lines": [
+              "请看左侧的屏幕。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>请看左侧的屏幕。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "right-media",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "right-media",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "请看右侧的屏幕。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "point_right",
+              "gaze_target": "screen_right"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "point_right",
+          "gaze_target": "screen_right"
+        },
+        "actions": [
+          {
+            "kind": "execution_receipt",
+            "tool": "media.show",
+            "status": "EXECUTED"
+          }
+        ],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "right-media",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2180,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "emotion": "friendly",
+            "gesture": "point_right",
+            "gaze_target": "screen_right",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2000,
+            "lines": [
+              "请看右侧的屏幕。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>请看右侧的屏幕。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "unbound-media",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "unbound-media",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "图片已显示。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [
+          {
+            "kind": "execution_receipt",
+            "tool": "media.show",
+            "status": "EXECUTED"
+          }
+        ],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "unbound-media",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 1680,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1500,
+            "emotion": "friendly",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 1500,
+            "lines": [
+              "图片已显示。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>图片已显示。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "mismatch",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "mismatch",
+        "skill_id": "ExplainExhibit",
+        "status": "PARTIAL_SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "spatial-clarification",
+              "text": "当前方向信息尚未核实，请查看现场指引。",
+              "priority": "follow_up",
+              "pause_after_ms": 0,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [
+          {
+            "kind": "execution_receipt",
+            "tool": "media.show",
+            "status": "EXECUTED"
+          }
+        ],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": [],
+        "follow_up": {
+          "kind": "spatial_binding_required"
+        }
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "mismatch",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 4750,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "spatial-clarification",
+            "start_ms": 0,
+            "end_ms": 4750,
+            "emotion": "neutral",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "spatial-clarification",
+            "start_ms": 0,
+            "end_ms": 4750,
+            "lines": [
+              "当前方向信息尚未核实，请查看现场指引",
+              "。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>当前方向信息尚未核实，请查看现场指引。</speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "unbound-facility",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "unbound-facility",
+        "skill_id": "ExplainExhibit",
+        "status": "NEED_CLARIFICATION",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "spatial-clarification",
+              "text": "当前方向信息尚未核实，请查看现场指引。",
+              "priority": "follow_up",
+              "pause_after_ms": 0,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": [],
+        "follow_up": {
+          "kind": "spatial_binding_required"
+        }
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "unbound-facility",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 4750,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "spatial-clarification",
+            "start_ms": 0,
+            "end_ms": 4750,
+            "emotion": "neutral",
+            "gesture": "idle",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 0
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "spatial-clarification",
+            "start_ms": 0,
+            "end_ms": 4750,
+            "lines": [
+              "当前方向信息尚未核实，请查看现场指引",
+              "。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>当前方向信息尚未核实，请查看现场指引。</speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "stop",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "stop",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "neutral",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [
+          {
+            "kind": "execution_receipt",
+            "tool": "conversation.stop",
+            "status": "EXECUTED"
+          }
+        ],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "stop",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": true,
+        "timing": "estimated",
+        "duration_ms": 0,
+        "cues": [],
+        "subtitles": [],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "escaped-markup",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "escaped-markup",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "合成标记 <break time=\"9999ms\"/> & Demo。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "explain",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "explain",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "synthetic-assertion"
+          ],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "escaped-markup",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 8930,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 8750,
+            "emotion": "friendly",
+            "gesture": "explain",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 8750,
+            "lines": [
+              "合成标记 <break time=\"",
+              "9999ms\"/> & Demo。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>合成标记 &lt;break time=\"9999ms\"/&gt; &amp; Demo。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "multi-page-caption",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "multi-page-caption",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "这是一段合成测试字幕，用来验证分页后不会丢字，也不会把过长内容挤到同一行。第二页继续显示剩余文字。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "explain",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "explain",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "synthetic-assertion"
+          ],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "multi-page-caption",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 12430,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 12250,
+            "emotion": "friendly",
+            "gesture": "explain",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 9000,
+            "lines": [
+              "这是一段合成测试字幕，用来验证分页后",
+              "不会丢字，也不会把过长内容挤到同一行"
+            ]
+          },
+          {
+            "segment_id": "s1",
+            "start_ms": 9000,
+            "end_ms": 12250,
+            "lines": [
+              "。第二页继续显示剩余文字。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>这是一段合成测试字幕，用来验证分页后不会丢字，也不会把过长内容挤到同一行。第二页继续显示剩余文字。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "empty-speech",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "empty-speech",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "idle",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "idle",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "UNKNOWN",
+          "evidence_ids": [],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "empty-speech",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 180,
+        "cues": [],
+        "subtitles": [],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak><break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    },
+    {
+      "case_id": "location-name",
+      "passed": true,
+      "response": {
+        "schema": "museum-response-plan/1.0",
+        "session_id": "fixture-session",
+        "response_id": "location-name",
+        "skill_id": "ExplainExhibit",
+        "status": "SUCCESS",
+        "speech": {
+          "language": "zh-CN",
+          "streaming": true,
+          "segments": [
+            {
+              "segment_id": "s1",
+              "text": "发现地点是右玉县。",
+              "priority": "answer",
+              "pause_after_ms": 180,
+              "gesture": "explain",
+              "gaze_target": "visitor"
+            }
+          ],
+          "speed": 1.0
+        },
+        "avatar": {
+          "emotion": "friendly",
+          "gesture": "explain",
+          "gaze_target": "visitor"
+        },
+        "actions": [],
+        "evidence": {
+          "status": "CONFIRMED",
+          "evidence_ids": [
+            "synthetic-assertion"
+          ],
+          "confidence": null
+        },
+        "context_updates": []
+      },
+      "interaction_plan": {
+        "schema": "museum-interaction-plan/0.1",
+        "response_id": "location-name",
+        "session_id": "fixture-session",
+        "policy_version": "interaction-policy/0.1",
+        "cancel_on_interrupt": true,
+        "stop_requested": false,
+        "timing": "estimated",
+        "duration_ms": 2430,
+        "cues": [
+          {
+            "cue_id": "cue-1",
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "emotion": "friendly",
+            "gesture": "explain",
+            "gaze_target": "visitor",
+            "gesture_duration_ms": 900
+          }
+        ],
+        "subtitles": [
+          {
+            "segment_id": "s1",
+            "start_ms": 0,
+            "end_ms": 2250,
+            "lines": [
+              "发现地点是右玉县。"
+            ]
+          }
+        ],
+        "speech_markup": {
+          "format": "ssml",
+          "value": "<speak>发现地点是右玉县。<break time=\"180ms\"/></speak>"
+        },
+        "speech_settings": {
+          "language": "zh-CN",
+          "speed": 1.0,
+          "voice_id": null
+        }
+      }
+    }
+  ]
+}

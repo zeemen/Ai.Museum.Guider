@@ -1,0 +1,10 @@
+{
+  "schema": "museum-tools-registry/0.1",
+  "demo": true,
+  "facilities": [
+    {"facility_id": "demo-restroom", "museum_id": "demo-museum", "gallery_id": "demo-gallery", "kind": "restroom", "answer": "这是虚构演示位置：卫生间位于演示服务区。", "citation": "开发演示设施表", "approved": true}
+  ],
+  "media": [
+    {"media_id": "demo-photo", "entity_id": "demo-exhibit-01", "museum_id": "demo-museum", "gallery_id": "demo-gallery", "kind": "photo", "rights": "demo-only", "approved": true}
+  ]
+}

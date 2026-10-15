@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "question",
+    "predicates",
+    "goal",
+    "correction",
+    "needs_clarification",
+    "premises",
+    "effective_question"
+  ],
+  "properties": {
+    "schema": {
+      "const": "museum-question-focus/0.1"
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "predicates": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "material",
+          "period",
+          "color",
+          "function",
+          "discovery_location"
+        ]
+      }
+    },
+    "goal": {
+      "enum": [
+        "property",
+        "cause",
+        "explain"
+      ]
+    },
+    "correction": {
+      "type": "boolean"
+    },
+    "needs_clarification": {
+      "type": "boolean"
+    },
+    "premises": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "function": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "discovery_location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "effective_question": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/agent/question-focus.schema.json"
+}

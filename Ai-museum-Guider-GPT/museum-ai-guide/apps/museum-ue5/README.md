@@ -27,3 +27,12 @@ authentication, real ASR/TTS, sound playback and A2F integration belong to the h
 
 API references: [FWebSocketsModule](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/WebSockets/FWebSocketsModule),
 [IWebSocket](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/WebSockets/IWebSocket).
+
+## Interaction protocol V0.1
+
+Agent现提供独立[交互时间线契约](../../contracts/interaction/interaction-plan.schema.json)，
+包括response/session/segment ID、语义gesture/gaze/emotion、字幕、受限SSML和估算时间。
+[接入与取消协议](../../docs/AC-071-080.md)要求先绑定期待的response_id，丢弃迟到旧响应，
+打断时取消cue、字幕及语音，并将语义方向转换到角色局部坐标。
+
+当前插件尚未消费此交互包，也未在UE工具链编译本批功能；Python参考消费者与JSON夹具用于接入前验证。
