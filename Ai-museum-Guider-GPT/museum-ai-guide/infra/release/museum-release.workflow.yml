@@ -1,0 +1,69 @@
+name: Museum software gates and release package
+"on":
+  pull_request:
+    paths:
+      - 'Ai-museum-Guider-GPT/museum-ai-guide/**'
+      - '.github/workflows/museum-release.yml'
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: 'Source release id (validated by packager)'
+        required: true
+        default: 'pilot-candidate'
+permissions:
+  contents: read
+concurrency:
+  group: museum-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Ai-museum-Guider-GPT/museum-ai-guide
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: museum_test
+          POSTGRES_DB: museum_test
+          POSTGRES_PASSWORD: isolated-ci-test-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U museum_test -d museum_test" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      CONTEXT_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      KNOWLEDGE_TEST_POSTGRES_URL: postgresql+psycopg://museum_test:isolated-ci-test-only@127.0.0.1:5432/museum_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned environment snapshot
+        run: python -m pip install -r infra/requirements.lock
+      - name: Full software gates including isolated Redis/PostgreSQL
+        run: python scripts/run_full_regression.py --require-integrations --output var/regression
+      - name: Local release and restore exercise
+        run: python scripts/release_local_smoke.py --output var/release-smoke.json
+      - name: Build runtime image without publishing
+        run: docker build -f infra/Dockerfile -t museum-guide:ci .
+      - name: Package source candidate after gates
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+          PYTHONPATH: services/museum-ops
+        run: python -m museum_ops package --release "$RELEASE_ID" --revision "$GITHUB_SHA" --output var/release.zip
+      - name: Keep verification and candidate artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: museum-software-${{ github.run_id }}
+          path: Ai-museum-Guider-GPT/museum-ai-guide/var/
+          if-no-files-found: error
+          retention-days: 14

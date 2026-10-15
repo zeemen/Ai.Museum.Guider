@@ -2,16 +2,22 @@
 
 | 项 | 内容 |
 |---|---|
-| 版本 | V1.0 · 2026-10-14 |
+| 版本 | V1.0 · 2026-10-14 ／ **V1.1 · 2026-10-15（适配 D0-A「8G+ 显存」档）** |
 | **执行人** | 工程师（在工作站上独立执行，**不需回报中间过程**） |
-| **环境** | **Windows + WSL2**（本机已确认）；RTX 4090；商用 AIGC API Key 已在手 |
-| 上位依据 | `D0技术验证/D0-验证执行计划.md`（V1.1）—— **判定标准一字不改** |
+| **环境** | **Windows + WSL2**（已确认）；**NVIDIA 8G+ 显存（RTX 4070 或以上）**；商用 AIGC API Key 已在手 |
+| 上位依据 | `D0技术验证/D0-验证执行计划.md`（**V1.2**）+ **`17.算力架构与设备适配方案`（四档部署）** —— **判定标准一字不改** |
 | 配套 | `D0技术验证/D0-启动包（执行清单·记录模板·许可尽调初步）V1.0.md`（记录模板与判定汇总表） |
 | 工具 | `D0技术验证/tools/t4_timer.py`（T4 打点器，零依赖，已自检通过） |
 
+> **➡️ 本文覆盖哪一档（V1.1 新增）**
+> 本文是 **D0-A 档**（x86 + NVIDIA + Windows/WSL2）的作业指导书，适用 **RTX 4070 8G 及以上**任意显存档位。
+> - **D0-B 档（Apple Silicon Mac）**：**不适用本文** —— 走 **Python 3.12 + MLX + `mlx-community/MuseTalk-1.5-fp16`**，**无需 CUDA、无需 NVIDIA 驱动链**，见 `17` §3「DP-B」。
+> - **D0-C 档（瘦客户端）**：用本文跑起的 D0-A 服务端，终端用**普通 PAD 浏览器**验证即可。
+> - **⚠️ 显存差异**：本文示例偶以 4090 举例（显存 24564MiB）；若实际是 **4070（8188MiB）**，属**预期档位**，按 §6 的显存压力处置（降分辨率 / 减路数），**不代表失败**。
+
 > **这份文档怎么用**：从头到尾照着做。每一步都给了**命令**、**预期输出**和**自检点**。
 > 遇到「★ 自检点」必须确认通过再往下走 —— 后面每一步都依赖前一步。
-> 全部做完后，把 §7 的四份产物交回即可。
+> 全部做完后，把 §7 的产物交回即可。
 
 ---
 
@@ -72,7 +78,7 @@ swap=8GB
 nvidia-smi
 ```
 
-**预期**：输出一张表，明确列出 `NVIDIA GeForce RTX 4090`、显存 `24564MiB` 左右、CUDA Version 12.x。
+**预期**：输出一张表，明确列出你的 NVIDIA 卡型号（**RTX 4070 应为 `8188MiB` 左右；RTX 4090 为 `24564MiB` 左右**）、CUDA Version 12.x。**显存 ≥8G 即为合格档位。**
 
 **若报 `command not found` 或看不到 4090** → 停，先看 §6 的 F-1 / F-2，不要继续。
 
@@ -115,7 +121,7 @@ pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorc
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-**预期**：`2.7.1+cu128 True NVIDIA GeForce RTX 4090`
+**预期**：`2.7.1+cu128 True ` 后面跟你的卡型号（如 `NVIDIA GeForce RTX 4070` / `RTX 4090`）
 **若 `False`** → 看 §6 的 F-3。
 
 ### 2.4 装 CUDA Toolkit（★ FlashAttention 编译必需）
@@ -426,7 +432,7 @@ for i in $(seq 1 60); do nvidia-smi --query-gpu=memory.used,temperature.gpu --fo
 | # | 现象 | 原因 | 处理 |
 |---|---|---|---|
 | **F-1** | `nvidia-smi: command not found` | Windows 侧未装 NVIDIA 驱动，或没重启 | 在 **Windows** 装最新 NVIDIA 驱动（≥470）→ 重启 → `wsl --shutdown` 后重进 |
-| **F-2** | `nvidia-smi` 能跑但看不到 4090 | WSL 是 v1；或驱动过旧 | `wsl -l -v` 确认 VERSION=2；`wsl --update`；确认 Windows 驱动 ≥470 |
+| **F-2** | `nvidia-smi` 能跑但看不到 NVIDIA 卡 | WSL 是 v1；或驱动过旧 | `wsl -l -v` 确认 VERSION=2；`wsl --update`；确认 Windows 驱动 ≥470 |
 | **F-3** | `torch.cuda.is_available()` 返回 `False` | PyTorch 装成了 CPU 版 | 重装：`pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128` |
 | **F-4** | 权重下载极慢 / 卡死 | 未设 HF 镜像 | `export HF_ENDPOINT=https://hf-mirror.com`（**并写进 `~/.bashrc`**）后重试 |
 | **F-5** | **一切操作都特别慢**（加载、写视频） | **代码放在了 `/mnt/c/` 下** | ★ 立刻迁到 `~/d0/`，重跑。这是最常见且最致命的错误 |

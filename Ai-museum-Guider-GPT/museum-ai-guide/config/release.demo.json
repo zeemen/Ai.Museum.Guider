@@ -1,0 +1,12 @@
+{
+  "schema": "museum-release/0.1",
+  "release_id": "development-unreleased",
+  "revision": "0000000",
+  "environment": "development",
+  "contracts": {
+    "response_plan": "museum-response-plan/1.0",
+    "cms_question": "museum-question-record/0.1",
+    "ux_event": "museum-ux-event/0.1"
+  },
+  "built_at": "2026-10-14T00:00:00Z"
+}

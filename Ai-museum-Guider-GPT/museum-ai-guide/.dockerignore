@@ -1,0 +1,21 @@
+.git
+.venv
+.env
+**/*.env
+**/__pycache__
+var
+docs/evaluation
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+# Only reviewed public policy/demo files enter the build context.
+config/*
+!config/agent-policy.json
+!config/context-policy.json
+!config/evidence-policy.json
+!config/exhibition-policy.json
+!config/exhibition.demo.json
+!config/explanation-policy.json
+!config/interaction-policy.json
+!config/museum-tools.demo.json
+!config/terminal-bindings.demo.json

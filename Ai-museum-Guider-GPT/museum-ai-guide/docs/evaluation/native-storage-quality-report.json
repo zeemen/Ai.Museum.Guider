@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-15",
+  "mode": "isolated-native-storage-acceptance",
+  "pytest": {
+    "tests": 453,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 453
+  },
+  "pytest_warnings": 1,
+  "ruff_check": "PASS",
+  "ruff_format": {
+    "status": "PASS",
+    "files": 99
+  },
+  "mypy_source_files": 60,
+  "git_diff_check": "PASS",
+  "postgres_backup_restore": "PASS",
+  "postgres_catalogue_concurrent_cas": "PASS",
+  "restore_guards": {
+    "original_database": {
+      "rejected": true,
+      "error_type": "ValueError"
+    },
+    "nonempty_database": {
+      "rejected": true,
+      "error_type": "ValueError"
+    },
+    "rejected_restore_preserved_review_state": true
+  },
+  "temporary_processes_stopped": true,
+  "temporary_cluster_removed": true,
+  "real_redis_postgres_tests": "executed",
+  "docker_image_build": null,
+  "hosted_ci_run": null,
+  "real_72h_soak": null,
+  "physical_device_acceptance": null
+}

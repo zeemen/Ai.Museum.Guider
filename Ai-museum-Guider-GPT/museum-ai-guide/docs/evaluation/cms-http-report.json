@@ -1,0 +1,13 @@
+{
+  "batch": "AC-101-110",
+  "mode": "synthetic-sqlite-two-loopback-http-services",
+  "editor_upload_binding_review": "PASS",
+  "editor_approval_denied": true,
+  "approved_evidence": "CONFIRMED",
+  "revoked_evidence": "UNKNOWN",
+  "event_import_count": 43,
+  "non_executing_replay": true,
+  "device_heartbeat": "fresh",
+  "real_device_verification": null,
+  "production_deployment": null
+}

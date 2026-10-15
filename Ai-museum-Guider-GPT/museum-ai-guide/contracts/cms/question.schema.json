@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum.local/contracts/cms/question.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "museum-question-record/0.1"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "evidence_status": {
+      "enum": [
+        "CONFIRMED",
+        "PARTIAL",
+        "INFERRED",
+        "UNKNOWN",
+        "CONFLICT"
+      ]
+    },
+    "predicate": {
+      "enum": [
+        "material",
+        "period",
+        "color",
+        "function",
+        "discovery_location",
+        "unresolved"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "text_consent": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "record_id",
+    "session_id",
+    "turn_id",
+    "evidence_status",
+    "predicate",
+    "observed_at"
+  ]
+}

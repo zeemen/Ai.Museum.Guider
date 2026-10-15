@@ -19,7 +19,7 @@ dependencies = [
 [tool.pytest.ini_options]
 testpaths = ["tests", "services"]
 addopts = "-q"
-pythonpath = ["services/museum-realtime", "services/museum-knowledge", "services/museum-tool-gateway", "services/museum-context", "services/museum-agent"]
+pythonpath = ["services/museum-realtime", "services/museum-knowledge", "services/museum-tool-gateway", "services/museum-context", "services/museum-agent", "services/museum-cms", "services/museum-ops"]
 
 [tool.ruff]
 line-length = 120

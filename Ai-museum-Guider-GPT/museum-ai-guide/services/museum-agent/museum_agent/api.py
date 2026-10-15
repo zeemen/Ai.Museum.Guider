@@ -30,6 +30,10 @@ def create_app(terminals: dict[str, TerminalRuntime], *, recorder: ResponseRecor
             raise ValueError("Terminal principal mismatch")
     app = FastAPI(title="Museum Agent V0.1")
 
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "service": "agent", "scope": "process-liveness", "dependency_readiness": "unverified"}
+
     @app.post("/v1/respond")
     def respond(request: dict, authorization: str | None = Header(default=None)):
         token = (authorization or "").removeprefix("Bearer ")

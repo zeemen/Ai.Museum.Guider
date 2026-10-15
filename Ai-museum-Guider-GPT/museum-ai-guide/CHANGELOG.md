@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — isolated storage acceptance follow-up
+- Added disposable native PostgreSQL/Redis orchestration with loopback binding, random credentials and owned-process cleanup.
+- Added real PostgreSQL evidence/catalogue backup/restore, post-restore revocation and original/nonempty restore-target rejection exercises.
+- Added concurrent PostgreSQL catalogue CAS verification and strict regression with all external storage tests enabled.
+- Recorded runtime source provenance separately from Linux/container and real museum acceptance.
+
+## Unreleased — AC-111～AC-120
+- Added SHA-pinned GitHub Actions gates and manual source-candidate packaging with no automatic production deployment.
+- Added Linux loopback host-network Compose, isolated service env templates, runtime image recipe and dependency snapshot.
+- Added bounded ZIP packages, external and per-file hashes, exclusive installs and verified atomic source-pointer rollback.
+- Added process-liveness health routes, constrained probes, opt-in bounded watchdog and explicit-duration soak reports.
+- Added consistent SQLite backup/new-file restore and guarded PostgreSQL dump/empty-target restore wrappers.
+- Added temporary local release exercise and an uncompleted pilot acceptance checklist; real deployment, image build, PostgreSQL restore and 72h soak remain pending.
+
+## Unreleased — AC-101～AC-110
+- Added loopback operator console with viewer/editor/curator roles and scoped device credentials.
+- Added structured knowledge editing, draft-only submission, PDF/DOCX gateway upload, binding and independent review.
+- Added bounded expiring question metadata logs, gap queues and explicit consent gates for optional question text.
+- Added UX cohort import, metrics and non-executing session replay, heartbeat freshness and validated release manifests.
+- Added a complete local/CI regression command with isolated HTTP integrations, step logs, JUnit and strict integration mode.
+- Production SSO/audit, database-level concurrent editing CAS and physical device validation remain pending.
+
 ## Unreleased — AC-091～AC-100
 - Added strict, bounded UX event journals, atomic batches, stage profiling and slow observation analysis.
 - Added explicit correction/cut-review denominators and closed-session conversation depth metrics.

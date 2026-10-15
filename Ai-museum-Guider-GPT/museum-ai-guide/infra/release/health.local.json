@@ -1,0 +1,6 @@
+{
+  "agent": "http://127.0.0.1:8101/health",
+  "context": "http://127.0.0.1:8102/health",
+  "knowledge": "http://127.0.0.1:8103/health",
+  "cms": "http://127.0.0.1:8106/health"
+}

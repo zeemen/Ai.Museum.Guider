@@ -4,7 +4,7 @@
 > 必须先在此定义 Schema，再由 AI Coding 按 Schema 实现；**禁止先写实现再倒推契约**。
 
 - 版本：**v0.1（W1 冻结）**
-- 上位依据：`01.展馆AI导览员_产品与技术方案_V3.1.md`、`04.Museum Context Protocol V1.0`、`06.Museum Agent Skills & Tool API Spec V1.0`、`B02 自然交互体验系统 UX 技术规范`、`B03 WBS V2.0`、**`10.开发路线与周期任务总表 V3.0`（周期基线：5 周）**
+- 上位依据：`01.展馆AI导览员_产品与技术方案_V3.2.md`、`04.Museum Context Protocol V1.0`、`06.Museum Agent Skills & Tool API Spec V1.0`、`B02 自然交互体验系统 UX 技术规范`、`B03 WBS V2.0`、**`10.开发路线与周期任务总表 V3.0`（周期基线：5 周）**
 - 覆盖任务：B04 **Task 002 / 003 / 004 / 013 / 019 / 020 / 074**（**5 周基线**：前六项在 **Week 1**，Task 074 在 **Week 4**；12 周延期预案下对应 W1–W2、W8）
 
 ---

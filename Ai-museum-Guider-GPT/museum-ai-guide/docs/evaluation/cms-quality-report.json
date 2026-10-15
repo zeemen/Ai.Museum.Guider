@@ -1,0 +1,94 @@
+{
+  "batch": "AC-101-110",
+  "mode": "software-regression",
+  "passed": true,
+  "steps": [
+    {
+      "name": "lint",
+      "exit_code": 0,
+      "seconds": 0.041
+    },
+    {
+      "name": "format",
+      "exit_code": 0,
+      "seconds": 0.038
+    },
+    {
+      "name": "types",
+      "exit_code": 0,
+      "seconds": 0.239
+    },
+    {
+      "name": "pytest",
+      "exit_code": 0,
+      "seconds": 20.265
+    },
+    {
+      "name": "evidence",
+      "exit_code": 0,
+      "seconds": 5.279
+    },
+    {
+      "name": "explanation",
+      "exit_code": 0,
+      "seconds": 0.178
+    },
+    {
+      "name": "interaction",
+      "exit_code": 0,
+      "seconds": 0.184
+    },
+    {
+      "name": "exhibition-http",
+      "exit_code": 0,
+      "seconds": 0.782
+    },
+    {
+      "name": "cms-http",
+      "exit_code": 0,
+      "seconds": 1.151
+    },
+    {
+      "name": "ux",
+      "exit_code": 0,
+      "seconds": 0.133
+    }
+  ],
+  "require_integrations": false,
+  "real_ue5_build": null,
+  "real_device_acceptance": null,
+  "human_ux_score": null,
+  "pytest": {
+    "tests": 425,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "passed": 421
+  },
+  "runtime_source_files_checked": 55,
+  "formatted_files": 90,
+  "warnings": 1,
+  "browser_verification": {
+    "mode": "local-synthetic-preview",
+    "login": true,
+    "draft_create_list_load": true,
+    "metrics": true,
+    "non_executing_replay": true,
+    "preview_stopped": true,
+    "screenshot": "cms-browser-preview.jpg"
+  },
+  "strict_preflight": {
+    "missing_isolated_databases_rejected": true,
+    "exit_code": 1
+  },
+  "multi_instance_editor_cas": false,
+  "durable_review_audit": false,
+  "question_collection": "explicit-import-metadata-default",
+  "real_visitor_evaluation": null,
+  "runner_failure_path_tests": {
+    "mode": "mocked-subprocess-failure-injection",
+    "fail_fast": true,
+    "timeout_exit_124": true,
+    "strict_pytest_skip_rejected": true
+  }
+}

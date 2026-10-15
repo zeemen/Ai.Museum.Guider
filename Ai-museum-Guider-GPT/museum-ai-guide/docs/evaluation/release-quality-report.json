@@ -1,0 +1,87 @@
+{
+  "schema": "museum-regression/0.1",
+  "mode": "software-regression",
+  "passed": true,
+  "steps": [
+    {
+      "name": "lint",
+      "exit_code": 0,
+      "seconds": 0.041
+    },
+    {
+      "name": "format",
+      "exit_code": 0,
+      "seconds": 0.038
+    },
+    {
+      "name": "types",
+      "exit_code": 0,
+      "seconds": 0.292
+    },
+    {
+      "name": "pytest",
+      "exit_code": 0,
+      "seconds": 21.238
+    },
+    {
+      "name": "evidence",
+      "exit_code": 0,
+      "seconds": 5.56
+    },
+    {
+      "name": "explanation",
+      "exit_code": 0,
+      "seconds": 0.185
+    },
+    {
+      "name": "interaction",
+      "exit_code": 0,
+      "seconds": 0.184
+    },
+    {
+      "name": "exhibition-http",
+      "exit_code": 0,
+      "seconds": 0.763
+    },
+    {
+      "name": "cms-http",
+      "exit_code": 0,
+      "seconds": 1.197
+    },
+    {
+      "name": "ux",
+      "exit_code": 0,
+      "seconds": 0.129
+    }
+  ],
+  "require_integrations": false,
+  "real_ue5_build": null,
+  "real_device_acceptance": null,
+  "human_ux_score": null,
+  "pytest": {
+    "tests": 453,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "passed": 449
+  },
+  "batch": "AC-111-120",
+  "formatted_files": 98,
+  "runtime_source_files_checked": 60,
+  "pytest_warnings": 1,
+  "release_local_report": "release-local-report.json",
+  "workflow_yaml_validation": "PASS",
+  "workflow_root_template_parity": true,
+  "compose_config_validation": "PASS",
+  "install_wrapper_shell_syntax": "PASS",
+  "package_install_activation_cli": "PASS",
+  "docker_daemon_available": false,
+  "docker_image_build": null,
+  "hosted_ci_run": null,
+  "postgres_restore_in_real_server": null,
+  "real_72h_soak": null,
+  "production_deployment": null,
+  "skill_used": "deployment",
+  "checksum_authenticity": "trusted external checksum required; no digital signature",
+  "rollback_scope": "verified source pointer only; no automatic container/database rollback"
+}

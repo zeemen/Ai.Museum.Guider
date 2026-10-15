@@ -1,0 +1,31 @@
+{
+  "batch": "AC-111-120",
+  "mode": "temporary-local-release-exercise",
+  "source_revision": "fixture-only",
+  "package_install_rollback": "PASS",
+  "sqlite_backup_restore": "PASS",
+  "live_http_health": "PASS",
+  "short_soak": {
+    "schema": "museum-soak/0.1",
+    "target_seconds": 1,
+    "elapsed_seconds": 1.0152347080875188,
+    "completed": true,
+    "interrupted": false,
+    "services": {
+      "fixture": {
+        "checks": 2,
+        "failures": 0,
+        "max_latency_ms": 10.124
+      }
+    },
+    "all_checks_healthy": true,
+    "scope": "HTTP liveness only; not voice/avatar load or device soak"
+  },
+  "compose_config_validated": true,
+  "docker_image_build": null,
+  "hosted_ci_run": null,
+  "real_72h_soak": null,
+  "postgres_restore": null,
+  "physical_device_acceptance": null,
+  "production_deployment": null
+}

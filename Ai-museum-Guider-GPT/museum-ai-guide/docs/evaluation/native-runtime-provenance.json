@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-15",
+  "operating_system": "Darwin",
+  "machine": "arm64",
+  "redis": {
+    "repository": "https://github.com/redis/redis.git",
+    "tag": "7.4.11",
+    "commit": "aaf0ce63b3239f4b51f86ca1da8711b055721993",
+    "tracked_worktree_clean": true,
+    "git_source_archive_sha256": "b1f72df2fea5e96ed636cac26ea44bc09d6ce494e7f795ada54ba0ce8fa0f817",
+    "binary_sha256": "b753d31c887c251d5bd19ba0421d5af24215cc0bd0108675b0ce7eeae4ed232d",
+    "build_options": [
+      "-j2",
+      "MALLOC=libc",
+      "BUILD_TLS=no"
+    ],
+    "global_install": false
+  },
+  "postgresql": {
+    "version": "postgres (PostgreSQL) 16.15 (Homebrew)",
+    "source": "pre-existing local installation",
+    "system_service_modified": false
+  }
+}

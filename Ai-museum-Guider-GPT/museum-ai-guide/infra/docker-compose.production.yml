@@ -1,0 +1,90 @@
+# Linux host networking preserves existing loopback-only application and gateway bindings.
+name: museum-guide
+x-app: &app
+  image: ${MUSEUM_IMAGE:?immutable application image required}
+  network_mode: host
+  user: "10001:10001"
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=128m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  stop_grace_period: 20s
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?pinned PostgreSQL image required}
+    network_mode: host
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/postgres.env"]
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    restart: unless-stopped
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  redis:
+    image: ${REDIS_IMAGE:?pinned Redis image required}
+    network_mode: host
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/redis.env"]
+    command: [sh, -c, 'exec redis-server --bind 127.0.0.1 --protected-mode yes --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    restart: unless-stopped
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli -h 127.0.0.1 ping | grep -q PONG']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  knowledge:
+    <<: *app
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/knowledge.env"]
+    command: [python, -m, museum_knowledge.api]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "from museum_ops.monitoring import probe; import sys; sys.exit(not probe('http://127.0.0.1:8103/health')['healthy'])"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  context:
+    <<: *app
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/context.env"]
+    volumes: ["${MUSEUM_CONFIG_DIR:?}/terminal-bindings.json:/run/museum/terminal-bindings.json:ro"]
+    command: [python, -m, museum_context.api]
+    depends_on:
+      knowledge: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "from museum_ops.monitoring import probe; import sys; sys.exit(not probe('http://127.0.0.1:8102/health')['healthy'])"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  agent:
+    <<: *app
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/agent.env"]
+    command: [python, -m, museum_agent]
+    depends_on:
+      context: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "from museum_ops.monitoring import probe; import sys; sys.exit(not probe('http://127.0.0.1:8101/health')['healthy'])"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  cms:
+    <<: *app
+    env_file: ["${MUSEUM_CONFIG_DIR:?}/cms.env"]
+    volumes: ["${MUSEUM_RELEASE_FILE:?}:/run/museum/release.json:ro"]
+    command: [python, -m, museum_cms]
+    depends_on:
+      knowledge: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "from museum_ops.monitoring import probe; import sys; sys.exit(not probe('http://127.0.0.1:8106/health')['healthy'])"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  postgres-data:
+  redis-data:

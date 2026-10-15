@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum.local/contracts/ops/backup.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "museum-backup/0.1"
+    },
+    "backend": {
+      "enum": [
+        "sqlite",
+        "postgresql"
+      ]
+    },
+    "filename": {
+      "enum": [
+        "database.sqlite3",
+        "database.dump"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "database": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  },
+  "required": [
+    "schema",
+    "backend",
+    "filename",
+    "sha256"
+  ]
+}
