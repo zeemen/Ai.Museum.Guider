@@ -97,6 +97,14 @@ export FUSION_MUSETALK_MLX_CACHE_LIMIT=17179869184   # 16GiB；上游建议的�
 - **「开发方便」≠「产品约束」**：不要因为开发机是 NVIDIA，就把产品又绑回 GPU
 - 大量工作与 GPU 无关：`museum-realtime/` 是零 GPU 依赖纯 JS；契约/编排/Golden Set/文档/CMS 在 Mac 上完全够用。GPU 只对「口型引擎实测」与「DP-C 服务端」必需
 
+### ★ 双机分工落地（2026-10-15 晚，用户决策）
+
+- **Windows 笔记本（RTX 3080 Ti Laptop 16G）= D0-A + 全部 Node/Python 开发**；**Mac = 只留 Apple 专属（D0-B MLX / MuseumGuideUE）**
+- **执行手册 = `20.开发环境迁移引导（Mac → Windows 开发机）V1.0.md`**（目录策略 / git 三坑 / 对照实验设计 / 验收清单全在里头）；迁移基线 commit `0ee7850`
+- **对照素材唯一权威源 = `D0技术验证/assets/`**（参考图 = 三视图左 1/3 等分裁切 + xiaoxiao 10.58s 音频）—— **两机对照必须 sha256 对齐**；D0-B 旧 AIGC 参考图已不可复现，勿再找
+- ★ **3080Ti 16G 结论 = 「上界验证（≥3080Ti Laptop 级）」，不得背书 4070 8G 档**（裁决 39 同款教训）；判 8G 档走显存约束复测
+- 3080Ti 16G 加分项：可直接做 D0 §5.1 的 **2–3 路并发**；笔记本测延迟必须插电 + 最佳性能（TGP 被压则数据作废）
+
 **下列 UE/MetaHuman 与 GuideDriver 的记录为历史资产**：UE 降级为「旗舰定制 SKU」（**裁决 37 进一步明确：是「被客户需求拉动的可选形态」，不是产品内部追求**），**不再投入继续调优**；GuideDriver 协议保留复用（作 Avatar Adapter 契约）。查阅时明确区分"历史技术备忘"与"当前路线"。
 
 ---
