@@ -12,8 +12,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+// 跨平台：必须用 fileURLToPath（Windows 上 new URL().pathname 会得到 "/D:/..."
+// 而被解析为 "D:\D:\..."；macOS/Linux 上恰好正确 —— 属 Windows 迁移暴露的隐性 bug）。
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const GOLDEN_DIR = path.resolve(HERE, '../../golden');
 
 // ------------------------------------------------------------------ 常量（封闭集）
