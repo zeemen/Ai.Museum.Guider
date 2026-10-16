@@ -1,0 +1,113 @@
+{
+  "scope": "isolated-native-storage-verification",
+  "postgres_version": "postgres (PostgreSQL) 16.15 (Homebrew)",
+  "redis_version": "Redis server v=7.4.11 sha=aaf0ce63:0 malloc=libc bits=64 build=12db829730c00080",
+  "production_data_used": false,
+  "docker_used": false,
+  "completed": true,
+  "before_backup": {
+    "knowledge_evidence": "CONFIRMED",
+    "catalogue_revision": 2,
+    "postgres_catalogue_cas": "PASS"
+  },
+  "postgres_restore": {
+    "restored": true,
+    "backend": "postgresql",
+    "same_database_restore": false
+  },
+  "after_restore": {
+    "knowledge_and_catalogue_restored": true,
+    "review_revocation_after_restore": "UNKNOWN"
+  },
+  "restore_guards": {
+    "original_database": {
+      "rejected": true,
+      "error_type": "ValueError"
+    },
+    "nonempty_database": {
+      "rejected": true,
+      "error_type": "ValueError"
+    },
+    "rejected_restore_preserved_review_state": true
+  },
+  "regression": {
+    "schema": "museum-regression/0.1",
+    "mode": "software-regression",
+    "passed": true,
+    "steps": [
+      {
+        "name": "lint",
+        "exit_code": 0,
+        "seconds": 0.048,
+        "log": "lint.log"
+      },
+      {
+        "name": "format",
+        "exit_code": 0,
+        "seconds": 0.081,
+        "log": "format.log"
+      },
+      {
+        "name": "types",
+        "exit_code": 0,
+        "seconds": 0.702,
+        "log": "types.log"
+      },
+      {
+        "name": "pytest",
+        "exit_code": 0,
+        "seconds": 28.581,
+        "log": "pytest.log"
+      },
+      {
+        "name": "evidence",
+        "exit_code": 0,
+        "seconds": 7.273,
+        "log": "evidence.log"
+      },
+      {
+        "name": "explanation",
+        "exit_code": 0,
+        "seconds": 0.258,
+        "log": "explanation.log"
+      },
+      {
+        "name": "interaction",
+        "exit_code": 0,
+        "seconds": 0.254,
+        "log": "interaction.log"
+      },
+      {
+        "name": "exhibition-http",
+        "exit_code": 0,
+        "seconds": 1.086,
+        "log": "exhibition-http.log"
+      },
+      {
+        "name": "cms-http",
+        "exit_code": 0,
+        "seconds": 1.593,
+        "log": "cms-http.log"
+      },
+      {
+        "name": "ux",
+        "exit_code": 0,
+        "seconds": 0.141,
+        "log": "ux.log"
+      }
+    ],
+    "require_integrations": true,
+    "real_ue5_build": null,
+    "real_device_acceptance": null,
+    "human_ux_score": null,
+    "pytest": {
+      "tests": 493,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": 493
+    }
+  },
+  "temporary_processes_stopped": true,
+  "temporary_cluster_removed": true
+}

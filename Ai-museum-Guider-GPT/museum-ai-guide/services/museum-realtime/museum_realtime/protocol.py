@@ -11,7 +11,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[3]
 ENVELOPE = Draft202012Validator(
-    json.loads((ROOT / "contracts/events/event-envelope.schema.json").read_text()), format_checker=FormatChecker()
+    json.loads((ROOT / "contracts/legacy/realtime-event-envelope.schema.json").read_text()),
+    format_checker=FormatChecker(),
 )
 PAYLOAD = Draft202012Validator(json.loads((ROOT / "contracts/events/realtime-payload.schema.json").read_text()))
 

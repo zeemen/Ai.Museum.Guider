@@ -1,0 +1,75 @@
+{
+  "engine": "MuseTalk-1.5-fp16 via fusion-mlx 0.10.13 / MLX 0.32.4",
+  "machine": "Apple M1 Max / 32GB",
+  "tuning": {
+    "FUSION_MUSETALK_GRAPH_PATTERNS": "0",
+    "FUSION_MUSETALK_MLX_CACHE_LIMIT": "17179869184"
+  },
+  "ref": "guide01_v1_front_aigc.jpg",
+  "face_box": "115,55,460",
+  "batch": 8,
+  "strides": "2,3,4",
+  "audio_duration_s": 10.56,
+  "frames_full": 264,
+  "baseline": {
+    "frames": 264,
+    "gpu_s": 22.87,
+    "gpu_fps": 11.54
+  },
+  "strategy3_frame_skip_interp": {
+    "2": {
+      "render_frames": 132,
+      "gpu_s": 10.74,
+      "ms_per_batch": 631.6,
+      "interp_ms": 247.4,
+      "composite_encode_s": 2.78,
+      "total_wall_s": 13.76,
+      "effective_output_fps": 19.18,
+      "realtime_margin_x": 0.767,
+      "verdict": "不足（有效 19.2 < 25 fps）"
+    },
+    "3": {
+      "render_frames": 88,
+      "gpu_s": 7.41,
+      "ms_per_batch": 673.9,
+      "interp_ms": 251.9,
+      "composite_encode_s": 2.83,
+      "total_wall_s": 10.5,
+      "effective_output_fps": 25.14,
+      "realtime_margin_x": 1.006,
+      "verdict": "可实时（≥25fps 输出）"
+    },
+    "4": {
+      "render_frames": 66,
+      "gpu_s": 5.93,
+      "ms_per_batch": 658.9,
+      "interp_ms": 243.2,
+      "composite_encode_s": 2.83,
+      "total_wall_s": 9.0,
+      "effective_output_fps": 29.32,
+      "realtime_margin_x": 1.173,
+      "verdict": "可实时（≥25fps 输出）"
+    }
+  },
+  "strategy1_pregen": {
+    "gen_wall_s": 25.77,
+    "gpu_s": 22.87,
+    "composite_encode_s": 2.89,
+    "rtp_x": 2.44,
+    "gen_time_by_audio_len_s": {
+      "3": 7.3,
+      "10": 24.4,
+      "30": 73.2,
+      "60": 146.4,
+      "180": 439.2,
+      "600": 1464.0
+    },
+    "verdict": "PASS（生成慢于播放，仅适合离线烘焙）"
+  },
+  "strategy2_lower_res": {
+    "gpu_share": 0.888,
+    "post_share": 0.112,
+    "engine_res_fixed": "VAE decoder 32²→64²→128²→256² 架构固定，输出恒为 256² 人脸裁剪",
+    "verdict": "不适用（引擎算力与合成分辨率无关；降分辨率只省 CPU 贴回/编码部分）"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/agent-response.schema.json",
+  "title": "Agent Response",
+  "description": "Agent 层回复契约：答案 + 可执行计划（speech / avatar / ui）。对应 B04 Task 003。",
+  "type": "object",
+  "required": ["request_id", "trace_id", "turn_id", "status", "speech_plan", "avatar_plan"],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": { "type": "string" },
+    "trace_id": { "type": "string" },
+    "turn_id": { "type": "integer", "minimum": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "partial", "unknown", "refused", "error"],
+      "description": "unknown = Evidence Gate 判定不可回答（宁可说不知道）。"
+    },
+    "skill": { "type": "string" },
+    "intent": { "type": "string" },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "答案所依据的 Evidence 对象 ID（Grounded Answer 审计）。"
+    },
+    "speech_plan": {
+      "type": "object",
+      "required": ["segments", "streaming"],
+      "additionalProperties": false,
+      "properties": {
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "object" }
+        },
+        "streaming": { "type": "boolean" },
+        "speed": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "pause_profile": { "type": "string", "enum": ["tight", "natural", "relaxed"] }
+      }
+    },
+    "avatar_plan": {
+      "type": "object",
+      "required": ["clip_id", "emotion_tag", "gaze_variant", "camera_direction"],
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": { "type": ["string", "null"] },
+        "emotion_tag": { "type": "string" },
+        "gaze_variant": {
+          "type": "string",
+          "enum": ["look_left", "look_center", "look_right", "look_visitor"]
+        },
+        "camera_direction": {
+          "type": "string",
+          "enum": ["front", "three_quarter_left", "three_quarter_right", "side"]
+        }
+      }
+    },
+    "ui_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "media_id": { "type": ["string", "null"] },
+        "show_subtitle": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -38,6 +38,10 @@ dist/
 build/
 *.log
 
+# ---------- D0-B 模型权重（MLX safetensors，约 1.8G，走镜像下载）----------
+D0技术验证/models/
+*.safetensors
+
 # ---------- 3D 模型与工程文件 ----------
 *.blend
 *.blend1
@@ -66,6 +70,10 @@ MuseumGuideUE/Plugins/GuideDriver/Source/GuideCore/guide_core_tests
 
 # ---------- 超大单文件 ----------
 Ai数字人/*.pptx
+
+# ---------- 第三方参考仓库快照（1.6G，各自含嵌套 .git，不进版本库）----------
+# AvatarGuider / Fay-ai-guider / opentalking-2D-Ai —— 仅作选型参考，需时各自 clone
+Ai-Guider-GitHub/
 
 # ---------- 已停用的嵌套仓库元数据（内容已并入本仓库）----------
 **/.git.inactive/

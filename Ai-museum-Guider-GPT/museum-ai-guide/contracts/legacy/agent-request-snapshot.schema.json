@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/legacy/agent-request-snapshot.schema.json",
+  "title": "Agent Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "session_id",
+    "input",
+    "context_snapshot_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "museum-agent-request/1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trace_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context_snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "text",
+        "language"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "voice",
+            "text",
+            "touch",
+            "vision",
+            "system_event"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2
+        },
+        "asr_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "is_final": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "default": {}
+    }
+  }
+}

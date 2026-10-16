@@ -148,7 +148,7 @@ class Supervisor:
         return self.result(skill, self.policy["fallbacks"][reason], status, evidence)
 
     def run(self, request, principal: Principal):
-        validate("agent/agent-request.schema.json", request)
+        validate("legacy/agent-request-snapshot.schema.json", request)
         if "agent.reply" not in principal.permissions:
             raise AgentError("agent_not_allowed", 403)
         constraints = request.get("constraints", {})

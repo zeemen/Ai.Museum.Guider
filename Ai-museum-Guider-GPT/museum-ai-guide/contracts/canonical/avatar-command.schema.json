@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/avatar-command.schema.json",
+  "title": "Avatar Command",
+  "description": "Runtime → Avatar Adapter 的唯一指令契约（2D 语义）。Avatar 不是 Tool，只能经 Adapter 执行。对应 B04 Task 019/020、06 §151/§152。",
+  "type": "object",
+  "required": ["command_id", "trace_id", "turn_id", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "command_id": { "type": "string" },
+    "trace_id": { "type": "string" },
+    "turn_id": { "type": "integer", "minimum": 0 },
+    "action": {
+      "type": "string",
+      "enum": [
+        "play_idle",
+        "play_listening",
+        "play_clip",
+        "set_gaze",
+        "set_emotion",
+        "set_camera",
+        "start_speaking",
+        "stop_speaking",
+        "reset"
+      ]
+    },
+    "clip_id": { "type": ["string", "null"], "description": "素材片段 ID（segment 级）。" },
+    "emotion_tag": { "type": ["string", "null"] },
+    "gaze_variant": {
+      "type": ["string", "null"],
+      "enum": ["look_left", "look_center", "look_right", "look_visitor", null]
+    },
+    "camera_direction": {
+      "type": ["string", "null"],
+      "enum": ["front", "three_quarter_left", "three_quarter_right", "side", null]
+    },
+    "audio_segment_id": {
+      "type": ["string", "null"],
+      "description": "start_speaking 时对应的口型驱动音频段。"
+    },
+    "fade_ms": { "type": "integer", "minimum": 0, "description": "素材切换交叉淡化时长。" }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "engine": "MuseTalk-1.5-fp16 (mlx-community) via fusion-mlx MuseTalkPipeline",
+  "machine": "Apple M1 Max / 32GB",
+  "mode": "latency",
+  "ref": "导览员_半身.png",
+  "audio": "prompt.wav",
+  "tuning": {
+    "FUSION_MUSETALK_GRAPH_PATTERNS": "0",
+    "FUSION_MUSETALK_MLX_CACHE_LIMIT": "17179869184",
+    "FUSION_MUSETALK_SMART_CONV": "(未设 → 上游默认 1)"
+  },
+  "face_box": {
+    "x": 302,
+    "y": 39,
+    "size": 425
+  },
+  "latents_shape": [
+    1,
+    8,
+    32,
+    32
+  ],
+  "t4_p50_ms": 113.5,
+  "t4_p95_ms": 117.8,
+  "t4_n_samples": 259,
+  "total_s": 31.2
+}

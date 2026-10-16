@@ -10,7 +10,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "demo": "node src/r0-demo.js",
-    "golden": "node src/golden/golden-set.js"
+    "golden": "node src/golden/golden-set.js",
+    "test:agent-integration": "node scripts/verify-agent-bridge.mjs",
+    "test:avatar-integration": "node scripts/verify-agent-bridge.mjs --reviewed-avatar"
   },
   "dependencies": {}
 }

@@ -1,0 +1,42 @@
+{
+  "scope": "A-node-coordinator-to-B-python-agent-loopback",
+  "completed": true,
+  "knowledge": "synthetic fixture",
+  "context": "real Resolver with MemoryContextStore",
+  "asr": "mock",
+  "tts": "mock",
+  "avatar": "reviewed byte adapter with recording presenter",
+  "production_data_used": false,
+  "physical_device_acceptance": null,
+  "cases": [
+    {
+      "reviewed_playback": {
+        "verified_bytes_presented": 1,
+        "normal_stop_acknowledged": true,
+        "revoked_clip_blocks_next_turn": true,
+        "decoded_video_acceptance": null
+      },
+      "evidence_fixture": "CONFIRMED",
+      "status": "ok",
+      "sequence_and_trace": "PASS",
+      "authentication": "PASS",
+      "forged_context_denied": true,
+      "tts_events": 1
+    },
+    {
+      "reviewed_playback": {
+        "verified_bytes_presented": 1,
+        "normal_stop_acknowledged": true,
+        "revoked_clip_blocks_next_turn": true,
+        "decoded_video_acceptance": null
+      },
+      "evidence_fixture": "UNKNOWN",
+      "status": "unknown",
+      "sequence_and_trace": "PASS",
+      "authentication": "PASS",
+      "forged_context_denied": true,
+      "tts_events": 1
+    }
+  ],
+  "temporary_services_stopped": true
+}

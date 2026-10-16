@@ -1,0 +1,16 @@
+{
+  "minutes_target": 30.0,
+  "elapsed_s": 1800.0,
+  "iterations": 84,
+  "frames_total": 22088,
+  "avg_fps": 12.27,
+  "oom_count": 0,
+  "error": null,
+  "active_slope_mb_per_min": 3.01,
+  "active_first20pct_mean_mb": 1817.0,
+  "active_last20pct_mean_mb": 1881.0,
+  "active_max_mb": 1937.0,
+  "cache_max_mb": 16361.0,
+  "peak_interval_max_mb": 5692.0,
+  "leak_verdict": "平稳（无泄漏）"
+}

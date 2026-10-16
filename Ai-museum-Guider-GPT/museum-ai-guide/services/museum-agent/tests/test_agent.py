@@ -507,7 +507,7 @@ def test_api_returns_frozen_response_and_separate_interaction_contract(runtime):
     assert result.status_code == 200
     value = result.json()
     validate("agent/response-plan.schema.json", value["data"])
-    validate("interaction/interaction-plan.schema.json", value["interaction"])
+    validate("legacy/interaction-plan-3d.schema.json", value["interaction"])
     assert value["interaction"]["response_id"] == value["data"]["response_id"]
     assert value["interaction"]["cancel_on_interrupt"] is True
     assert value["interaction"]["cues"][0]["gesture"] == "explain"
@@ -554,3 +554,316 @@ def test_full_ux_journal_does_not_break_api_response(runtime):
     assert client.post("/v1/respond", json=request, headers={"Authorization": "Bearer test-key"}).status_code == 200
     assert recorder.dropped_turns == 1
     assert journal.snapshot() == []
+
+
+def wire_request(runtime):
+    _, request, context, _, _ = runtime
+    snapshot = context.call("context.get", {"session_id": request["session_id"]})
+    return {
+        "request_id": "wire-r1",
+        "trace_id": "wire-trace-1",
+        "turn_id": 7,
+        "session_id": snapshot["session_id"],
+        "query": {"text": "这件展品是什么材质？", "is_final": True, "language": "zh-CN"},
+        "context": {"space_id": "s1", "current_exhibit_id": "demo-exhibit-01", "history_turns": 0},
+        "mode": "respond",
+    }
+
+
+def test_canonical_bridge_uses_resolver_and_emits_only_video_fields(runtime):
+    from museum_agent.canonical import validate_canonical
+    from museum_agent.canonical_bridge import CanonicalAgentBridge, video_interaction_plan
+
+    supervisor, _, context, knowledge, sink = runtime
+    request = wire_request(runtime)
+    before = context.call("context.get", {"session_id": request["session_id"]})
+    response = CanonicalAgentBridge(supervisor).respond(request, OWNER)
+    validate_canonical("agent-response", response)
+    assert response["status"] == "ok" and response["evidence_refs"] == ["a1"]
+    assert response["request_id"] == request["request_id"]
+    assert response["trace_id"] == request["trace_id"]
+    assert response["turn_id"] == 7
+    assert response["speech_plan"]["segments"][0]["segment_id"] == "SEG-01"
+    assert response["avatar_plan"]["clip_id"] is None
+    plan = video_interaction_plan(response, interaction_id="INT-007")
+    assert plan["avatar"]["clips"] == [] and plan["timing"] == []
+    assert plan["speech"]["segments"] == response["speech_plan"]["segments"]
+    assert context.call("context.get", {"session_id": request["session_id"]}) == before
+    assert knowledge.calls and not sink.calls
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("space_id", "foreign-space"),
+        ("current_exhibit_id", "foreign-exhibit"),
+        ("visitor_type", "child"),
+        ("history_turns", 9),
+    ],
+)
+def test_canonical_bridge_never_promotes_client_context(runtime, field, value):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    supervisor, _, _, knowledge, sink = runtime
+    request = wire_request(runtime)
+    request["context"][field] = value
+    with pytest.raises(AgentError, match="wire_context_mismatch"):
+        CanonicalAgentBridge(supervisor).respond(request, OWNER)
+    assert not knowledge.calls and not sink.calls
+
+
+def test_canonical_bridge_rejects_context_change_before_response(runtime):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    supervisor, _, context, knowledge, _ = runtime
+    request = wire_request(runtime)
+    context.select("demo-exhibit-02", context.snapshot)
+    with pytest.raises(AgentError, match="wire_context_mismatch"):
+        CanonicalAgentBridge(supervisor).respond(request, OWNER)
+    assert not knowledge.calls
+
+
+@pytest.mark.parametrize("text", ["停一下", "给我看看这件展品的照片"])
+def test_canonical_bridge_blocks_device_and_control_before_dispatch(runtime, text):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    supervisor, _, _, knowledge, sink = runtime
+    request = wire_request(runtime)
+    request["query"]["text"] = text
+    with pytest.raises(AgentError, match="wire_action_not_supported"):
+        CanonicalAgentBridge(supervisor).respond(request, OWNER)
+    assert not knowledge.calls and not sink.calls
+
+
+def test_canonical_bridge_requires_permission_and_terminal_owner(runtime):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    bridge = CanonicalAgentBridge(runtime[0])
+    request = wire_request(runtime)
+    with pytest.raises(AgentError, match="agent_not_allowed"):
+        bridge.respond(request, Principal(OWNER.subject, frozenset()))
+    with pytest.raises(AgentError, match="context_owner_mismatch"):
+        bridge.respond(request, Principal("terminal:t2", OWNER.permissions))
+
+
+@pytest.mark.parametrize("state", ["PARTIAL", "INFERRED", "UNKNOWN", "CONFLICT"])
+def test_canonical_bridge_preserves_evidence_gate(runtime, state):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    runtime[3].state = state
+    response = CanonicalAgentBridge(runtime[0]).respond(wire_request(runtime), OWNER)
+    assert response["status"] == "unknown" and response["evidence_refs"] == []
+
+
+def test_canonical_bridge_rechecks_evidence_on_repeat(runtime):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    bridge, request = CanonicalAgentBridge(runtime[0]), wire_request(runtime)
+    assert bridge.respond(request, OWNER)["status"] == "ok"
+    runtime[3].supported = False
+    assert bridge.respond(request, OWNER)["status"] == "error"
+
+
+@pytest.mark.parametrize("mode", ["proactive_welcome", "clarify", "recover"])
+def test_canonical_bridge_does_not_silently_reinterpret_mode(runtime, mode):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    request = wire_request(runtime)
+    request["mode"] = mode
+    with pytest.raises(AgentError, match="unsupported_wire_mode_or_partial_query"):
+        CanonicalAgentBridge(runtime[0]).respond(request, OWNER)
+
+
+@pytest.mark.parametrize("duration", [0, 999, 30001, True])
+def test_canonical_bridge_rejects_unsupported_budget(runtime, duration):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    request = wire_request(runtime)
+    request["budget_ms"] = {"total_target_ms": duration}
+    with pytest.raises(AgentError):
+        CanonicalAgentBridge(runtime[0]).respond(request, OWNER)
+    assert not runtime[3].calls
+
+
+def test_canonical_bridge_partial_query_is_not_promoted_to_final(runtime):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    request = wire_request(runtime)
+    request["query"]["is_final"] = False
+    with pytest.raises(AgentError, match="unsupported_wire_mode_or_partial_query"):
+        CanonicalAgentBridge(runtime[0]).respond(request, OWNER)
+
+
+def test_canonical_bridge_empty_context_uses_server_snapshot(runtime, monkeypatch):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    supervisor, _, context, _, _ = runtime
+    request = wire_request(runtime)
+    request["context"] = {}
+    original = supervisor.run
+    captured = []
+
+    def run(internal, principal):
+        captured.append((copy.deepcopy(internal), principal))
+        return original(internal, principal)
+
+    monkeypatch.setattr(supervisor, "run", run)
+    CanonicalAgentBridge(supervisor).respond(request, OWNER)
+    internal, principal = captured[0]
+    assert internal["context_snapshot_id"] == context.snapshot["snapshot_id"]
+    assert internal["input"]["type"] == "text" and "asr_confidence" not in internal["input"]
+    assert not principal.permissions.intersection({"device.show", "conversation.stop", "context.write"})
+
+
+def test_canonical_bridge_expired_snapshot_rejected_before_skills(runtime, monkeypatch):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge
+
+    request = wire_request(runtime)
+    original = runtime[2].call
+
+    def call(operation, payload):
+        value = original(operation, payload)
+        if operation == "context.get":
+            value["valid_until"] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+        return value
+
+    monkeypatch.setattr(runtime[2], "call", call)
+    with pytest.raises(AgentError, match="wire_context_expired"):
+        CanonicalAgentBridge(runtime[0]).respond(request, OWNER)
+    assert not runtime[3].calls
+
+
+def test_video_director_requires_approved_clips(runtime):
+    from museum_agent.canonical_bridge import CanonicalAgentBridge, video_interaction_plan
+
+    response = CanonicalAgentBridge(runtime[0]).respond(wire_request(runtime), OWNER)
+    response["avatar_plan"]["clip_id"] = "unreviewed-clip"
+    with pytest.raises(AgentError, match="wire_clip_catalogue_required"):
+        video_interaction_plan(response, interaction_id="INT-007")
+
+
+def wire_event(runtime):
+    request = wire_request(runtime)
+    return {
+        "event_id": "EVT-12345678-0001",
+        "trace_id": request["trace_id"],
+        "session_id": request["session_id"],
+        "turn_id": request["turn_id"],
+        "seq": 12,
+        "type": "agent.request",
+        "ts": datetime.now(UTC).isoformat(),
+        "source": "system",
+        "payload": request,
+    }
+
+
+def test_canonical_http_is_opt_in_and_preserves_coordinator_sequence(runtime):
+    from museum_agent.canonical import validate_canonical
+
+    terminals = {"t1": TerminalRuntime("test-key", OWNER, runtime[0])}
+    event = wire_event(runtime)
+    assert TestClient(create_app(terminals)).post("/v2/agent-events", json=event).status_code == 404
+    client = TestClient(create_app(terminals, enable_canonical=True))
+    result = client.post(
+        "/v2/agent-events",
+        json=event,
+        headers={"Authorization": "Bearer test-key", "X-Response-Seq": "13"},
+    )
+    assert result.status_code == 200, result.text
+    envelope = result.json()
+    validate_canonical("event-envelope", envelope)
+    validate_canonical("agent-response", envelope["payload"])
+    assert envelope["seq"] == 13 and envelope["type"] == "agent.response" and envelope["source"] == "agent"
+    assert all(envelope[key] == event[key] for key in ("trace_id", "session_id", "turn_id"))
+    assert envelope["payload"]["status"] == "ok"
+    assert not runtime[4].calls
+
+
+@pytest.mark.parametrize("token", [None, "Bearer wrong", "Basic test-key", "Bearer 非法凭据"])
+def test_canonical_http_authentication_precedes_context_access(runtime, token):
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, runtime[0])}, enable_canonical=True))
+    # ASGI headers can carry UTF-8 bytes even though httpx's str headers are ASCII-only.
+    headers = {b"authorization": token.encode("utf-8")} if token else {}
+    result = client.post("/v2/agent-events", json=wire_event(runtime), headers=headers)
+    assert result.status_code == 401
+    assert not runtime[3].calls
+
+
+@pytest.mark.parametrize("field,value", [("trace_id", "foreign"), ("session_id", "foreign"), ("turn_id", 8)])
+def test_canonical_http_rejects_envelope_payload_mismatch(runtime, field, value):
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, runtime[0])}, enable_canonical=True))
+    event = wire_event(runtime)
+    event[field] = value
+    result = client.post(
+        "/v2/agent-events",
+        json=event,
+        headers={"Authorization": "Bearer test-key", "X-Response-Seq": "13"},
+    )
+    assert result.status_code == 422 and result.json()["detail"] == "wire_envelope_mismatch"
+    assert not runtime[3].calls
+
+
+@pytest.mark.parametrize("sequence", [None, "12", "14", "-1"])
+def test_canonical_http_requires_reserved_reply_slot(runtime, sequence):
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, runtime[0])}, enable_canonical=True))
+    headers = {"Authorization": "Bearer test-key"}
+    if sequence is not None:
+        headers["X-Response-Seq"] = sequence
+    result = client.post("/v2/agent-events", json=wire_event(runtime), headers=headers)
+    assert result.status_code == 422 and result.json()["detail"] == "wire_response_sequence_required"
+    assert not runtime[3].calls
+
+
+def test_canonical_real_loopback_http_transport(runtime):
+    import socket
+    import threading
+    import time
+
+    import httpx
+    import uvicorn
+    from museum_agent.canonical import validate_canonical
+
+    app = create_app({"t1": TerminalRuntime("loopback-only-key", OWNER, runtime[0])}, enable_canonical=True)
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 5
+        while not server.started and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.005)
+        assert server.started
+        with httpx.Client(
+            base_url=f"http://127.0.0.1:{listener.getsockname()[1]}", timeout=5, trust_env=False
+        ) as client:
+            event = wire_event(runtime)
+            assert client.post("/v2/agent-events", json=event).status_code == 401
+            result = client.post(
+                "/v2/agent-events",
+                json=event,
+                headers={"Authorization": "Bearer loopback-only-key", "X-Response-Seq": "13"},
+            )
+            assert result.status_code == 200
+            validate_canonical("event-envelope", result.json())
+            validate_canonical("agent-response", result.json()["payload"])
+            assert result.json()["payload"]["evidence_refs"] == ["a1"]
+    finally:
+        server.should_exit = True
+        thread.join(timeout=5)
+        listener.close()
+    assert not thread.is_alive()
+
+
+@pytest.mark.parametrize("field,value", [("type", "avatar.command"), ("source", "client")])
+def test_canonical_http_does_not_accept_arbitrary_events(runtime, field, value):
+    client = TestClient(create_app({"t1": TerminalRuntime("test-key", OWNER, runtime[0])}, enable_canonical=True))
+    event = wire_event(runtime)
+    event[field] = value
+    result = client.post(
+        "/v2/agent-events",
+        json=event,
+        headers={"Authorization": "Bearer test-key", "X-Response-Seq": "13"},
+    )
+    assert result.status_code == 422 and result.json()["detail"] == "unsupported_wire_event"
+    assert not runtime[3].calls

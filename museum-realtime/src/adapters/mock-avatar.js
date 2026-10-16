@@ -29,7 +29,8 @@ export class MockAvatarPlayer {
 
   /** 接收一条指令并执行（Mock 立即返回，真实实现含素材切换与淡化） */
   async apply(command) {
-    const { turnId, seq, action } = command;
+    const { seq, action } = command;
+    const turnId = command.turn_id ?? command.turnId;
     switch (action) {
       case 'play_idle':
         this.current = 'IDLE';

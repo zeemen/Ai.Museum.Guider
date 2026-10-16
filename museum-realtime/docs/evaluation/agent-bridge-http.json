@@ -1,0 +1,30 @@
+{
+  "scope": "A-node-coordinator-to-B-python-agent-loopback",
+  "completed": true,
+  "knowledge": "synthetic fixture",
+  "context": "real Resolver with MemoryContextStore",
+  "asr": "mock",
+  "tts": "mock",
+  "avatar": "mock",
+  "production_data_used": false,
+  "physical_device_acceptance": null,
+  "cases": [
+    {
+      "evidence_fixture": "CONFIRMED",
+      "status": "ok",
+      "sequence_and_trace": "PASS",
+      "authentication": "PASS",
+      "forged_context_denied": true,
+      "tts_events": 1
+    },
+    {
+      "evidence_fixture": "UNKNOWN",
+      "status": "unknown",
+      "sequence_and_trace": "PASS",
+      "authentication": "PASS",
+      "forged_context_denied": true,
+      "tts_events": 1
+    }
+  ],
+  "temporary_services_stopped": true
+}

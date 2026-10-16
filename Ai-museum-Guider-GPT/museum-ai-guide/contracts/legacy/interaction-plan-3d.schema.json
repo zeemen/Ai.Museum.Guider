@@ -1,0 +1,220 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "response_id",
+    "policy_version",
+    "cancel_on_interrupt",
+    "stop_requested",
+    "timing",
+    "duration_ms",
+    "cues",
+    "subtitles",
+    "speech_markup",
+    "speech_settings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "museum-interaction-plan/0.1"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "response_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "policy_version": {
+      "const": "interaction-policy/0.1"
+    },
+    "cancel_on_interrupt": {
+      "const": true
+    },
+    "stop_requested": {
+      "type": "boolean"
+    },
+    "timing": {
+      "const": "estimated"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30000
+    },
+    "cues": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cue_id",
+          "segment_id",
+          "start_ms",
+          "end_ms",
+          "gesture_duration_ms",
+          "emotion",
+          "gesture",
+          "gaze_target"
+        ],
+        "properties": {
+          "cue_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "segment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "gesture_duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "emotion": {
+            "enum": [
+              "neutral",
+              "friendly",
+              "curious",
+              "serious",
+              "excited",
+              "empathetic"
+            ]
+          },
+          "gesture": {
+            "enum": [
+              "idle",
+              "welcome",
+              "explain",
+              "emphasize",
+              "point_left",
+              "point_right",
+              "show_screen",
+              "invite",
+              "count",
+              "compare",
+              "thinking",
+              "goodbye"
+            ]
+          },
+          "gaze_target": {
+            "enum": [
+              "visitor",
+              "current_exhibit",
+              "screen_left",
+              "screen_right",
+              "direction_left",
+              "direction_right",
+              "neutral"
+            ]
+          }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "segment_id",
+          "start_ms",
+          "end_ms",
+          "lines"
+        ],
+        "properties": {
+          "segment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\r\\n]+$"
+            }
+          }
+        }
+      }
+    },
+    "speech_markup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "value"
+      ],
+      "properties": {
+        "format": {
+          "const": "ssml"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 30000
+        }
+      }
+    },
+    "speech_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "speed",
+        "voice_id"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "voice_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://museum-ai.local/contracts/legacy/interaction-plan-3d.schema.json"
+}

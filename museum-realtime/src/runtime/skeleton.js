@@ -18,7 +18,8 @@ import { MockAsr, defaultSleep } from '../adapters/mock-asr.js';
 import { MockAgent } from '../adapters/mock-agent.js';
 import { MockTts } from '../adapters/mock-tts.js';
 import { MockAvatarPlayer } from '../adapters/mock-avatar.js';
-import { createEnvelope, newTraceId } from '../contract/envelope.js';
+import { createEnvelope } from '../contract/envelope.js';
+import { assertWire, assertAgentResponse } from '../contract/agent-wire.js';
 
 /** 会话级编排器 */
 export class ConversationSkeleton {
@@ -26,6 +27,9 @@ export class ConversationSkeleton {
     sessionId = 'SES-DEMO-01',
     sleep = defaultSleep,
     agentDelayMs = 0,
+    agentAdapter = null,
+    contextProvider = null,
+    avatarFactory = null,
     ttsFirstAudioMs = 60,
     ttsTimeScale = 1,
     avatarStopLatencyMs = 0,
@@ -48,12 +52,31 @@ export class ConversationSkeleton {
       now,
       onEvent: (e) => this._publish(e),
     });
-    this.traceId = newTraceId();
+    this.traceId = this.sm.traceId;
 
     const deps = { emit: (e) => this._emitRaw(e), sleep };
     this.asr = new MockAsr(deps);
-    this.agent = new MockAgent({ sleep, responseDelayMs: agentDelayMs });
-    this.avatar = new MockAvatarPlayer({ emit: deps.emit, sleep, stopLatencyMs: avatarStopLatencyMs });
+    this.agent = agentAdapter ?? new MockAgent({ sleep, responseDelayMs: agentDelayMs });
+    this.contextProvider = contextProvider ?? (agentAdapter ? (() => ({})) : (({ turnId }) => ({
+      space_id: 'SPACE-HALL-A', current_exhibit_id: 'EX-0117', visitor_type: 'general', history_turns: turnId - 1,
+    })));
+    this.avatar = avatarFactory ? avatarFactory({ emit: deps.emit, sleep, traceId: this.traceId, sessionId,
+      makeExchange: ({ type, turnId, payload, expectReply = true }) => {
+        const seq = this._nextSeq(turnId);
+        const responseSeq = expectReply ? this._nextSeq(turnId) : null;
+        const envelope = createEnvelope({ type, source: 'system', sessionId, traceId: this.traceId, turnId, seq,
+          ts: this.now(), payload: expectReply ? { ...payload, reply_seq: responseSeq } : payload });
+        return { envelope, responseSeq };
+      },
+      onHostFault: ({ turnId }) => {
+        if (turnId !== this.turnId || !['AI_THINKING', 'AI_SPEAKING'].includes(this.state)) return;
+        this.registry.cancel(turnId, 'avatar_host_failed');
+        this.latency.abort(turnId);
+        this._emitRaw({ type: 'avatar.error', source: 'avatar', turnId, payload: { code: 'avatar_host_failed' } });
+        this._transition(this.state === 'AI_SPEAKING' ? 'error' : 'agent_error');
+      },
+    })
+      : new MockAvatarPlayer({ emit: deps.emit, sleep, stopLatencyMs: avatarStopLatencyMs });
     this.tts = new MockTts({
       emit: deps.emit,
       sleep,
@@ -116,6 +139,8 @@ export class ConversationSkeleton {
   async handleUtterance(script) {
     if (this.sm.state === 'IDLE') this._transition('activate');
 
+    if (!this.sm.can('voice_start').ok) throw new Error('conversation_busy');
+
     // —— 用户开口 ——
     this._transition('voice_start');
     const turnId = this.turnId;
@@ -142,48 +167,43 @@ export class ConversationSkeleton {
   /** Agent → TTS → Avatar（也用于主动迎宾 / 纠错恢复） */
   async _respond(turnId, token, queryText) {
     this._transition('agent_request');
-    this.latency.mark(turnId, 'T2', this.now());
-    this.latency.mark(turnId, 'T3', this.now());
-
-    const request = {
-      request_id: `REQ-${turnId}`,
-      trace_id: this.traceId,
-      turn_id: turnId,
-      session_id: this.sessionId,
-      query: { text: queryText, is_final: true, language: 'zh-CN' },
-      context: {
-        space_id: 'SPACE-HALL-A',
-        current_exhibit_id: 'EX-0117',
-        visitor_type: 'general',
-        history_turns: turnId - 1,
-      },
-      mode: 'respond',
-      budget_ms: { first_audio_target_ms: 1200, total_target_ms: 30000 },
+    const current = () => !token.cancelled && this.turnId === turnId && this.registry.get(turnId) === token;
+    const discarded = () => {
+      this.latency.abort(turnId);
+      return { interrupted: true, turnId };
     };
-
-    this._emitRaw({
-      type: 'agent.request',
-      source: 'system',
-      turnId,
-      payload: { request_id: request.request_id, query: request.query.text, mode: request.mode },
-    });
-
-    const response = await this.agent.respond(request);
-    if (token.cancelled) return { interrupted: true, turnId };
-    this.latency.mark(turnId, 'T4', this.now());
-
-    this._emitRaw({
-      type: 'agent.response',
-      source: 'agent',
-      turnId,
-      payload: {
-        request_id: response.request_id,
-        status: response.status,
-        skill: response.skill,
-        intent: response.intent,
-        segment_count: response.speech_plan.segments.length,
-      },
-    });
+    let response;
+    try {
+      const context = await this.contextProvider({ sessionId: this.sessionId, turnId, token });
+      if (!current()) return discarded();
+      this.latency.mark(turnId, 'T2', this.now());
+      const request = {
+        request_id: `REQ-${turnId}`, trace_id: this.traceId, turn_id: turnId, session_id: this.sessionId,
+        query: { text: queryText, is_final: true, language: 'zh-CN' }, context: structuredClone(context),
+        mode: 'respond', budget_ms: { first_audio_target_ms: 1200, total_target_ms: 30000 },
+      };
+      assertWire('agent-request', request);
+      // Reserve both slots before synchronous event listeners can interrupt.
+      const requestSeq = this._nextSeq(turnId);
+      const responseSeq = this._nextSeq(turnId);
+      this.latency.mark(turnId, 'T3', this.now());
+      const envelope = this._emitRaw({
+        type: 'agent.request', source: 'system', turnId, seq: requestSeq, payload: structuredClone(request),
+      });
+      if (!current()) return discarded();
+      response = await this.agent.respond(request, token, { envelope, responseSeq });
+      if (!current() || this.state !== 'AI_THINKING') return discarded();
+      assertAgentResponse(response, request);
+      this.latency.mark(turnId, 'T4', this.now());
+      this._emitRaw({ type: 'agent.response', source: 'agent', turnId, seq: responseSeq, payload: structuredClone(response) });
+    } catch {
+      if (!current()) return discarded();
+      this.latency.abort(turnId);
+      this._emitRaw({ type: 'agent.error', source: 'system', turnId, payload: { code: 'agent_request_failed' } });
+      if (current() && this.state === 'AI_THINKING') this._transition('agent_error');
+      throw new Error('agent_request_failed');
+    }
+    if (!current() || this.state !== 'AI_THINKING') return discarded();
 
     if (response.status === 'unknown') {
       this._emitRaw({
@@ -194,20 +214,31 @@ export class ConversationSkeleton {
       });
     }
 
+    if (!current() || this.state !== 'AI_THINKING') return discarded();
+
     // —— 口型引擎 + Avatar 就位 ——
-    await this.avatar.apply({
-      command_id: `CMD-${turnId}-speak`,
-      trace_id: this.traceId,
-      turnId,
-      action: 'start_speaking',
-      clip_id: response.avatar_plan.clip_id,
-      emotion_tag: response.avatar_plan.emotion_tag,
-      gaze_variant: response.avatar_plan.gaze_variant,
-      camera_direction: response.avatar_plan.camera_direction,
-      audio_segment_id: response.speech_plan.segments[0].segment_id,
-      fade_ms: 120,
-      seq: undefined,
-    });
+    try {
+      const avatarResult = await this.avatar.apply({
+        command_id: `CMD-${turnId}-speak`,
+        trace_id: this.traceId,
+        turn_id: turnId,
+        action: 'start_speaking',
+        clip_id: response.avatar_plan.clip_id,
+        emotion_tag: response.avatar_plan.emotion_tag,
+        gaze_variant: response.avatar_plan.gaze_variant,
+        camera_direction: response.avatar_plan.camera_direction,
+        audio_segment_id: response.speech_plan.segments[0].segment_id,
+        fade_ms: 120,
+      });
+      if (current() && !avatarResult?.ok) throw new Error('avatar_not_started');
+    } catch {
+      if (!current()) return discarded();
+      this.latency.abort(turnId);
+      this._emitRaw({ type: 'avatar.error', source: 'avatar', turnId, payload: { code: 'avatar_request_failed' } });
+      if (this.state === 'AI_THINKING') this._transition('agent_error');
+      throw new Error('avatar_request_failed');
+    }
+    if (!current() || this.state !== 'AI_THINKING') return discarded();
     this.latency.mark(turnId, 'T6', this.now());
 
     // —— 流式 TTS（首音即 TTFMA 落点）——
@@ -218,6 +249,7 @@ export class ConversationSkeleton {
       speechPlan: response.speech_plan,
       token,
       onMark: (m) => {
+        if (!current()) return;
         this.latency.mark(turnId, m, this.now());
         if (m === 'T5' && !firstAudioFired) {
           firstAudioFired = true;
@@ -228,11 +260,23 @@ export class ConversationSkeleton {
     });
 
     const ttsResult = await ttsPromise;
-    if (ttsResult.interrupted || token.cancelled) {
+    if (ttsResult.interrupted || !current()) {
       this.latency.abort(turnId);
       return { interrupted: true, turnId, response };
     }
 
+    try {
+      const stopped = await this.avatar.apply({ command_id: `CMD-${turnId}-complete`, trace_id: this.traceId,
+        turn_id: turnId, action: 'reset' });
+      if (current() && !stopped?.stopped && !stopped?.ok) throw new Error('avatar_not_stopped');
+    } catch {
+      if (!current()) return discarded();
+      this.latency.abort(turnId);
+      this._emitRaw({ type: 'avatar.error', source: 'avatar', turnId, payload: { code: 'avatar_stop_failed' } });
+      if (this.state === 'AI_SPEAKING') this._transition('error');
+      throw new Error('avatar_stop_failed');
+    }
+    if (!current()) return discarded();
     this._transition('turn_complete');
     return { interrupted: false, turnId, response };
   }
@@ -250,17 +294,18 @@ export class ConversationSkeleton {
 
     this._transition('barge_in');
     this.registry.cancel(turnId, reason);
+    this.latency.abort(turnId);
 
     await this.avatar.apply({
       command_id: `CMD-${turnId}-stop`,
       trace_id: this.traceId,
-      turnId,
+      turn_id: turnId,
       action: 'stop_speaking',
     });
 
     const latencyMs = this.now() - started;
     this.latency.bargeIn(turnId, latencyMs);
-    this._transition('cancel_ack');
+    if (this.turnId === turnId && this.state === 'USER_BARGE_IN') this._transition('cancel_ack');
     return { ok: true, latencyMs, turnId };
   }
 

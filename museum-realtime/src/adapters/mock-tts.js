@@ -30,6 +30,7 @@ export class MockTts {
       if (token?.cancelled) return { segments: out, interrupted: true };
 
       await this.sleep(waitMs);
+      if (token?.cancelled) return { segments: out, interrupted: true };
       if (i === 0) onMark?.('T5');
       if (token?.cancelled) return { segments: out, interrupted: true };
 

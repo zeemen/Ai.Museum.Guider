@@ -12,7 +12,7 @@
       "$ref": "../agent/response-plan.schema.json"
     },
     "interaction": {
-      "$ref": "interaction-plan.schema.json"
+      "$ref": "../legacy/interaction-plan-3d.schema.json"
     }
   }
 }

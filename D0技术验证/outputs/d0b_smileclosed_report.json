@@ -1,0 +1,36 @@
+{
+  "engine": "MuseTalk-1.5-fp16 (mlx-community) via fusion-mlx MuseTalkPipeline",
+  "machine": "Apple M1 Max / 32GB",
+  "mode": "batch",
+  "ref": "guide01_v1_smileclosed_aigc.png",
+  "audio": "prompt.wav",
+  "tuning": {
+    "FUSION_MUSETALK_GRAPH_PATTERNS": "0",
+    "FUSION_MUSETALK_MLX_CACHE_LIMIT": "17179869184",
+    "FUSION_MUSETALK_SMART_CONV": "(未设 → 上游默认 1)"
+  },
+  "face_box": {
+    "x": 78,
+    "y": 58,
+    "size": 946
+  },
+  "latents_shape": [
+    1,
+    8,
+    32,
+    32
+  ],
+  "safe_batch_size": 9,
+  "auto_chunks": 30,
+  "frames": 264,
+  "fps": 25,
+  "audio_frontend_s": 0.08,
+  "cold_first_frame_ms": 2020.0,
+  "steady_infer_s": 33.81,
+  "steady_fps": 7.81,
+  "peak_mb": 5254,
+  "active_mb": 1816,
+  "cache_mb": 16377,
+  "output_video": "outputs_smile/d0b_lipsync.mp4",
+  "total_s": 52.1
+}

@@ -97,3 +97,35 @@
 - Added frozen event, agent, skill result, response plan, and speech contracts.
 - Added development PostgreSQL/Redis compose stack.
 - Added contract schema validation tests.
+
+## 2026-10-15 · 契约收敛第一批
+
+- 七份 A 区权威契约建立原文副本与一致性门禁，三份冲突定义收敛。
+- 原内部消费者显式迁入 legacy 双轨并登记退出条件。
+- 增加 2D 边界校验，拦截嵌套 3D 字段、语音轮次不一致及重复片段。
+- 实际 Agent/播放器接入仍待后续批次。
+
+## 2026-10-15 · 可信 Context 与 2D Agent 接入
+
+- 增加 CanonicalAgentBridge：校验服务端快照、终端所有权和客户端 context 断言，仅允许只读技能。
+- 增加 A 格式回复与 2D Interaction Plan 投影，隔离旧动作，不伪造 clip 或 ASR confidence。
+- 新增默认关闭的 /v2/agent-events，验证信封关联并使用 A 协调器预留的回复 seq。
+- 增加权限、上下文伪造、证据撤销、2D 素材边界及真实 loopback HTTP 回归。
+- 终端凭据比较改用 UTF-8 bytes，非法非 ASCII 凭据返回 401。
+- 验证：533 项测试通过、零跳过；全部质量门禁与真实 PostgreSQL/Redis 隔离恢复通过。
+
+## 2026-10-15 · A 侧 HTTP 消费接入
+
+- A 区新增 HttpAgentAdapter 与序号预留、取消及迟到回复消费门禁。
+- Node→Python loopback 验证确认事实/无证据、认证和伪造 context 拒绝；A 区 68 项测试通过。
+- 真实 ASR/TTS 与播放器仍待后续接入，未更改七份冻结 schema。
+
+## 2026-10-15 · A 区素材消费门禁
+
+- A 区增加审核素材目录、文件哈希与规范 Avatar 消费适配器，正常结束等待停止确认。
+- 91 项 Node 测试及跨区记录型 presenter 联调通过；真实目录保持空，实际视频解码与现场验收待完成。
+
+## 2026-10-15 · A 区浏览器视频宿主
+
+- 新增真实 HTMLVideoElement 首帧确认、按代次取消和资源释放；A 区 98 项测试通过。
+- Chrome 桌面/手机尺寸临时 WebM 验证通过；未改变真实素材审核状态或宣称现场验收完成。

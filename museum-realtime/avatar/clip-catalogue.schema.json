@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/internal/clip-catalogue.schema.json",
+  "title": "Internal reviewed 2D clip catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "revision", "defaults", "clips"],
+  "properties": {
+    "schema": {"const": "museum-clip-catalogue/0.1"},
+    "revision": {"type": "integer", "minimum": 1},
+    "defaults": {
+      "type": "object", "additionalProperties": false,
+      "required": ["idle", "listening", "thinking", "speaking", "interrupted"],
+      "properties": {
+        "idle": {"type": ["string", "null"]}, "listening": {"type": ["string", "null"]},
+        "thinking": {"type": ["string", "null"]}, "speaking": {"type": ["string", "null"]},
+        "interrupted": {"type": ["string", "null"]}
+      }
+    },
+    "clips": {
+      "type": "array", "maxItems": 1000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["clip_id", "path", "sha256", "mime_type", "duration_ms", "rights", "review", "labels", "review_ref", "license_ref", "valid_until", "emotion_tag", "gaze_variant", "camera_direction"],
+        "properties": {
+          "clip_id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,64}$"},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "mime_type": {"enum": ["video/mp4", "video/webm"]},
+          "duration_ms": {"type": "integer", "minimum": 1, "maximum": 120000},
+          "rights": {"enum": ["cleared", "pending", "denied"]},
+          "review": {"enum": ["approved", "pending", "rejected"]},
+          "labels": {"enum": ["verified", "pending"]},
+          "review_ref": {"type": "string", "minLength": 1},
+          "license_ref": {"type": "string", "minLength": 1},
+          "valid_until": {"type": "string"},
+          "emotion_tag": {"type": "string", "minLength": 1},
+          "gaze_variant": {"enum": ["look_left", "look_center", "look_right", "look_visitor"]},
+          "camera_direction": {"enum": ["front", "three_quarter_left", "three_quarter_right", "side"]}
+        }
+      }
+    }
+  }
+}

@@ -339,7 +339,7 @@ class InteractionDirector:
 
 
 def validate_interaction(plan):
-    validate("interaction/interaction-plan.schema.json", plan)
+    validate("legacy/interaction-plan-3d.schema.json", plan)
     markup = plan["speech_markup"]["value"]
     if "<!DOCTYPE" in markup.upper() or "<!ENTITY" in markup.upper():
         raise AgentError("invalid_interaction_ssml")

@@ -1,0 +1,6 @@
+{
+  "schema": "museum-clip-catalogue/0.1",
+  "revision": 1,
+  "defaults": {"idle": null, "listening": null, "thinking": null, "speaking": null, "interrupted": null},
+  "clips": []
+}

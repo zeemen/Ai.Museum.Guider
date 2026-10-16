@@ -9,6 +9,39 @@
 
 ---
 
+## 0. 双契约体系边界声明（2026-10-15 · 裁决 36）
+
+> 仓库内**同时存在两套** `contracts/`。本节划定边界 —— **这不影响 §1–§4 的任何效力**，本节只解决「谁说什么算数」。
+
+| | **A 区（本目录）** | **B 区** |
+|---|---|---|
+| 路径 | `museum-realtime/contracts/`（本目录） | `Ai-museum-Guider-GPT/museum-ai-guide/contracts/` |
+| 数量 | **7 份**（扁平 `.schema.json`） | **34 份**（10 域 + `canonical/` 7 份本目录副本）+ **3 份** `legacy/` 隔离定义 |
+| 定位 | **编排骨架契约** —— 全项目跨进程消息的 **唯一真相源** | 该**并行实现**的服务间契约 —— 域内细节自留，**跨进程口径已对齐本区** |
+| 强制力 | 本仓库 `npm test` 40 项 + Golden Set 反路线回退校验 | 该实现自带契约校验 + **2D 边界校验**（拦截嵌套 3D 字段） |
+| 边界声明 | `contracts/README.md` | 对侧 `contracts/README.md` |
+
+**三条规则**：
+
+1. **对外一律以 A 区为准。** 协议文档（`04` / `06` 附录 A）、交付验收、报价口径引用的都是本目录的 7 份。
+2. **B 区可承载其实现内部的域细节**（知识实体 / CMS 队列 / 运维备份等），这些本就不在 A 区收录范围内 —— 属合理分工，不是分叉。
+3. **同名即须收敛 —— 已于 2026-10-15 第一批完成。** 两区原有 3 份同名且**定义不兼容**的契约，现况：
+
+   | Schema | 判定与结果 |
+   |---|---|
+   | `event-envelope` | **A 区为准**（本区含 `turn_id` + per-turn `seq`）→ B 区**已逐字对齐本区**；旧定义移入其 `legacy/realtime-event-envelope` |
+   | `agent-request` | **A 区为准**（本区内联 `context` + `mode` + `budget_ms`）→ B 区**已对齐**；旧定义移入 `legacy/agent-request-snapshot`。B 区 `input.type` 多模态枚举如需保留，须走**反向提案** |
+   | `interaction-plan` | **A 区为准，且 B 区已改写** —— 原 B 区仍用 `gesture` / `emotion` / `gaze_target`（**§2 规则二与裁决 17 明令禁止的 3D 遗留字段**），现已替换为本区 **2D 语义**，旧定义移入 `legacy/interaction-plan-3d` |
+
+   **⚠️ 原红级风险（裁决 36-a）已降级为「已处置」**：§4 所述「`additionalProperties: false` 从机制上拦住 3D 遗留字段」这道保障，B 区**已恢复**（同名路径对齐本区 + 新增 2D 边界校验 + 跨区一致性测试）。
+   **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。
+
+**跨区修改纪律**：任何一方改动与对方同名的契约，**必须先回到本表重新判定**，并在两区 `README.md` 各留一行记录。禁止「只改一边、两边静默分叉」。
+
+> 变更来源：用户 2026-10-15 决策「**两者并存各自标注**」（`10 总表` 裁决 36）。完整清单、收敛记录与遗留待办见两区 `README.md`，以及 B 区 `docs/contract-convergence.md` 与 `contracts/legacy/README.md`。
+
+---
+
 ## 1. 契约清单
 
 | # | Schema | 作用 | 对应 Task | 冻结级别 |

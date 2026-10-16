@@ -5,7 +5,7 @@ Museum AI Guide is a context-aware, evidence-grounded museum digital guide platf
 ## MVP scope
 - 1 museum gallery
 - 30–50 exhibits
-- 1 UE5 MetaHuman guide
+- 1 **AIGC virtual guide**（**2D 实时视频形象 + 口型引擎**；非真人录像、非 UE5 MetaHuman）
 - Chinese voice interaction
 - Context-aware Q&A
 - Evidence-gated answers
@@ -13,7 +13,16 @@ Museum AI Guide is a context-aware, evidence-grounded museum digital guide platf
 - Media/facility tool calls
 
 ## Architecture
-Core product contracts are frozen under `contracts/` and must be treated as the source of truth.
+
+> ⚠️ **本仓是并行实现之一，不是全项目路线与契约口径的来源。**
+>
+> - **产品路线**以 `01.展馆AI导览员_产品与技术方案_V3.2.md` 为准：主力形象 = **2D 实时视频 + AIGC 虚拟形象**，
+>   UE5 MetaHuman 降为旗舰定制 SKU（`10 开发路线与周期任务总表 V3.0` **裁决 17 / R1**）。
+> - **跨进程契约**以 `museum-realtime/contracts/`（**A 区**，7 份）为准 —— 协议文档 `04`/`06` 附录 A 收录的也是 A 区。
+>   本目录 `contracts/`（**B 区**，30 份）是本实现的**服务间契约，待收敛、不作对外口径**（同表 **裁决 36**）。
+>   两区边界、同名契约冲突判定与收敛待办见 **[`contracts/README.md`](contracts/README.md)**。
+>
+> 本实现内部的服务间契约冻结在 `contracts/` 下；修改须保持向后兼容。
 
 Services:
 - `museum-agent`: supervisor, skills, policy, response planning
@@ -22,7 +31,18 @@ Services:
 - `museum-tool-gateway`: museum tools and device-safe actions
 - `museum-realtime`: VAD/ASR/turn-taking/TTS streaming
 - `museum-cms`: operations and curator console
-- `museum-ue5`: avatar client
+- `museum-ue5`: avatar client —— **历史命名**：代码现状是 UE5 事件客户端插件骨架；按现路线，该位应由
+  **2D 实时视频播放器**承担（**同一 Event / Contract 边界，协议层零改动**）
+
+## 路线对齐说明（2026-10-15）
+
+本仓自 AC-007 起按「**UE5 MetaHuman avatar**」撰写，而**形象路线已于 2026-10-13 变更**为
+「**2D 实时视频 + AIGC 虚拟形象 + 口型引擎**」，UE5 MetaHuman 降为旗舰定制 SKU（裁决 17）。
+
+因此本仓 `README.md` / `CHANGELOG.md` / `docs/**` 中仍出现的「UE5 播放器」「UE5/MetaHuman 验收」
+「UE5 动画 / 视线骨骼」等表述，**一律读作「Avatar 客户端接入验收」** ——
+即**事件与契约边界不变**，只是**播放端实现**由 UE5 换成 2D 播放器。这些条目的**待办属性仍然有效**，
+不需要逐条重写；新写的文档请直接使用「Avatar 客户端 / 2D 播放器」口径。
 
 ## Quick start
 ```bash

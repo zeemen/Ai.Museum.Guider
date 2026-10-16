@@ -2,7 +2,7 @@
 
 Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先行」交付物。
 
-> 一句话：**在 4090 工作站和商用 AIGC API 到位之前，先把整条链路的"形状"钉死。**
+> 一句话：**在任一口型引擎档位与商用 AIGC API 到位之前，先把整条链路的"形状"钉死。**
 > 所有外部依赖（ASR / Agent / TTS / 口型引擎 / 形象播放器）都在 Adapter 后面，
 > 现在是 Mock，将来逐个换成真家伙，**编排层与契约层零改动**。
 
@@ -39,6 +39,7 @@ Barge-in P95=26ms            → W1 Gate (<400ms): PASS ✅
 museum-realtime/
 ├── CONTRACTS.md                      契约冻结总览（先读这个）
 ├── contracts/                        7 份 JSON Schema（W1 冻结）
+│   ├── README.md                         ★ 契约区边界说明（A 区 = 权威 / 与 B 区的关系）
 │   ├── event-envelope.schema.json        一切消息的外壳
 │   ├── turn-state.schema.json            12 态 + W1 五态粗投影
 │   ├── speech-segment.schema.json        流式语音片段（2D 语义）
@@ -130,7 +131,7 @@ Visitor
 | `MockAsr` | 流式 ASR（FunASR / 讯飞 / 云厂商） | `src/adapters/mock-asr.js` | — |
 | `MockAgent` | Museum Supervisor + Skill Router | `src/adapters/mock-agent.js` | 知识底座 |
 | `MockTts` | 流式 TTS（CosyVoice / 云 TTS） | `src/adapters/mock-tts.js` | — |
-| `MockAvatarPlayer` | **口型引擎 SoulX-FlashHead Lite + 2D 播放器** | `src/adapters/mock-avatar.js` | **RTX 4090 工作站** |
+| `MockAvatarPlayer` | **口型引擎 SoulX-FlashHead Lite + 2D 播放器** | `src/adapters/mock-avatar.js` | **任一口型引擎档位**（DP-A 4070 8G / DP-B Apple Silicon / DP-C 服务端） |
 
 替换时**不需要动**：`contracts/*`、`turn-state-machine.js`、`skeleton.js`、`latency-logger.js`、全部测试。
 ——这正是「契约先行」的收益。
@@ -167,4 +168,25 @@ W1 另一件「不依赖 GPU」的交付：**122 组 × 420 轮**对话剧本 + 
 | Avatar 2D 字段集 | 06 §151（`clip_id` / `emotion_tag` / `gaze_variant` / `camera_direction`）+ §152（Avatar 不是 Tool） |
 | W1 Gate | B03 §5 UX-G0 / B04 Week 1 Gate |
 | Golden Set（122 组 × 420 轮） | B02 §131–137 + `12.Golden Conversation Set 首版 V1.0.md` |
+| **契约区边界（A 区 = 权威 / B 区 = 并行实现）** | `10 总表` **裁决 36** + 两区 `contracts/README.md` |
 | 在整体计划中的位置 | 10 总表 **V3.0 §4.3** · WP01 · B04 Task 001–024 · **5 周基线 Week 1** |
+
+## A → B Agent HTTP 接入（2026-10-15）
+
+ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当前 Node 回归 68 项通过。
+`npm run test:agent-integration` 可显式运行跨区真实 loopback HTTP 验证（需 B 区 Python 依赖）。
+接入配置、序号归属、取消与失败恢复见 [接入说明](docs/agent-http-adapter.md)，
+结果见 [联调报告](docs/evaluation/agent-bridge-http.json)。本批尚未替换 Mock ASR/TTS/Avatar。
+
+## 2D 素材审核与播放边界（2026-10-15）
+
+新增审核目录与 ReviewedAvatarAdapter，Node 回归现为 91 项通过。
+`npm run test:avatar-integration` 运行 Node→Python→审核目录→记录型 presenter 联调。
+[目录](avatar/README.md) 初始为空；[接入说明](docs/reviewed-avatar.md) 和
+[联调报告](docs/evaluation/reviewed-avatar-http.json) 明确区分字节校验与实际视频解码验收。
+
+## 浏览器视频宿主（第五批）
+
+新增 [HtmlVideoPresenter](docs/html-video-presenter.md)，实现真实 video 首帧确认、按代次停止与资源释放。
+Node 回归现为 98 项通过；真实 Chrome 的桌面/手机尺寸测试通过。
+验证使用临时合成 WebM，不改变真实素材目录；正式宿主桥接、真实语音和形象验收仍待完成。
