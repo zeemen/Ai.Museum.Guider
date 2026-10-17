@@ -7,8 +7,10 @@
   "scripts": {
     "start": "node server/app-server.js",
     "ue-gateway": "node server/ue-gateway.js --mock --port 8890",
-    "test:faq": "node tools/test-faq.js",
-    "test:protocol": "node tools/test-protocol.js"
+    "test:conformance": "node tools/test-protocol-conformance.js",
+    "test:protocol": "node tools/test-protocol-conformance.js",
+    "test:ws": "node tools/test-ws.js",
+    "test:ue-link": "node tools/test-ue-link.js"
   },
   "engines": {
     "node": ">=18"
