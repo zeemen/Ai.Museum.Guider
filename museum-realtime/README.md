@@ -16,9 +16,12 @@ Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先�
 
 ```bash
 cd museum-realtime
-npm test          # 125 项（契约正反例 + 档位 27 项 + 状态机 + R0 端到端 + Golden Set 14 项）
+npm test          # 158 项（契约正反例 + 档位 27 项 + Model Gateway 33 项 + 状态机 + R0 端到端 + Golden Set 14 项）
 npm run demo      # 打印 R0 全链路事件轨迹 + 时延报告
 npm run golden    # 打印 Golden Conversation Set 覆盖报告 + 校验结果
+npm run profile   # 列部署档位清单（DP-A/B/C/D）与体验差异
+npm run providers # 列 LLM provider 注册表（换模型只改 config，不改业务代码）
+npm run eval      # 跨 provider 横向评测（无密钥自动退到 mock，报告标注口径）
 ```
 
 `npm run demo` 实测输出（本机跑通）：
@@ -65,14 +68,22 @@ museum-realtime/
 │   │   ├── cancellation.js           CancellationToken + Registry
 │   │   ├── deployment-profile.js     ★ 档位解析 + 适配器装配（反静默回退）
 │   │   └── skeleton.js               ★ 编排层（ConversationSkeleton）
+│   ├── gateway/                      ★ Model Gateway（多提供商接入，08 §二十九/三十）
+│   │   ├── registry.js               注册表校验 + 实例解析 + 能力门禁
+│   │   ├── dialects.js               openai / dashscope / mock 三方言的报文与归一化
+│   │   ├── model-gateway.js          统一 generate/stream/embed/rerank/vision（重试·转移·事件）
+│   │   └── eval.js                   跨 provider 横向评测（成功率/P50/P95/内容漂移）
 │   ├── metrics/
 │   │   └── latency-logger.js         T0–T7 里程碑 + TTFMA/Barge-in 报告
 │   └── r0-demo.js                    端到端演示入口
+├── config/
+│   ├── deployment-profiles/          DP-A / DP-B / DP-C / DP-C-cpu / DP-D
+│   └── model-providers.json          ★ provider 声明式注册表（+ .schema.json）
 ├── golden/                           ← 评测资产（受控，见 12 号文档）
 │   ├── gc-v1.0.jsonl                 Golden Conversation Set（122 组 × 420 轮）
 │   ├── anchors.json                  12 个展品锚点（占位，待馆方资料替换）
 │   └── avatar-samples.json           B02 §136 六段形象视频样本
-└── test/                              125 项（node --test test/*.test.js）
+└── test/                              158 项（node --test test/*.test.js）
     ├── turn-state-machine.test.js    9 项
     ├── contract.test.js              11 项
     ├── r0-demo.test.js               6 项
@@ -80,7 +91,8 @@ museum-realtime/
     ├── clip-catalogue.test.js        23 项
     ├── html-video.test.js            7 项
     ├── http-agent.test.js            28 项
-    └── deployment-profile.test.js    27 项（档位契约正反例 / 全档装配 / 反静默回退）
+    ├── deployment-profile.test.js    27 项（档位契约正反例 / 全档装配 / 反静默回退）
+    └── model-gateway.test.js         33 项（声明式切换 / 反静默回退 / 方言报文 / SSE / 横评）
 ```
 
 ---
@@ -194,5 +206,19 @@ ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当
 ## 浏览器视频宿主（第五批）
 
 新增 [HtmlVideoPresenter](docs/html-video-presenter.md)，实现真实 video 首帧确认、按代次停止与资源释放。
-Node 回归现为 125 项通过（含档位契约 27 项）；真实 Chrome 的桌面/手机尺寸测试通过。
-验证使用临时合成 WebM，不改变真实素材目录；正式宿主桥接、真实语音和形象验收仍待完成。
+真实 Chrome 的桌面/手机尺寸测试通过，验证使用临时合成 WebM，不改变真实素材目录；
+正式宿主桥接、真实语音和形象验收仍待完成。
+
+## Model Gateway：多提供商接入（2026-10-18）
+
+`08` §二十九要求业务代码不得直连厂商 SDK。本轮落地声明式 provider 注册表：
+**换模型 = 改 `config/model-providers.json` 一行**，代码里只出现 `gateway.generate()`。
+
+- 三方言：`openai`（DeepSeek / 豆包方舟 / vLLM / Ollama / 千问兼容模式）、`dashscope`（千问原生）、`mock`（离线自测）。
+- 三条机制约束：**没有隐式默认**（`default: null` 必须显式指定）、**故障转移必须预先声明**（未声明的实例失败就失败，不偷偷换家）、**密钥只从环境变量读**（配置里出现明文会被拒）。
+- 鉴权失败（401/403）不跨 provider 兜底 —— 换家只会掩盖配置错误。
+- `npm run eval` 产出成功率 / P50 / P95 / P99 / 输出 token / 错误分布 / **内容漂移**（2-gram Jaccard），
+  报告带 `configFingerprint` 便于回溯"比的是哪份配置"。
+
+详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **158 项**（125 项无回归 + 33 项新增）。
+本轮**未接真实密钥**：所有用例走注入式 transport 与 mock，**没有真实模型延迟与质量数据**。

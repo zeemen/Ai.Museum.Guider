@@ -87,9 +87,16 @@ export function validate(value, schema, path = '$', errors = []) {
     for (const [key, childSchema] of Object.entries(props)) {
       if (key in value) validate(value[key], childSchema, `${path}.${key}`, errors);
     }
-    if (schema.additionalProperties === false) {
+    if (schema.additionalProperties !== undefined) {
+      const ap = schema.additionalProperties;
       for (const key of Object.keys(value)) {
-        if (!(key in props)) errors.push(`${path}: 出现未声明字段 "${key}"`);
+        if (key in props) continue;
+        if (ap === false) {
+          errors.push(`${path}: 出现未声明字段 "${key}"`);
+        } else if (ap && typeof ap === 'object') {
+          // 对象形式：未在 properties 里声明的键，按该子 schema 校验（字典/map 语义）
+          validate(value[key], ap, `${path}.${key}`, errors);
+        }
       }
     }
   }

@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-10-18T15:58:07.234Z",
+  "configFingerprint": "c8c0b93f71051a00",
+  "instances": [
+    "mock-fast"
+  ],
+  "cases": [
+    "greet",
+    "fact-1",
+    "fact-2",
+    "follow-up",
+    "boundary"
+  ],
+  "repeats": 1,
+  "summary": [
+    {
+      "instance": "mock-fast",
+      "runs": 5,
+      "ok": 5,
+      "successRate": 1,
+      "p50Ms": 0,
+      "p95Ms": 0.7999999999999998,
+      "p99Ms": 0.96,
+      "meanOutputTokens": 33,
+      "errors": {}
+    }
+  ],
+  "drift": {},
+  "runs": [
+    {
+      "instance": "mock-fast",
+      "caseId": "greet",
+      "repeat": 0,
+      "ok": true,
+      "latencyMs": 1,
+      "gatewayLatencyMs": 0,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 29,
+        "total_tokens": 37
+      },
+      "textLength": 29,
+      "errorCode": null
+    },
+    {
+      "instance": "mock-fast",
+      "caseId": "fact-1",
+      "repeat": 0,
+      "ok": true,
+      "latencyMs": 0,
+      "gatewayLatencyMs": 0,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 37,
+        "total_tokens": 45
+      },
+      "textLength": 37,
+      "errorCode": null
+    },
+    {
+      "instance": "mock-fast",
+      "caseId": "fact-2",
+      "repeat": 0,
+      "ok": true,
+      "latencyMs": 0,
+      "gatewayLatencyMs": 0,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 35,
+        "total_tokens": 43
+      },
+      "textLength": 35,
+      "errorCode": null
+    },
+    {
+      "instance": "mock-fast",
+      "caseId": "follow-up",
+      "repeat": 0,
+      "ok": true,
+      "latencyMs": 0,
+      "gatewayLatencyMs": 0,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 36,
+        "total_tokens": 44
+      },
+      "textLength": 36,
+      "errorCode": null
+    },
+    {
+      "instance": "mock-fast",
+      "caseId": "boundary",
+      "repeat": 0,
+      "ok": true,
+      "latencyMs": 0,
+      "gatewayLatencyMs": 0,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 28,
+        "total_tokens": 36
+      },
+      "textLength": 28,
+      "errorCode": null
+    }
+  ],
+  "onlyMock": true
+}

@@ -12,6 +12,8 @@
     "demo": "node src/r0-demo.js",
     "golden": "node src/golden/golden-set.js",
     "profile": "node scripts/show-deployment-profile.mjs",
+    "providers": "node scripts/show-model-providers.mjs",
+    "eval": "node scripts/run-model-eval.mjs",
     "test:agent-integration": "node scripts/verify-agent-bridge.mjs",
     "test:avatar-integration": "node scripts/verify-agent-bridge.mjs --reviewed-avatar"
   },

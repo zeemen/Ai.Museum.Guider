@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-18 · Model Gateway（多提供商接入 · 10 总表 #21）
+
+- 新增声明式 provider 注册表 `config/model-providers.json` + `config/model-providers.schema.json`（**配置级 schema，不属 A 区冻结契约集，A 区仍为 8 份**）。换模型只改配置，业务代码只认 `gateway.generate()`。
+- 新增 `src/gateway/dialects.js`：`openai` / `dashscope` / `mock` 三方言的请求构造与响应归一化。openai 覆盖 DeepSeek / 豆包方舟 / vLLM / Ollama / 千问兼容模式；dashscope 走千问原生（含 embeddings 与 text-rerank）。
+- 新增 `src/gateway/registry.js`：10 个稳定错误码；**没有隐式默认**（`default: null` 时必须显式指定）、**远端 provider 缺 `api_key_env` 直接拒收**（禁止明文密钥）、**failover 目标必须存在且不得成环**。
+- 新增 `src/gateway/model-gateway.js`：统一 `generate / stream / embed / rerank / vision`；超时可用 `AbortController` 打断；同 provider 重试与**仅在声明过的 `failover` 内**的跨家转移；每次转移发 `failover` 事件。**401/403 不跨 provider 兜底**（换家只会掩盖配置错误）。
+- 新增 `src/gateway/eval.js`：成功率 / P50 / P95 / P99 / 输出 token / 错误分布 / **内容漂移（2-gram Jaccard）**，产出 JSON + Markdown，带 `configFingerprint`。
+- 新增命令：`npm run providers`（列注册表，只报"密钥变量是否存在"，不打印密钥）、`npm run eval`（无密钥自动退到 `mock-fast` 并在报告里写明"仅 mock，不得作为选型依据"）。
+- 补强 `src/contract/validate.js`：支持 `additionalProperties` 的**对象形式**（字典/map 语义）。此前该形式被静默忽略 —— 导致 provider 内部字段（含 `dialect` 枚举）完全没被校验。修复后既有 125 项零回归。
+- 33 项新测试；**158 项全绿（125 项零回归）**。
+- 文档：`docs/model-gateway.md`；README 目录树 / 快速开始 / 测试计数同步。
+
 ## 2026-10-18 · 部署档位契约（DP-A/B/C/D）
 
 - 新增 A 区第 8 份契约 `contracts/deployment-profile.schema.json`：档位封闭枚举、引擎映射、并发上限、网络跳预算、**16 轴体验差异**、许可状态。
