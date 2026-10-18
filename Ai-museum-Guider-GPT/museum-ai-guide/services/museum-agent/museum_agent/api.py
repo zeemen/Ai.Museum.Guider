@@ -11,6 +11,7 @@ from museum_tool_gateway.gateway import Principal, ToolError
 from .analytics import ResponseRecorder
 from .canonical import validate_canonical
 from .canonical_bridge import CanonicalAgentBridge
+from .clip_guard import assert_plan_has_no_clips
 from .contracts import AgentError, validate
 from .runtime import Supervisor
 
@@ -60,6 +61,8 @@ def create_app(
             response = runtime.supervisor.run(request, runtime.principal)
             envelope = {"data": response, "interaction": runtime.supervisor.orchestrator.interaction.plan(response)}
             validate("interaction/response-envelope.schema.json", envelope)
+            # Red line at the exit: a legacy 3D plan never carries clip semantics (see clip_guard).
+            assert_plan_has_no_clips(envelope["interaction"])
             if recorder is not None:
                 recorder.record(response["session_id"], response["response_id"], started)
             return envelope

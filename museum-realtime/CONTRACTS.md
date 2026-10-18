@@ -34,9 +34,9 @@
    | `interaction-plan` | **A 区为准，且 B 区已改写** —— 原 B 区仍用 `gesture` / `emotion` / `gaze_target`（**§2 规则二与裁决 17 明令禁止的 3D 遗留字段**），现已替换为本区 **2D 语义**，旧定义移入 `legacy/interaction-plan-3d` |
 
    **⚠️ 原红级风险（裁决 36-a）已降级为「已处置」**：§4 所述「`additionalProperties: false` 从机制上拦住 3D 遗留字段」这道保障，B 区**已恢复**（同名路径对齐本区 + 新增 2D 边界校验 + 跨区一致性测试）。
-   **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。
+   **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**消费者替换**（终端切换后停用 `/v1` 的 `interaction` 字段）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。该红线 **2026-10-19 起由代码强制**（B 区出口守卫 `interaction_clip_forbidden` 409 + schema tripwire）。
 
-   **三份 legacy 消费者迁移进度（2026-10-19）**：`realtime-event-envelope` **已完成**（1/3）——B 区 `museum_realtime.protocol` 已只产出本区 `event-envelope`，序号所有权收敛到 `TurnSequencer`（信封整数 `turn_id` 与内部 `turn_ref` 分开命名），打断/乱序/回放三项验收见其 `contracts/legacy/README.md`。`interaction-plan-3d` 与 `agent-request-snapshot` 未迁。
+   **三份 legacy 消费者迁移进度（2026-10-19）**：`realtime-event-envelope` **已完成**（1/3）——B 区 `museum_realtime.protocol` 已只产出本区 `event-envelope`，序号所有权收敛到 `TurnSequencer`（信封整数 `turn_id` 与内部 `turn_ref` 分开命名），打断/乱序/回放三项验收见其 `contracts/legacy/README.md`。`interaction-plan-3d` **守卫已立**（第二批：出口 clip 红线代码化 + 2D 计划服务形态 `respond_with_plan`；本区 2D Director 三件套 `skeleton.js` + `ReviewedClipCatalogue` + `reviewed-avatar.js` 确认齐备，剩余为终端切换）。`agent-request-snapshot` 未迁。
 
 **跨区修改纪律**：任何一方改动与对方同名的契约，**必须先回到本表重新判定**，并在两区 `README.md` 各留一行记录。禁止「只改一边、两边静默分叉」。
 

@@ -106,6 +106,19 @@ class CanonicalAgentBridge:
             raise AgentError("wire_response_policy_violation")
         return _video_response(request, response)
 
+    def respond_with_plan(self, request: dict, principal: Principal, *, interaction_id: str) -> dict:
+        """Canonical 服务形态：agent-response + A 区 2D interaction plan。
+
+        `interaction_id`（INT-XXXX）由调用方持有，桥接不代编；2D 计划的
+        `avatar.clips` 恒空——clip 选择属于 A 区 ReviewedClipCatalogue，
+        B 区不产素材引用。直连终端（无 A 区编排层）走本方法。
+        """
+        response = self.respond(request, principal)
+        return {
+            "response": response,
+            "interaction_plan": video_interaction_plan(response, interaction_id=interaction_id),
+        }
+
 
 def _video_response(request: dict, response: dict) -> dict:
     # Allowlist projection: legacy avatar and per-segment motion are discarded.

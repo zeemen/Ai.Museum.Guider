@@ -86,18 +86,23 @@
 - ✅ B 区新增 **2D 边界校验**：按 Draft-07 校验冻结原文，并检查嵌套 `speech-segment`、轮次一致性、`segment_id` 唯一性，**递归阻止旧动作字段经开放对象槽位泄漏**；
 - ✅ 一致性由**测试**守护（缺 A 目录时**明确失败，不跳过**）。
 
-> **⚠️ 尚未完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）。
-> 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id`。
+> **⚠️ 尚未完成的最后一环**：`legacy/interaction-plan-3d` 的**消费者替换**（终端切换到 `/v2` 后停用 `/v1` 的 `interaction` 字段）。
+> 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id` ——
+> 该红线 **2026-10-19 起由代码强制**：B 区出口守卫 `assert_plan_has_no_clips`（409）+ schema tripwire 测试。
 
-### 3.3 三份 legacy 消费者迁移：1/3 已完成（2026-10-19）
+### 3.3 三份 legacy 消费者迁移：1/3 完成，1/3 守卫已立（2026-10-19）
 
 B 区 `contracts/legacy/` 的三份隔离定义各有独立退出条件，本区复核口径如下：
 
 | legacy 定义 | 对应本区契约 | 退出条件 | 状态 |
 |---|---|---|---|
 | `realtime-event-envelope` | `event-envelope` | 迁至 A 会话/轮次序号分配器 + 打断/乱序/回放验收 | ✅ **已完成** |
-| `interaction-plan-3d` | `interaction-plan` | 2D Director、素材白名单与播放器替换全部消费者 | ⏳ 未迁 |
+| `interaction-plan-3d` | `interaction-plan` | 2D Director、素材白名单与播放器替换全部消费者 | 🔒 **守卫已立**（出口 clip 红线代码化 + 2D 计划服务形态 `respond_with_plan`；替换待终端切换） |
 | `agent-request-snapshot` | `agent-request` | A 请求到可信 Context Resolver 的适配 + 权限与重放测试 | ⏳ 未迁 |
+
+**架构确认（第二批）**：本区的 2D Director 三件套已齐——`skeleton.js`（消费 agent-response
+装配 avatar-command）+ `ReviewedClipCatalogue`（人工审核素材白名单）+ `reviewed-avatar.js`
+（播放器桥接）。legacy 3D 的替换条件已具备，剩余为终端切换动作。
 
 `realtime-event-envelope` 这条的验收要点（B 区实现侧）：
 
