@@ -30,8 +30,10 @@
 ## 四、D0 验证现状
 
 - **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛 ≥25、底线 ≥20，须**整段序列级**口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（DP-B 门槛唯一来源）。
-- **D0-A（WSL2+CUDA/3080Ti）= 首要 P0**：画质定责（模型固有 vs MLX 移植损失）+ D0-D 引擎一致性 + DP-A 判定。
-- ★ **wsl.exe 被列入程序黑名单**（会话内不可执行、不可绕过）→ 形态 = `D0技术验证/scripts/d0a_bootstrap.sh`（11 阶段可重入）+ `22.D0-A 执行包…V1.0.md`，用户自行在 WSL 终端跑。`.wslconfig` = memory 20GB / processors 12 / swap 16GB。
+- **D0-A（WSL2+CUDA/3080Ti）已跑通（10-18 晚）**：torch2.7.1+cu128 cuda=True；官方示例 66.2s + 自有素材 10.58s 均 512×512@25fps **出片、画质清晰**（露齿/发丝/耳麦可辨）→ **P0 初步判读 = MLX 移植损失**（待 Mac 同帧位定稿）。报告 = `23.D0-A 首日出片报告 V1.0.md`。
+- ★ D0-A 缺件：flash-attn（GitHub 资产被墙）+ torch.compile（无 gcc）→ 走 SDPA fallback，帧率 9.6FPS **仅链路验证非档位结论**；补件后重测。引擎 `flash_attention()` 有 SDPA 兜底，画质不受影响。
+- ★ **wsl.exe 黑名单已解除（10-18 20:26）**，Agent 可直接执行 WSL。名单剩 5 条 session 类（reg/sc/schtasks/wmic/wslconfig），非威胁库。
+- ★ **本机网络（跨会话必读）**：WSL autoProxy 注入 127.0.0.1:10808 会把 pip 限到 316KB/s → 大文件一律 curl 直连落盘；可用源 = 阿里云 pytorch-wheels 12.5MB/s、清华 PyPI 25MB/s；git clone 被墙但 **codeload 可达**（tarball）；GitHub releases 资产不可达。已固化进 `d0a_bootstrap.sh`。
 - ★ **3080Ti 结论标「上界验证」**，**不背书 4070 8G 档**；8G 走显存约束复测（`set_per_process_memory_fraction(8192/16384)`）。
 - 对照素材 = `D0技术验证/assets/`（露齿最难档，带耳麦）；**两机对照前必须 sha256 对齐**，哈希已落 `SHA256SUMS`。
 
