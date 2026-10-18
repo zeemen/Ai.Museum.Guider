@@ -89,13 +89,32 @@
 > **⚠️ 尚未完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）。
 > 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id`。
 
+### 3.3 三份 legacy 消费者迁移：1/3 已完成（2026-10-19）
+
+B 区 `contracts/legacy/` 的三份隔离定义各有独立退出条件，本区复核口径如下：
+
+| legacy 定义 | 对应本区契约 | 退出条件 | 状态 |
+|---|---|---|---|
+| `realtime-event-envelope` | `event-envelope` | 迁至 A 会话/轮次序号分配器 + 打断/乱序/回放验收 | ✅ **已完成** |
+| `interaction-plan-3d` | `interaction-plan` | 2D Director、素材白名单与播放器替换全部消费者 | ⏳ 未迁 |
+| `agent-request-snapshot` | `agent-request` | A 请求到可信 Context Resolver 的适配 + 权限与重放测试 | ⏳ 未迁 |
+
+`realtime-event-envelope` 这条的验收要点（B 区实现侧）：
+
+- B 区 `museum_realtime/protocol.py` 已改为**只**产出本区 `event-envelope`（`turn_id` 整数 + `seq` + `type` 命名空间 + `source` 闭合枚举）；
+- 序号所有权收敛到 `TurnSequencer` 单一模块，**发送水位与接收判定解耦** —— 否则上行控制帧与服务端系统事件同为 `turn_id=0` 时会互相顶飞；
+- 内部轮次 id 已改名 **`turn_ref`**，与本区信封的整数 `turn_id` 不再同名不同义；
+- 事件 `error` → **`system.error`**（旧名不满足 `^[a-z_]+\.[a-z_]+$`）。
+
+> **该定义仍保留一个迭代**（无消费者），到期后按 §5 变更流程删除。
+
 ---
 
 ## 4. 待收录（本区 backlog）
 
 | # | 契约 | 来源 | 状态 |
 |---|---|---|---|
-| 1 | `deployment-profile.schema.json` | `17.算力架构与设备适配方案 §8.3`（裁决 34 落地） | ⏳ **待落** —— 落点即本目录，字段范围见 `17` §8.3 |
+| 1 | `deployment-profile.schema.json` | `17.算力架构与设备适配方案 §8.3`（裁决 34 落地） | ✅ **已落**（2026-10-18）—— 本目录第 8 份，`npm test` 含 27 项档位测试 |
 
 ---
 

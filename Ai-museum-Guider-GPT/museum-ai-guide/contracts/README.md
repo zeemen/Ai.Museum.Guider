@@ -142,3 +142,30 @@ B 的 null clip 可使用 A 已审核默认素材；目前真实目录为空，�
 A 区新增 HtmlVideoPresenter，消费已授权字节并在真实首帧后确认；七份冻结消息未变。
 Chrome 本地解码与取消验证通过，正式 Node→浏览器桥接、真实素材与语音仍待接入。
 详见 A 区 `docs/html-video-presenter.md`。
+
+### 2026-10-19 · realtime 事件消费者迁至 A 信封（legacy 1/3）
+
+`museum_realtime/protocol.py` 不再产出 `legacy/realtime-event-envelope`，改用
+`contracts/events/event-envelope.schema.json`（与 A 区逐字一致）。冻结 schema 未改动。
+
+- 序号所有权收敛到 `museum_realtime/sequencing.py::TurnSequencer`：信封 `turn_id` 为整数
+  （0 = 系统级），payload 内原同名内部 id 改名 **`turn_ref`**。
+- 发送水位与接收判定分离：上行控制帧同为 `turn_id=0`，若共用一个计数器，第二条连接
+  必然被判乱序。
+- 打断：未 `close_turn` 就开新轮 → `turn_already_open`(409)，不静默接管。
+- 回放：`TurnSequencer.order` 重排并点名 `duplicate` / `gap`，缺口不静默补齐。
+- 事件 `error` → `system.error`（旧名缺命名空间，被冻结信封拒绝）。
+
+验收：`services/museum-realtime/tests/test_sequencing.py` 14 项 +
+`test_realtime.py` 34 项；B 区全量 **542 passed / 4 skipped**（`museum-ops` 3 项为
+Windows 平台缺口，见下）。
+
+`legacy/realtime-event-envelope` 定义保留一个迭代后删除；另两份 legacy 仍未迁。
+
+### 2026-10-19 · Windows 平台缺口（非本次改动引入）
+
+- `museum-ops` 包安装 `Path.rename` 到已存在目录 → `WinError 5`（POSIX 语义假设）。
+- `museum-ops` zip 条目 `a\escape` 在 Windows 被当目录分隔符 → 解压结构不符。
+- `museum-ops` sqlite WAL 备份恢复 → `WinError 32` 文件占用。
+
+以上三项在 Linux 上通过、Windows 上失败，属平台迁移欠账，未在本批修复。

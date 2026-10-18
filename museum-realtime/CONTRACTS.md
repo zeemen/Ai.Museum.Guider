@@ -36,6 +36,8 @@
    **⚠️ 原红级风险（裁决 36-a）已降级为「已处置」**：§4 所述「`additionalProperties: false` 从机制上拦住 3D 遗留字段」这道保障，B 区**已恢复**（同名路径对齐本区 + 新增 2D 边界校验 + 跨区一致性测试）。
    **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。
 
+   **三份 legacy 消费者迁移进度（2026-10-19）**：`realtime-event-envelope` **已完成**（1/3）——B 区 `museum_realtime.protocol` 已只产出本区 `event-envelope`，序号所有权收敛到 `TurnSequencer`（信封整数 `turn_id` 与内部 `turn_ref` 分开命名），打断/乱序/回放三项验收见其 `contracts/legacy/README.md`。`interaction-plan-3d` 与 `agent-request-snapshot` 未迁。
+
 **跨区修改纪律**：任何一方改动与对方同名的契约，**必须先回到本表重新判定**，并在两区 `README.md` 各留一行记录。禁止「只改一边、两边静默分叉」。
 
 > 变更来源：用户 2026-10-15 决策「**两者并存各自标注**」（`10 总表` 裁决 36）。完整清单、收敛记录与遗留待办见两区 `README.md`，以及 B 区 `docs/contract-convergence.md` 与 `contracts/legacy/README.md`。

@@ -109,10 +109,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id"
+            "turn_ref"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             }
@@ -199,11 +199,11 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id",
+            "turn_ref",
             "text"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             },
@@ -230,11 +230,11 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id",
+            "turn_ref",
             "text"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             },
@@ -261,14 +261,14 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id",
+            "turn_ref",
             "segment_id",
             "text",
             "priority",
             "pause_after_ms"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             },
@@ -310,14 +310,14 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id",
+            "turn_ref",
             "segment_id",
             "pcm",
             "sample_rate",
             "encoding"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             },
@@ -354,10 +354,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id"
+            "turn_ref"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             }
@@ -380,10 +380,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "turn_id"
+            "turn_ref"
           ],
           "properties": {
-            "turn_id": {
+            "turn_ref": {
               "type": "string",
               "minLength": 1
             }
@@ -450,7 +450,7 @@
       ],
       "properties": {
         "event": {
-          "const": "error"
+          "const": "system.error"
         },
         "payload": {
           "type": "object",
