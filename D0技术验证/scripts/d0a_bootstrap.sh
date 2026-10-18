@@ -42,6 +42,13 @@ FA_PREBUILT=1
 STAGE=0
 LOG=""
 
+# ---------------------------------------------------------------- 代理
+# WSL 的 autoProxy=true 会把 Windows 系统代理注入成 http(s)_proxy=127.0.0.1:10808。
+# 实测（2026-10-18）该代理把下载限速到 316KB/s，而 curl 直连同一 URL 是 12.5MB/s。
+# 因此全局不读代理：三种方式（unset + no_proxy='*' + pip --proxy ""）都上，防某一层漏掉。
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
+export no_proxy='*' NO_PROXY='*'
+
 # ---------------------------------------------------------------- 输出helper
 c_g=$'\033[32m'; c_r=$'\033[31m'; c_y=$'\033[33m'; c_b=$'\033[36m'; c_0=$'\033[0m'
 say()  { printf '%s\n' "$*"; }
@@ -87,7 +94,48 @@ run_stage() {
   return 0
 }
 
-crun() { conda run --no-capture-output -n "$ENV_NAME" "$@"; }
+crun() {
+  # 从 --from 4 之后的阶段续跑时，conda 可能还没 source 进 PATH。这里惰性补一次。
+  if ! command -v conda >/dev/null 2>&1 && [ -f "$D0_ROOT/miniconda3/etc/profile.d/conda.sh" ]; then
+    # shellcheck disable=SC1091
+    . "$D0_ROOT/miniconda3/etc/profile.d/conda.sh"
+  fi
+  conda run --no-capture-output -n "$ENV_NAME" "$@"
+}
+
+# pip 走代理会被限速到 300KB/s 级；curl 直连 10MB/s+。大文件一律先 curl 落盘再装。
+# 支持断点续传：中断后重跑会从 .part 接着下。
+dl_wheel() {
+  local out="$1" url="$2"
+  if [ -s "$out" ]; then ok "已存在：$(basename "$out")（$(du -h "$out" | cut -f1)）"; return 0; fi
+  say "   下载 $(basename "$out")"
+  curl -L -C - --retry 5 --retry-delay 3 --retry-all-errors \
+       --connect-timeout 15 --speed-limit 4096 --speed-time 25 \
+       -o "$out.part" "$url" -sS -w '   speed=%{speed_download} B/s size=%{size_download}\n' || true
+  if [ -s "$out.part" ]; then mv -f "$out.part" "$out"; else die "下载失败：$url"; fi
+}
+
+# GitHub releases 的资产在 objects.githubusercontent.com，本机直连被墙、代理时通时断。
+# 策略：先走代理（带速度下限，卡住就断），拿不到 1MB 再试直连。
+GITHUB_PROXY="${GITHUB_PROXY:-http://127.0.0.1:10808}"
+dl_gh() {
+  local out="$1" url="$2"
+  if [ -s "$out" ]; then ok "已存在：$(basename "$out")（$(du -h "$out" | cut -f1)）"; return 0; fi
+  say "   下载 $(basename "$out")（GitHub，先试代理 $GITHUB_PROXY）"
+  https_proxy="$GITHUB_PROXY" http_proxy="$GITHUB_PROXY" \
+    curl -L -C - --retry 3 --retry-delay 2 --connect-timeout 10 --speed-limit 4096 --speed-time 20 \
+         -o "$out.part" "$url" -sS -w '   代理 speed=%{speed_download} B/s\n' || true
+  local got=0
+  if [ -s "$out.part" ]; then got=$(stat -c%s "$out.part" 2>/dev/null || echo 0); fi
+  if [ "${got:-0}" -lt 1048576 ]; then
+    warn "   代理只拿到 $((got/1024)) KB，改直连再试"
+    rm -f "$out.part"
+    curl -L -C - --retry 3 --retry-delay 2 --connect-timeout 15 --speed-limit 4096 --speed-time 20 \
+         -o "$out.part" "$url" -sS -w '   直连 speed=%{speed_download} B/s\n' || true
+  fi
+  # 失败时返回 1 而非 die：GitHub 资产不可达是常态，调用方自行决定是否可继续
+  if [ -s "$out.part" ]; then mv -f "$out.part" "$out"; else return 1; fi
+}
 
 has_conda() { [ -x "$D0_ROOT/miniconda3/bin/conda" ]; }
 
@@ -170,13 +218,14 @@ s4() {
     ok "环境已存在：${ENV_NAME}"
   fi
   local cp_tag="cp${PY_VER//./}"
-  local whl="torch-${TORCH_VER}%2B${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
-  local vwhl="torchvision-${TV_VER}%2B${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
-  say "   安装 torch ${TORCH_VER}+${CUDA_TAG}（阿里云镜像，约 2.5GB；官方源实测仅 94KB/s）"
-  say "   ${TORCH_WHEEL_BASE}/${CUDA_TAG}/${whl}"
-  crun pip install --no-cache-dir -i "$PIP_INDEX" \
-      "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${whl}" \
-      "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${vwhl}"
+  local whl="torch-${TORCH_VER}+${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
+  local vwhl="torchvision-${TV_VER}+${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
+  mkdir -p "$D0_ROOT/wheels"
+  say "   torch ${TORCH_VER}+${CUDA_TAG}（阿里云镜像；官方源实测仅 94KB/s）"
+  dl_wheel "$D0_ROOT/wheels/$whl"  "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${whl//+/%2B}"
+  dl_wheel "$D0_ROOT/wheels/$vwhl" "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${vwhl//+/%2B}"
+  crun pip install --no-cache-dir --proxy "" -i "$PIP_INDEX" \
+      "$D0_ROOT/wheels/$whl" "$D0_ROOT/wheels/$vwhl"
   local probe
   probe="$(crun python -c "import torch;print('OK' if torch.cuda.is_available() else 'CPU-ONLY', torch.__version__, torch.cuda.get_device_name(0) if torch.cuda.is_available() else '-')")"
   say "   $probe"
@@ -211,18 +260,29 @@ s5() {
 # =============================================================================
 s6() {
   run_stage 6 "引擎代码" || return 0
-  if [ -d "$REPO_DIR/.git" ]; then
+  if [ -f "$REPO_DIR/generate_video.py" ]; then
     ok "已存在：$REPO_DIR"
   else
-    say "   clone Soul-AILab/SoulX-FlashHead（★ 不要拉 seven-ocean 的 fork）"
-    git clone --depth 1 https://github.com/Soul-AILab/SoulX-FlashHead "$REPO_DIR"
+    # 本机 git 协议到 github.com 不可达（直连被墙、代理拒连），但 codeload 直连 200。
+    # 因此用 tarball 而非 git clone（代价：没有 .git，无法 git pull 更新）。
+    rm -rf "$REPO_DIR"
+    local tgz="$D0_ROOT/wheels/SoulX-FlashHead-main.tar.gz"
+    say "   下载源码 tarball（codeload 直连）"
+    dl_wheel "$tgz" "https://codeload.github.com/Soul-AILab/SoulX-FlashHead/tar.gz/refs/heads/main"
+    mkdir -p "$REPO_DIR"
+    tar -xzf "$tgz" -C "$REPO_DIR" --strip-components=1
+    [ -f "$REPO_DIR/generate_video.py" ] || die "解压后找不到 generate_video.py，tarball 结构变了"
+    ok "已解压：$REPO_DIR（无 .git）"
   fi
   say "   安装 requirements.txt + ninja"
   # requirements 里若含 flash-attn，pip 会走源码编译（1–2 小时）。这里剔除，交给第 7 阶段用预编译 wheel。
-  grep -viE '^[[:space:]]*flash[-_]?attn' "$REPO_DIR/requirements.txt" > "$D0_ROOT/logs/req.no-fa.txt" || true
-  say "   （已剔除 requirements 中的 flash-attn 行：$(grep -ciE '^[[:space:]]*flash[-_]?attn' "$REPO_DIR/requirements.txt" || echo 0) 行）"
-  crun pip install --no-cache-dir -i "$PIP_INDEX" -r "$D0_ROOT/logs/req.no-fa.txt"
-  crun pip install --no-cache-dir -i "$PIP_INDEX" ninja
+  # requirements 里有两条会和已装的 torch 打架：
+  #   flash-attn（源码编译 1–2h，改由第 7 阶段装预编译 wheel）
+  #   nvidia-nccl-cu12==2.27.3（torch 2.7.1 锁 2.26.2，强装会把 torch 的依赖顶掉）
+  grep -viE '^[[:space:]]*(flash[-_]?attn|nvidia-nccl-cu12)' "$REPO_DIR/requirements.txt" > "$D0_ROOT/logs/req.no-fa.txt" || true
+  say "   （已剔除 flash-attn / nvidia-nccl 冲突行）"
+  crun pip install --no-cache-dir --proxy "" -i "$PIP_INDEX" -r "$D0_ROOT/logs/req.no-fa.txt"
+  crun pip install --no-cache-dir --proxy "" -i "$PIP_INDEX" ninja
   ok "依赖安装完成"
 }
 
@@ -232,7 +292,7 @@ s6() {
 s7() {
   run_stage 7 "FlashAttention" || return 0
   if [ "$WITH_FA" -eq 0 ]; then
-    warn "按 --no-flash-attn 跳过。注意：引擎多半 import flash_attn，跳过后 Day 1 可能起不来。"
+    warn "按 --no-flash-attn 跳过。引擎会 fallback 到 PyTorch SDPA（flash_head_model.py 的 else 分支）。"
     return 0
   fi
   if crun python -c "import flash_attn" >/dev/null 2>&1; then
@@ -246,10 +306,14 @@ s7() {
     abi_flag="$(crun python -c 'import torch;print("TRUE" if torch._C._GLIBCXX_USE_CXX11_ABI else "FALSE")' 2>/dev/null | tail -1 || echo FALSE)"
     [ -n "$abi_flag" ] || abi_flag=FALSE
     local whl="flash_attn-${FA_VER}%2Bcu12${tmj}cxx11abi${abi_flag}-${cp_tag}-${cp_tag}-linux_x86_64.whl"
-    local url="https://github.com/Dao-AILab/flash-attention/releases/download/v${FA_VER}/${whl}"
-    say "   预编译 wheel（torch ABI=${abi_flag}）："
-    say "   $url"
-    if crun pip install --no-cache-dir -i "$PIP_INDEX" "$url"; then
+    say "   预编译 wheel（torch ABI=${abi_flag}）"
+    if ! dl_gh "$D0_ROOT/wheels/${whl//%2B/+}" "https://github.com/Dao-AILab/flash-attention/releases/download/v${FA_VER}/${whl}"; then
+      warn "GitHub releases 资产不可达（objects.githubusercontent.com 被墙，代理 0 B/s）"
+      warn "引擎 flash_head_model.py 有 else 分支会 fallback 到 F.scaled_dot_product_attention，"
+      warn "画质不受影响（数学等价），仅峰值吞吐略降。继续 Day 1 出片；速度数据需补装 FA 后重测。"
+      return 0
+    fi
+    if crun pip install --no-cache-dir --proxy "" -i "$PIP_INDEX" "$D0_ROOT/wheels/${whl//%2B/+}"; then
       if crun python -c "import flash_attn" >/dev/null 2>&1; then
         ok "flash_attn $(crun python -c 'import flash_attn;print(flash_attn.__version__)')（预编译，零编译）"
         return 0
@@ -289,7 +353,7 @@ s8() {
 s9() {
   run_stage 9 "模型权重" || return 0
   export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
-  crun pip install --no-cache-dir -i "$PIP_INDEX" "huggingface_hub[cli]"
+  crun pip install --no-cache-dir --proxy "" -i "$PIP_INDEX" "huggingface_hub[cli]"
   local hfcli
   if crun sh -c 'command -v hf' >/dev/null 2>&1; then hfcli="hf download"; else hfcli="huggingface-cli download"; fi
   say "   下载器：$hfcli"
