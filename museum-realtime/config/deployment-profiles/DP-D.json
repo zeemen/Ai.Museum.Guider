@@ -1,0 +1,44 @@
+{
+  "profile_id": "DP-D",
+  "display_name": "纯云（零本地算力）",
+  "delta_base": "DP-A",
+  "terminal_requirements": {
+    "os": ["windows", "linux", "macos", "ios", "android"],
+    "cpu": "任意（一台 PAD 即可）",
+    "ram_gb_min": 2,
+    "browser": "chromium-based",
+    "requires_local_gpu": false
+  },
+  "edge_requirements": {
+    "present": false,
+    "same_machine": false,
+    "vram_gb_min": 0,
+    "os": []
+  },
+  "lip_sync_engine": "cloud-saas",
+  "concurrency_max": 4,
+  "network": {
+    "requires_internet": true,
+    "lan_quality": "public-internet",
+    "network_hop_ms_budget": 300
+  },
+  "experience_delta": [
+    { "axis": "V1", "expected": "full" },
+    { "axis": "V2", "expected": "full", "note": "由云口型 SaaS 负责；300ms 链路预算不得用于放宽 T-a ≤80ms 与 T-c ≤300ms —— 跨公网实测超标即 NO-GO。" },
+    { "axis": "V3", "expected": "full" },
+    { "axis": "V4", "expected": "full" },
+    { "axis": "V5", "expected": "full" },
+    { "axis": "A1", "expected": "full" },
+    { "axis": "A2", "expected": "full" },
+    { "axis": "A3", "expected": "full" },
+    { "axis": "A4", "expected": "degraded", "note": "公网抖动会在流式分段衔接处引入可辨识的拼接断点与音色跳变（A4 一票否决项）。验收必须按 A4 单独盲听 + 波形比对；不达标即 NO-GO，不得以「纯云形态」为由放宽。" },
+    { "axis": "E1", "expected": "full" },
+    { "axis": "E2", "expected": "full" },
+    { "axis": "E3", "expected": "degraded", "note": "云侧无本地中控网关 —— 灯光联动需馆方把中控接口暴露到公网（多数馆方不接受），默认不提供。" },
+    { "axis": "E4", "expected": "degraded", "note": "定向音响 / 环境噪声自适应需本地音频链路；纯云形态下仅浏览器默认输出，AEC 参考端回送受限，影响打断（T-c）可靠性。" },
+    { "axis": "E5", "expected": "degraded", "note": "播放控制退化为浏览器内控制（MSE / HLS），无本地播放器级「≤300ms 声画同停」与续播保证，须实测复核。" },
+    { "axis": "E6", "expected": "degraded", "note": "三层音量（系统 / TTS / 媒体）在浏览器沙箱内无法完整分离，调媒体音量可能连带 TTS。" },
+    { "axis": "E7", "expected": "degraded", "note": "异馆部署时 Tool Gateway 越权面扩大且遥测出馆；需单独做越权与数据处理条款核查（17 §3 红线：不得作为唯一形态）。" }
+  ],
+  "license_note": "云口型 SaaS / 云 ASR / 云 TTS 均按供应商条款，须逐项核资质与数据处理协议；供应商绑定与长期成本须进报价。不得作为唯一交付形态。"
+}

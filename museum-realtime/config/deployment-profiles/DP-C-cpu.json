@@ -1,0 +1,44 @@
+{
+  "profile_id": "DP-C",
+  "display_name": "瘦客户端 + 边缘服务端（纯 CPU 降级服务端 · 预生成池）",
+  "delta_base": "DP-A",
+  "terminal_requirements": {
+    "os": ["windows", "linux", "macos", "ios", "android"],
+    "cpu": "任意（终端零算力，仅采集 + 播放 + UI）",
+    "ram_gb_min": 2,
+    "browser": "chromium-based",
+    "requires_local_gpu": false
+  },
+  "edge_requirements": {
+    "present": true,
+    "same_machine": false,
+    "vram_gb_min": 0,
+    "os": ["windows", "linux"]
+  },
+  "lip_sync_engine": "viseme-fallback",
+  "concurrency_max": 1,
+  "network": {
+    "requires_internet": true,
+    "lan_quality": "gigabit-lan",
+    "network_hop_ms_budget": 50
+  },
+  "experience_delta": [
+    { "axis": "V1", "expected": "degraded", "note": "无表情推理 —— 表情完全由素材承载，且没有逐句情绪切换能力（只在素材片段间切换）。" },
+    { "axis": "V2", "expected": "degraded", "note": "viseme-fallback 仅做 6 位口型（张口 / 齐齿 / 圆唇 / 撮口 / 闭唇 / 鼻音），无真实唇形与牙齿；口型同步偏差按 80ms 门槛单独实测，不达标即 NO-GO。" },
+    { "axis": "V3", "expected": "full" },
+    { "axis": "V4", "expected": "full" },
+    { "axis": "V5", "expected": "full" },
+    { "axis": "A1", "expected": "full" },
+    { "axis": "A2", "expected": "full" },
+    { "axis": "A3", "expected": "full" },
+    { "axis": "A4", "expected": "full" },
+    { "axis": "E1", "expected": "full" },
+    { "axis": "E2", "expected": "full" },
+    { "axis": "E3", "expected": "full" },
+    { "axis": "E4", "expected": "full" },
+    { "axis": "E5", "expected": "full" },
+    { "axis": "E6", "expected": "full" },
+    { "axis": "E7", "expected": "full" }
+  ],
+  "license_note": "纯 CPU 链（viseme-fallback 为本项目自研映射，无第三方权重许可负担）；TTS 走云或本地轻量引擎。适用于预生成池与演示兜底，非主力形态。"
+}

@@ -1,0 +1,44 @@
+{
+  "profile_id": "DP-A",
+  "display_name": "单机自足 · x86 + NVIDIA（4070 8G 级起）",
+  "delta_base": "DP-A",
+  "terminal_requirements": {
+    "os": ["windows", "linux"],
+    "cpu": "x86_64 8 核及以上（建议 32G 内存 + NVMe）",
+    "ram_gb_min": 16,
+    "browser": "none",
+    "requires_local_gpu": true
+  },
+  "edge_requirements": {
+    "present": true,
+    "same_machine": true,
+    "vram_gb_min": 8,
+    "os": ["windows", "linux"]
+  },
+  "lip_sync_engine": "soulx-flashhead-lite",
+  "concurrency_max": 1,
+  "network": {
+    "requires_internet": true,
+    "lan_quality": "not-applicable",
+    "network_hop_ms_budget": 0
+  },
+  "experience_delta": [
+    { "axis": "V1", "expected": "full" },
+    { "axis": "V2", "expected": "full", "note": "基准档。口型同步偏差 ≤80ms（18 号 T-a）须由 D0-A 实测回填，未实测前不得对外承诺。" },
+    { "axis": "V3", "expected": "full" },
+    { "axis": "V4", "expected": "full" },
+    { "axis": "V5", "expected": "full" },
+    { "axis": "A1", "expected": "full" },
+    { "axis": "A2", "expected": "full" },
+    { "axis": "A3", "expected": "full" },
+    { "axis": "A4", "expected": "full" },
+    { "axis": "E1", "expected": "full" },
+    { "axis": "E2", "expected": "full" },
+    { "axis": "E3", "expected": "full" },
+    { "axis": "E4", "expected": "full" },
+    { "axis": "E5", "expected": "full" },
+    { "axis": "E6", "expected": "full" },
+    { "axis": "E7", "expected": "full" }
+  ],
+  "license_note": "SoulX-FlashHead 代码 Apache-2.0（已逐字核对）；权重许可 ⛔ 待确认；上游 Wan2.1 / LTX-Video 许可链待核。对外交付前必须闭环（裁决 35）。"
+}

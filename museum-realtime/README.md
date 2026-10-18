@@ -16,7 +16,7 @@ Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先�
 
 ```bash
 cd museum-realtime
-npm test          # 40 项（契约正反例 + 状态机 + R0 端到端 + Golden Set 14 项）
+npm test          # 125 项（契约正反例 + 档位 27 项 + 状态机 + R0 端到端 + Golden Set 14 项）
 npm run demo      # 打印 R0 全链路事件轨迹 + 时延报告
 npm run golden    # 打印 Golden Conversation Set 覆盖报告 + 校验结果
 ```
@@ -38,7 +38,7 @@ Barge-in P95=26ms            → W1 Gate (<400ms): PASS ✅
 ```
 museum-realtime/
 ├── CONTRACTS.md                      契约冻结总览（先读这个）
-├── contracts/                        7 份 JSON Schema（W1 冻结）
+├── contracts/                        8 份 JSON Schema（7 份 W1 冻结 + 1 份档位契约）
 │   ├── README.md                         ★ 契约区边界说明（A 区 = 权威 / 与 B 区的关系）
 │   ├── event-envelope.schema.json        一切消息的外壳
 │   ├── turn-state.schema.json            12 态 + W1 五态粗投影
@@ -46,7 +46,8 @@ museum-realtime/
 │   ├── agent-request.schema.json
 │   ├── agent-response.schema.json
 │   ├── avatar-command.schema.json        Avatar Adapter 唯一指令
-│   └── interaction-plan.schema.json      Interaction Director 输出（W8 定稿）
+│   ├── interaction-plan.schema.json      Interaction Director 输出（W8 定稿）
+│   └── deployment-profile.schema.json    ★ 部署档位（DP-A/B/C/D · 体验差异必填）
 ├── src/
 │   ├── contract/
 │   │   ├── validate.js               极简 JSON Schema 子集校验器（零依赖）
@@ -62,6 +63,7 @@ museum-realtime/
 │   │   └── mock-avatar.js            Mock Avatar Player（2D 素材层）
 │   ├── runtime/
 │   │   ├── cancellation.js           CancellationToken + Registry
+│   │   ├── deployment-profile.js     ★ 档位解析 + 适配器装配（反静默回退）
 │   │   └── skeleton.js               ★ 编排层（ConversationSkeleton）
 │   ├── metrics/
 │   │   └── latency-logger.js         T0–T7 里程碑 + TTFMA/Barge-in 报告
@@ -70,11 +72,15 @@ museum-realtime/
 │   ├── gc-v1.0.jsonl                 Golden Conversation Set（122 组 × 420 轮）
 │   ├── anchors.json                  12 个展品锚点（占位，待馆方资料替换）
 │   └── avatar-samples.json           B02 §136 六段形象视频样本
-└── test/
-    ├── turn-state-machine.test.js    10 项
+└── test/                              125 项（node --test test/*.test.js）
+    ├── turn-state-machine.test.js    9 项
     ├── contract.test.js              11 项
-    ├── r0-demo.test.js               5 项
-    └── golden-set.test.js            14 项（结构 / 覆盖度 / 反路线回退）
+    ├── r0-demo.test.js               6 项
+    ├── golden-set.test.js            14 项（结构 / 覆盖度 / 反路线回退）
+    ├── clip-catalogue.test.js        23 项
+    ├── html-video.test.js            7 项
+    ├── http-agent.test.js            28 项
+    └── deployment-profile.test.js    27 项（档位契约正反例 / 全档装配 / 反静默回退）
 ```
 
 ---
@@ -188,5 +194,5 @@ ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当
 ## 浏览器视频宿主（第五批）
 
 新增 [HtmlVideoPresenter](docs/html-video-presenter.md)，实现真实 video 首帧确认、按代次停止与资源释放。
-Node 回归现为 98 项通过；真实 Chrome 的桌面/手机尺寸测试通过。
+Node 回归现为 125 项通过（含档位契约 27 项）；真实 Chrome 的桌面/手机尺寸测试通过。
 验证使用临时合成 WebM，不改变真实素材目录；正式宿主桥接、真实语音和形象验收仍待完成。

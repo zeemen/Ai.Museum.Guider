@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://museum-ai-guide.local/contracts/deployment-profile.schema.json",
+  "title": "Deployment Profile",
+  "description": "部署档位声明（DP-A / DP-B / DP-C / DP-D 四档）。回答四件事：这台机器属于哪档、该装配哪些适配器、差在哪、许可什么状态。上位依据：17.算力架构与设备适配方案 §3/§4.1/§8.3 + 10.开发路线与周期任务总表 裁决 34 / 35 / 36 / 39。落 A 区（编排骨架契约）——因为档位决定 Adapter 如何装配，且对外报价与验收必须能引用对外口径。",
+  "type": "object",
+  "required": [
+    "profile_id",
+    "display_name",
+    "delta_base",
+    "terminal_requirements",
+    "edge_requirements",
+    "lip_sync_engine",
+    "concurrency_max",
+    "network",
+    "experience_delta",
+    "license_note"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "enum": ["DP-A", "DP-B", "DP-C", "DP-D"],
+      "description": "档位标识，封闭枚举（§1.2 四档）。不允许出现第五档 —— 防止档位口径在实现里漂移。"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "可读名称，用于报价与验收文档引用，例如「单机自足 · x86+NVIDIA」。"
+    },
+    "delta_base": {
+      "type": "string",
+      "enum": ["DP-A", "DP-B", "DP-C", "DP-D"],
+      "description": "本档 experience_delta 的参照档。项目基准档定为 DP-A（单机自足、无外部依赖、已具备完整环境联动能力）。基准档自身该项必须等于自己的 profile_id，且 16 个体验轴必须全为 full。"
+    },
+    "terminal_requirements": {
+      "type": "object",
+      "required": ["os", "cpu", "ram_gb_min", "browser", "requires_local_gpu"],
+      "additionalProperties": false,
+      "properties": {
+        "os": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["windows", "linux", "macos", "ios", "android"] },
+          "description": "终端（交互所在那台设备）允许的操作系统集合。"
+        },
+        "cpu": {
+          "type": "string",
+          "minLength": 1,
+          "description": "终端 CPU 要求（自然语言，写门槛不写型号推销），例如「x86_64 8 核及以上」。"
+        },
+        "ram_gb_min": { "type": "integer", "minimum": 1, "description": "终端内存下限（GB）。" },
+        "browser": {
+          "type": "string",
+          "enum": ["none", "chromium-based"],
+          "description": "终端是否需要浏览器。none = 本机全屏输出，不依赖浏览器；chromium-based = 需要 Chromium 内核（WebRTC / MSE）。"
+        },
+        "requires_local_gpu": {
+          "type": "boolean",
+          "description": "终端是否需要本机 GPU 参与推理。DP-C / DP-D 为 false（终端零算力）。"
+        }
+      }
+    },
+    "edge_requirements": {
+      "type": "object",
+      "required": ["present", "same_machine", "vram_gb_min", "os"],
+      "additionalProperties": false,
+      "properties": {
+        "present": {
+          "type": "boolean",
+          "description": "本档是否存在「边缘 / 本机服务端」这一角色。DP-D 为 false（全部走云）。"
+        },
+        "same_machine": {
+          "type": "boolean",
+          "description": "服务端是否与终端同机。DP-A / DP-B 为 true（单机自足），DP-C / DP-D 为 false。"
+        },
+        "vram_gb_min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "服务端显存下限（GB）。0 = 不要求独显（纯 CPU 降级档 / 无本机服务端）。present=false 时必须为 0。"
+        },
+        "os": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "type": "string", "enum": ["windows", "linux", "macos", "ios", "android"] },
+          "description": "服务端操作系统集合。present=false 时为空数组。"
+        }
+      }
+    },
+    "lip_sync_engine": {
+      "type": "string",
+      "enum": ["soulx-flashhead-lite", "musetalk-15-mlx", "cloud-saas", "viseme-fallback"],
+      "description": "口型引擎，封闭枚举（§4.1 映射表 + 纯 CPU 降级档）。soulx-flashhead-lite = DP-A/DP-C(NVIDIA)；musetalk-15-mlx = DP-B；cloud-saas = DP-D；viseme-fallback = 纯 CPU 降级（仅 6 位口型，无真实唇形）。"
+    },
+    "concurrency_max": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "并发路数上限。DP-A 8G → 1（§10.1 风险 R-B）；DP-C 由服务端显卡决定（4070 8G → 1，4090 → 3+）。"
+    },
+    "network": {
+      "type": "object",
+      "required": ["requires_internet", "lan_quality", "network_hop_ms_budget"],
+      "additionalProperties": false,
+      "properties": {
+        "requires_internet": {
+          "type": "boolean",
+          "description": "是否必须公网（LLM 走云 API 时为 true）。断网后果须在 license_note 或交付口径中说明。"
+        },
+        "lan_quality": {
+          "type": "string",
+          "enum": ["not-applicable", "gigabit-lan", "public-internet"],
+          "description": "链路质量要求。not-applicable = 无网络跳（单机自足）。"
+        },
+        "network_hop_ms_budget": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "链路时延预算（ms），计入 §5 时延重算。0 = 无网络跳。该预算不得用于放宽 18 号 T-a/T-c 与 KPI 门槛。"
+        }
+      }
+    },
+    "experience_delta": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "description": "本档相对 delta_base 的体验差异声明。**必须完整覆盖 16 个轴**（18 号 V1–V5 五维视觉 + A1–A4 听觉轴，19 号 E1–E7 七子系统）——完整性从机制上杜绝「悄悄降画质」与「悄悄关掉灯光联动」（17 §10.2 红线 2）。expected 非 full 的条目必须写 note 说明差在哪、如何处置。",
+      "items": {
+        "type": "object",
+        "required": ["axis", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "V1", "V2", "V3", "V4", "V5",
+              "A1", "A2", "A3", "A4",
+              "E1", "E2", "E3", "E4", "E5", "E6", "E7"
+            ],
+            "description": "体验轴：V1 表情 / V2 嘴形 / V3 头部(含视线) / V4 躯干 / V5 手部；A1 韵律重音 / A2 停顿呼吸 / A3 语气词人味 / A4 无合成痕迹；E1 场景位置 / E2 内容数据 / E3 灯光 / E4 音响 / E5 播放控制 / E6 音量控制 / E7 后台中控。"
+          },
+          "expected": {
+            "type": "string",
+            "enum": ["full", "degraded", "absent"],
+            "description": "相对基准档的预期：full 等同基准档；degraded 可达标但更差或需额外条件；absent 本档不提供。**注意：degraded ≠ 门槛下调** —— 18/19 的分数门槛与一票否决项在任何档位都不变（裁决 32/34）。"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "description": "差在哪 / 观测依据 / 处置方式。expected 非 full 时必填。"
+          }
+        }
+      }
+    },
+    "license_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "该档涉及引擎的许可状态与对外交付限制（裁决 35：开发期豁免不覆盖对外交付）。"
+    }
+  }
+}

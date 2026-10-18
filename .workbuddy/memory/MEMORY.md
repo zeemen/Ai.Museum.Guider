@@ -1,50 +1,51 @@
-# 项目长期记忆（精简版 · 2026-10-17）
+# 项目长期记忆（精简版 · 2026-10-18）
 
-> 全文（41.9K）归档：`memory/archive/MEMORY-2026-10-15-全文归档.md`。需细节（调优铁律/API 陷阱/人脸框标定/UE 历史资产/文档体系逐条）读归档。本文件只留跨会话必记的路线、红线、门槛与指针。
+> 全文归档：`memory/archive/MEMORY-2026-10-15-全文归档.md`（41.9K）。本文件只留路线、红线、门槛与指针。
 
-## 一、当前路线（裁决 34/37/38/39，2026-10-15）
+## 一、当前路线（裁决 34/37/38/39）
 
 数字人 = **2D 实时视频 + AIGC 虚拟形象**，**算力不依赖 GPU 硬件**（不依赖 4090 类高端卡）。
-- 四档：**DP-A** x86+NVIDIA（4070 8G 起，1 路）｜**DP-B** Apple Silicon（达标 = **M4 Pro/Max 及以后**，M1–M3 仅预生成）｜**DP-C** 瘦客户端+边缘服务端（**推荐主力**）｜**DP-D** 纯云（**不得作唯一形态**）。
+- 四档：**DP-A** x86+NVIDIA（4070 8G 起，1 路）｜**DP-B** Apple Silicon（达标 = **M4 Pro/Max+**，M1–M3 仅预生成）｜**DP-C** 瘦终端+边缘服务端（**主力**）｜**DP-D** 纯云（**不得唯一**）。
 - 「路径乙 = 4090 一机两用」**作废**；4090 降为可选加速。
 - **红线**：体验门槛不因硬件降档而下调（裁决 32/34）—— 降档 ≠ 降标准，每档填 `experience_delta`。
-- **唯一评价轴 = 交互自然度**（裁决 37）：技术栈不参与评分；禁以技术名词代替自然度证据；不禁 3D/UE，但由需求拉动而非内部追求。
-- 合格单位是「**一场**」（裁决 38）：12 态管轮内 ≠ 五阶段管场内，禁以「12 态跑通」代替全流程验收。
+- **唯一评价轴 = 交互自然度**（裁决 37）：技术栈不参与评分；禁以技术名词代替自然度证据；不禁 3D/UE，由需求拉动。
+- 合格单位 = **一场**（裁决 38）：12 态管轮内 ≠ 五阶段管场内，禁以「12 态跑通」代替全流程验收。
 
-## 二、权威文档索引
+## 二、文档索引
 
-- `01…V3.2.md` 路线总纲（R1–R11）｜`17` 算力四档｜`18` 自然度五维｜`19` 五阶段·七子系统｜`20` 迁移引导｜`21` Windows 落地验收｜`22` D0-A 执行包
-- `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.16，**5 周基线**；B04 5 周为基线，B03 12 周为延期预案）
-- `11`–`16` = W1–W5 派发包（契约已定型）｜`12` Golden Set `gc-v1.0`（122 组/420 轮，受控资产，禁入知识库）
-- 契约真相源 = `museum-realtime/contracts/`（**A 区 7 份**）；`Ai-museum-Guider-GPT/museum-ai-guide/contracts/`（34+legacy 3）仅域内自留（裁决 36）
+- `01`（V3.2 总纲 R1–R11）｜`17` 算力四档｜`18` 五维｜`19` 五阶段·七子系统｜`20` 迁移｜`21` Win 验收｜`22` D0-A 执行包
+- `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.16，**5 周基线**；B03 12 周仅延期预案）
+- `11`–`16` = W1–W5 派发包｜`12` Golden Set `gc-v1.0`（122 组/420 轮，受控，禁入知识库）
+- 契约真相源 = `museum-realtime/contracts/`（**A 区 8 份** = W1 冻结 7 份 + `deployment-profile`）；`Ai-museum-Guider-GPT/museum-ai-guide/contracts/`（34+legacy 3）仅域内自留（裁决 36）
+- **档位契约已落地（10-18）**：`config/deployment-profiles/`（DP-A/B/C/**C-cpu**/D，**实例名≠档位**）+ `src/runtime/deployment-profile.js`（反静默回退）；**`experience_delta` 强制 16 轴全覆盖**，非 full 必写 note。`npm run profile` 出档位清单。`npm test`=**125**。
 
-## 三、验收门槛（数字口径）
+## 三、验收门槛
 
-- 五维 **V1 表情/V2 嘴形/V3 头部（含视线）/V4 躯干/V5 手部** 各 ≥4.0；**任一 <3.5 → NO-GO**（木桶制）
-- 时序一票否决：**T-a 口型相位 ≤80ms**｜T-b 起手时机｜**T-c 停口收势（打断 ≤300ms 声画同停）**｜T-d 切换 200–300ms 交叉淡化｜T-e 语音分段拼接
+- 五维 **V1 表情/V2 嘴形/V3 头部(含视线)/V4 躯干/V5 手部** 各 ≥4.0；**任一 <3.5 → NO-GO**
+- 时序一票否决：**T-a 口型相位 ≤80ms**｜T-b 起手时机｜**T-c 停口收势（打断 ≤300ms 声画同停）**｜T-d 切换 200–300ms｜T-e 分段拼接
 - 听觉 **A1–A4 ≥4.2**（先单独盲听不配画面）｜五阶段 **S1–S5 各 ≥4.0**
 - KPI：**TTFMA P50 ≤1.2s / P95 ≤2.0s**；Barge-in ≤300ms；**T4 首帧 ≤300ms**
 - **硬件门槛只采信本项目实测**（裁决 39-a）：不引厂商数字；未实测标「待验证外推」
 
 ## 四、D0 验证现状
 
-- **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛 ≥25，底线 ≥20，须用**序列级整段运行**口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（内部 V1.4，DP-B 门槛唯一来源）。
-- **D0-A（Win+WSL2+CUDA/3080Ti 16G）= 首要 P0**：画质定责（模型固有 vs MLX 移植损失）+ D0-D 引擎一致性 + DP-A 判定。
-- ★ **wsl.exe 被本机安全策略列入程序黑名单**（会话内不可执行、不可绕过）→ 执行形态 = `D0技术验证/scripts/d0a_bootstrap.sh`（11 阶段可重入）+ `22.D0-A 执行包…V1.0.md`，由用户在 WSL 终端执行。`.wslconfig` = memory 20GB / processors 12 / swap 16GB。
-- ★ **3080Ti 结论一律标「上界验证」**，**不背书 4070 8G 档**；8G 档走显存约束复测（`set_per_process_memory_fraction(8192/16384)`）。
-- 对照素材权威源 = `D0技术验证/assets/`（露齿最难档，带耳麦）；**两机对照前必须 sha256 对齐**，哈希已落 `SHA256SUMS`。
+- **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛 ≥25、底线 ≥20，须**整段序列级**口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（DP-B 门槛唯一来源）。
+- **D0-A（WSL2+CUDA/3080Ti）= 首要 P0**：画质定责（模型固有 vs MLX 移植损失）+ D0-D 引擎一致性 + DP-A 判定。
+- ★ **wsl.exe 被列入程序黑名单**（会话内不可执行、不可绕过）→ 形态 = `D0技术验证/scripts/d0a_bootstrap.sh`（11 阶段可重入）+ `22.D0-A 执行包…V1.0.md`，用户自行在 WSL 终端跑。`.wslconfig` = memory 20GB / processors 12 / swap 16GB。
+- ★ **3080Ti 结论标「上界验证」**，**不背书 4070 8G 档**；8G 走显存约束复测（`set_per_process_memory_fraction(8192/16384)`）。
+- 对照素材 = `D0技术验证/assets/`（露齿最难档，带耳麦）；**两机对照前必须 sha256 对齐**，哈希已落 `SHA256SUMS`。
 
 ## 五、双机分工与仓库
 
-- **Windows 笔记本（3080Ti 16G）= D0-A + 全部 Node/Python 开发**；**Mac 只留 Apple 专属**（D0-B MLX/MuseumGuideUE）。
-- 仓库 `github.com/zeemen/Ai.Museum.Guider`（**私有**，main）。★ 远端自 `9b72912` 起含 `:` 文件名 → **Windows 无法 clone**，`3c4c182` 已改名修复；文档写的「基线 `0ee7850`」已过期。
+- **Win 笔记本（3080Ti 16G）= D0-A + 全部 Node/Python 开发**；**Mac 只留 Apple 专属**（D0-B MLX/MuseumGuideUE）。
+- 仓库 `github.com/zeemen/Ai.Museum.Guider`（**私有**，main）。★ `9b72912` 含 `:` 文件名使 **Windows 无法 clone**，`3c4c182` 已改名修复；文档「基线 `0ee7850`」已过期。
 - 纪律：收工 push / 开工 pull；**禁两机同时有未推送改动过夜**；按主题提交。
 - 笔记本测延迟必须**插电 + 最佳性能**，否则数据作废。
-- git 三配置（已配）：`core.quotepath=false`/`core.longpaths=true`/`core.autocrlf=false`。
+- git 三配置已配：`quotepath=false`/`longpaths=true`/`autocrlf=false`。
 
-## 六、其他要点
+## 六、其他
 
-- UE/MetaHuman/GuideDriver = **历史资产**（UE 降为需求拉动的旗舰 SKU，不再调优；GuideDriver 协议留作 Avatar Adapter 契约）。
+- UE/MetaHuman/GuideDriver = **历史资产**（UE 降为需求拉动的旗舰 SKU，不再调优；协议留作 Avatar Adapter 契约）。
 - 合规：AI 生成内容须**显式+隐式标识**（《标识办法》2025-09-01 + GB 45438-2025）。
-- 许可：SoulX **代码 Apache-2.0 ✅**/权重待确认 🔴/上游 Wan2.1·LTX-Video 待核 🔴；**Qwen Image 必须走百炼 API**（开源权重仅非商用）；Wav2Lip 系禁用。
-- 坑：`node --test` 必须传 glob（`test/*.test.js`）；`museum-ai-guide/.git.inactive` **不要改回 `.git`**；`guide-agent` 测试走 `npm run test:conformance`（跟随 PORT，默认 8080），网关 **id 去重与 seq 水位跨连接持久** → 测试须每轮唯一 id + 递增 seq，否则第二次运行 11/18 假失败。
+- 许可：SoulX **代码 Apache-2.0 ✅**/权重待确认 🔴/上游 Wan2.1·LTX-Video 待核 🔴；**Qwen Image 走百炼 API**（开源权重仅非商用）；Wav2Lip 系禁用。
+- 坑：`node --test` 必须传 glob；`museum-ai-guide/.git.inactive` **勿改回 `.git`**；`guide-agent` 走 `npm run test:conformance`（跟随 PORT，默认 8080），网关 **id 去重与 seq 水位跨连接持久** → 测试须每轮唯一 id + 递增 seq，否则二次运行假失败。

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-18 · 部署档位契约（DP-A/B/C/D）
+
+- 新增 A 区第 8 份契约 `contracts/deployment-profile.schema.json`：档位封闭枚举、引擎映射、并发上限、网络跳预算、**16 轴体验差异**、许可状态。
+- 新增 `config/deployment-profiles/` 五个实例：`DP-A` / `DP-B` / `DP-C` / `DP-C-cpu` / `DP-D`；**实例名 ≠ 档位**（DP-C 的纯 CPU 变体用 `viseme-fallback` 表达 §4.1 降级，不新增第五档）。
+- 新增 `src/runtime/deployment-profile.js`：`listProfiles` / `loadProfile` / `assembleAdapters` / `resolveDeployment`，12 个稳定错误码；**缺档位或字段非法一律抛错，禁止静默回退默认档**。
+- 机制级约束：`experience_delta` 必须**完整覆盖 16 轴**（18 号 V1–V5 + A1–A4、19 号 E1–E7），非 `full` 必须写 `note` —— 把「不得悄悄降画质 / 悄悄关灯光」落到代码。
+- 新增 `npm run profile` / `scripts/show-deployment-profile.mjs`：列档位清单或单档装配，可直接用于报价与现场确认。
+- 27 项档位测试（4 档正例 + 13 条反例 + 全档装配 + 反静默回退）；**125 项全绿，既有 98 项零回归**。
+- 同步订正 `CONTRACTS.md` / `contracts/README.md` / `README.md` 的契约份数（7 → 8）与过期测试计数（40 → 125）。
+
 ## 2026-10-15 · A → B Agent HTTP adapter
 
 - ConversationSkeleton 支持注入 Agent 与可信 Context provider，HTTP 路径不再使用 Demo 展品/访客假设。
