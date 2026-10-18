@@ -5,7 +5,7 @@
 
 | 隔离定义 | 当前消费者 | 退出条件 | 状态 |
 |---|---|---|---|
-| agent-request-snapshot | museum_agent.runtime.Supervisor.run；现有 `/v1/respond` 与技能回归 | 新入口完成 A 请求到可信 Context Resolver 的适配及权限、重放测试 | ⏳ 未迁 |
+| agent-request-snapshot | museum_agent.runtime.Supervisor.run；现有 `/v1/respond` 与技能回归 | 新入口完成 A 请求到可信 Context Resolver 的适配及权限、重放测试 | ✅ **2026-10-19 已迁** |
 | interaction-plan-3d | InteractionDirector、InteractionPlayback；内部 response-envelope；interaction fixtures；历史 UE5 参考消费者 | 2D Director、素材白名单与实际播放器替换全部消费者 | 🔒 **守卫已立（2026-10-19）**：出口代码守卫 + schema tripwire，见下 |
 | realtime-event-envelope | ~~B museum_realtime.protocol 及其 websocket 服务、测试~~ | 迁移至 A 会话/轮次序号分配器并完成打断、乱序与回放验收 | ✅ **2026-10-19 已迁** |
 
@@ -57,3 +57,26 @@ agent-response 装配 avatar-command，素材白名单 = `ReviewedClipCatalogue`
 manifest，`review=approved` 才可授权），播放器 = `reviewed-avatar.js` / html-video。
 legacy 3D 的**替换条件**已具备，剩余动作是终端切换到 `/v2` 后停用 `/v1` 的
 `interaction` 字段（语义迁移，随终端切换批次执行）。
+
+## agent-request-snapshot 退出验收（2026-10-19 · 第三批）
+
+退出条件「新入口完成 A 请求到可信 Context Resolver 的适配及权限、重放测试」逐项达成：
+
+- **适配** ✅：`CanonicalAgentBridge.respond` 把 A `agent-request`（turn 域、内联 context 断言）
+  适配到可信 Context Resolver——快照取数、context 断言逐一核对（`wire_context_mismatch`）、
+  终端归属（`context_owner_mismatch`）、快照有效期（`wire_context_expired`）、只读技能白名单。
+- **权限** ✅：入口要求 `{agent.reply, context.read}`，下发 Supervisor 的 principal
+  剥离 `device.show / conversation.stop / context.write`；任何 actions 响应
+  → `wire_response_policy_violation`（canonical 入口纯只读）。
+- **重放** ✅（本批补齐 + 修一个真实缺口）：
+  - 修 **`runtime.py` 回执缺口**：回执只缓存副作用响应，只读请求同 request_id
+    **换内容会被静默重执行**。现以 `fingerprints` 登记所有 request_id 的请求指纹：
+    指纹不同 → `request_id_reused`(409)；指纹相同 → 照常（只读按设计重查证据，
+    副作用仍由回执短路，4096 容量淘汰最旧指纹——淘汰只弱化检测、绝不重放副作用）。
+  - 测试 `test_wire_replay.py`（4 项）：只读重放确定性 + 无副作用（桥接与 `/v2` 端到端）、
+    request_id 换内容 409（桥接与 `/v2` 端到端）。
+  - 语义保持：`rechecks_evidence_on_repeat`（同指纹重查证据）与
+    `stop_receipt_and_idempotency`（副作用回执短路）双双保持通过。
+
+legacy `museum-agent-request/1.0` 定义保留至 `/v1` 下线（它仍是冻结信封 `data` 的
+内部入参形态）；`/v2` 全程只消费 A `agent-request`。

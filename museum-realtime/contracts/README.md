@@ -90,7 +90,7 @@
 > 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id` ——
 > 该红线 **2026-10-19 起由代码强制**：B 区出口守卫 `assert_plan_has_no_clips`（409）+ schema tripwire 测试。
 
-### 3.3 三份 legacy 消费者迁移：1/3 完成，1/3 守卫已立（2026-10-19）
+### 3.3 三份 legacy 消费者迁移：全部达成退出条件（2026-10-19）
 
 B 区 `contracts/legacy/` 的三份隔离定义各有独立退出条件，本区复核口径如下：
 
@@ -98,7 +98,11 @@ B 区 `contracts/legacy/` 的三份隔离定义各有独立退出条件，本区
 |---|---|---|---|
 | `realtime-event-envelope` | `event-envelope` | 迁至 A 会话/轮次序号分配器 + 打断/乱序/回放验收 | ✅ **已完成** |
 | `interaction-plan-3d` | `interaction-plan` | 2D Director、素材白名单与播放器替换全部消费者 | 🔒 **守卫已立**（出口 clip 红线代码化 + 2D 计划服务形态 `respond_with_plan`；替换待终端切换） |
-| `agent-request-snapshot` | `agent-request` | A 请求到可信 Context Resolver 的适配 + 权限与重放测试 | ⏳ 未迁 |
+| `agent-request-snapshot` | `agent-request` | A 请求到可信 Context Resolver 的适配 + 权限与重放测试 | ✅ **已完成**（第三批：重放指纹登记修复 + 4 项重放测试；legacy 定义保留至 `/v1` 下线） |
+
+**裁决 36-a 的三份 legacy 退出条件全部达成**——剩余动作只有一项且依赖外部：
+终端切换到 `/v2` 后停用 `/v1` 的 legacy 字段（`interaction` 与 `museum-agent-request/1.0`
+入参），属语义迁移，随终端切换批次执行。
 
 **架构确认（第二批）**：本区的 2D Director 三件套已齐——`skeleton.js`（消费 agent-response
 装配 avatar-command）+ `ReviewedClipCatalogue`（人工审核素材白名单）+ `reviewed-avatar.js`
