@@ -17,7 +17,7 @@
 - `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.16，**5 周基线**；B03 12 周仅延期预案）
 - `11`–`16` = W1–W5 派发包｜`12` Golden Set `gc-v1.0`（122 组/420 轮，受控，禁入知识库）
 - 契约真相源 = `museum-realtime/contracts/`（**A 区 8 份** = W1 冻结 7 份 + `deployment-profile`）；`Ai-museum-Guider-GPT/museum-ai-guide/contracts/`（34+legacy 3）仅域内自留（裁决 36）
-- **档位契约已落地（10-18）**：`config/deployment-profiles/`（DP-A/B/C/**C-cpu**/D，**实例名≠档位**）+ `src/runtime/deployment-profile.js`（反静默回退）；**`experience_delta` 强制 16 轴全覆盖**，非 full 必写 note。`npm run profile` 出档位清单。`npm test`=**125**。
+- **档位契约已落地（10-18）**：`config/deployment-profiles/`（DP-A/B/C/**C-cpu**/D，**实例名≠档位**）+ `src/runtime/deployment-profile.js`（反静默回退）；`experience_delta` 强制 16 轴全覆盖；`npm run profile` 出清单；`npm test`=**125**。
 
 ## 三、验收门槛
 
@@ -30,10 +30,10 @@
 ## 四、D0 验证现状
 
 - **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛 ≥25、底线 ≥20，须**整段序列级**口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（DP-B 门槛唯一来源）。
-- **D0-A（WSL2+CUDA/3080Ti）已跑通（10-18 晚）**：torch2.7.1+cu128 cuda=True；官方示例 66.2s + 自有素材 10.58s 均 512×512@25fps **出片、画质清晰**（露齿/发丝/耳麦可辨）→ **P0 初步判读 = MLX 移植损失**（待 Mac 同帧位定稿）。报告 = `23.D0-A 首日出片报告 V1.0.md`。
-- ★ D0-A 缺件：flash-attn（GitHub 资产被墙）+ torch.compile（无 gcc）→ 走 SDPA fallback，帧率 9.6FPS **仅链路验证非档位结论**；补件后重测。引擎 `flash_attention()` 有 SDPA 兜底，画质不受影响。
-- ★ **wsl.exe 黑名单已解除（10-18 20:26）**，Agent 可直接执行 WSL。名单剩 5 条 session 类（reg/sc/schtasks/wmic/wslconfig），非威胁库。
-- ★ **本机网络（跨会话必读）**：WSL autoProxy 注入 127.0.0.1:10808 会把 pip 限到 316KB/s → 大文件一律 curl 直连落盘；可用源 = 阿里云 pytorch-wheels 12.5MB/s、清华 PyPI 25MB/s；git clone 被墙但 **codeload 可达**（tarball）；GitHub releases 资产不可达。已固化进 `d0a_bootstrap.sh`。
+- **D0-A（WSL2+CUDA/3080Ti）已跑通（10-18 晚）**：torch2.7.1+cu128 cuda=True；两段素材 512×512@25fps **出片、画质清晰**→ **P0 初步判读 = MLX 移植损失**（待 Mac 同帧位定稿）。报告 = `23.D0-A 首日出片报告 V1.0.md`。
+- ★ D0-A 缺件 = flash-attn + gcc（皆被墙/无 sudo）→ SDPA fallback，9.6FPS 仅链路验证；引擎有 SDPA 兜底，画质不受影响。
+- ★ wsl.exe 黑名单已解除（10-18），Agent 可执行 WSL；剩 5 条 session 类非威胁库。
+- ★ **本机网络**：WSL autoProxy 代理把 pip 限到 316KB/s（直连 12.5MB/s）→ 大文件 curl 直连落盘；git clone 被墙但 codeload 可达；GitHub releases 不可达。已固化进 `d0a_bootstrap.sh`。
 - ★ **3080Ti 结论标「上界验证」**，**不背书 4070 8G 档**；8G 走显存约束复测（`set_per_process_memory_fraction(8192/16384)`）。
 - 对照素材 = `D0技术验证/assets/`（露齿最难档，带耳麦）；**两机对照前必须 sha256 对齐**，哈希已落 `SHA256SUMS`。
 
