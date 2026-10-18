@@ -1,6 +1,6 @@
 # 项目长期记忆（精简版 · 2026-10-18）
 
-> 全文归档：`memory/archive/MEMORY-2026-10-15-全文归档.md`（41.9K）。本文件只留路线、红线、门槛与指针。
+> 全文归档：`memory/archive/MEMORY-2026-10-15-全文归档.md`。只留路线、红线、门槛与指针。
 
 ## 一、当前路线（裁决 34/37/38/39）
 
@@ -29,7 +29,7 @@
 
 ## 四、D0 验证现状
 
-- **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛 ≥25、底线 ≥20，须**整段序列级**口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（DP-B 门槛唯一来源）。
+- **D0-B（M1 Max/MLX）不通过**：序列级 **7.9–11.5 fps**（门槛≥25 底线≥20，整段序列级口径）；Day-1 画质**嘴部结构丢失**。记录 = `D0技术验证/D0-B环境搭建记录…V1.0.md`（DP-B 门槛唯一来源）。
 - **D0-A（WSL2+CUDA/3080Ti）已跑通（10-18 晚）**：torch2.7.1+cu128 cuda=True；两段素材 512×512@25fps **出片、画质清晰**→ **P0 初步判读 = MLX 移植损失**（待 Mac 同帧位定稿）。报告 = `23.D0-A 首日出片报告 V1.0.md`。
 - ★ D0-A 缺件 = flash-attn + gcc（皆被墙/无 sudo）→ SDPA fallback，9.6FPS 仅链路验证；引擎有 SDPA 兜底，画质不受影响。
 - ★ wsl.exe 黑名单已解除（10-18），Agent 可执行 WSL；剩 5 条 session 类非威胁库。
@@ -40,14 +40,14 @@
 ## 五、双机分工与仓库
 
 - **Win 笔记本（3080Ti 16G）= D0-A + 全部 Node/Python 开发**；**Mac 只留 Apple 专属**（D0-B MLX/MuseumGuideUE）。
-- 仓库 `github.com/zeemen/Ai.Museum.Guider`（**私有**，main）。★ `9b72912` 含 `:` 文件名使 **Windows 无法 clone**，`3c4c182` 已改名修复；文档「基线 `0ee7850`」已过期。
-- 纪律：收工 push / 开工 pull；**禁两机同时有未推送改动过夜**；按主题提交。
+- 仓库 `github.com/zeemen/Ai.Museum.Guider`（私有，main）。★ `9b72912` 的 `:` 文件名曾致 Windows 无法 clone，`3c4c182` 已修；「基线 `0ee7850`」已过期。
+- 纪律：收工 push / 开工 pull；禁两机同时有未推送改动过夜。
 - 笔记本测延迟必须**插电 + 最佳性能**，否则数据作废。
 - git 三配置已配：`quotepath=false`/`longpaths=true`/`autocrlf=false`。
 
 ## 六、其他
 
-- UE/MetaHuman/GuideDriver = **历史资产**（UE 降为需求拉动的旗舰 SKU，不再调优；协议留作 Avatar Adapter 契约）。
+- UE/MetaHuman/GuideDriver = 历史资产（协议留作 Avatar Adapter 契约）。
 - 合规：AI 生成内容须**显式+隐式标识**（《标识办法》2025-09-01 + GB 45438-2025）。
 - 许可：SoulX **代码 Apache-2.0 ✅**/权重待确认 🔴/上游 Wan2.1·LTX-Video 待核 🔴；**Qwen Image 走百炼 API**（开源权重仅非商用）；Wav2Lip 系禁用。
-- 坑：`node --test` 必须传 glob；`museum-ai-guide/.git.inactive` **勿改回 `.git`**；`guide-agent` 走 `npm run test:conformance`（跟随 PORT，默认 8080），网关 **id 去重与 seq 水位跨连接持久** → 测试须每轮唯一 id + 递增 seq，否则二次运行假失败。
+- 坑：`node --test` 传 glob；`.git.inactive` 勿改回；`guide-agent` 走 `test:conformance`（PORT 默认 8080），网关 id/seq 水位跨连接持久 → 每轮唯一 id + 递增 seq。
