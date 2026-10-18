@@ -28,7 +28,9 @@ PY_VER="${PY_VER:-3.10}"
 TORCH_VER="${TORCH_VER:-2.7.1}"
 TV_VER="${TV_VER:-0.22.1}"
 CUDA_TAG="${CUDA_TAG:-cu128}"
-FA_VER="${FA_VER:-2.8.0.post2}"
+FA_VER="${FA_VER:-2.8.3.post2}"
+PIP_INDEX="${PIP_INDEX:-https://pypi.tuna.tsinghua.edu.cn/simple}"
+TORCH_WHEEL_BASE="${TORCH_WHEEL_BASE:-https://mirrors.aliyun.com/pytorch-wheels}"
 CKPT="${CKPT:-Soul-AILab/SoulX-FlashHead-1_3B}"
 ASSETS_SRC="${ASSETS_SRC:-/mnt/d/Ai.Museum.Guider/D0技术验证/assets}"
 MIN_FREE_GB="${MIN_FREE_GB:-60}"
@@ -36,6 +38,7 @@ MIN_FREE_GB="${MIN_FREE_GB:-60}"
 FROM=1
 CHECK_ONLY=0
 WITH_FA=1
+FA_PREBUILT=1
 STAGE=0
 LOG=""
 
@@ -56,6 +59,7 @@ while [ $# -gt 0 ]; do
     --from=*)          FROM="${1#*=}"; shift ;;
     --check)           CHECK_ONLY=1; shift ;;
     --no-flash-attn)   WITH_FA=0; shift ;;
+    --flash-attn-src)  FA_PREBUILT=0; shift ;;
     -h|--help)         usage ;;
     *) die "未知参数：$1（用 --help 看用法）" ;;
   esac
@@ -77,9 +81,10 @@ run_stage() {
   STAGE="$n"
   if [ "$n" -lt "$FROM" ]; then
     printf '%s跳过%s 第 %s 阶段 · %s（--from %s）\n' "$c_y" "$c_0" "$n" "$name" "$FROM"
-    return 0
+    return 1
   fi
   head2 "$n" "$name"
+  return 0
 }
 
 crun() { conda run --no-capture-output -n "$ENV_NAME" "$@"; }
@@ -96,7 +101,7 @@ conda_sh() {
 # 1 前置检查
 # =============================================================================
 s1() {
-  run_stage 1 "前置检查"
+  run_stage 1 "前置检查" || return 0
   local pwd_real; pwd_real="$(pwd -P)"
   case "$pwd_real" in
     /mnt/*) die "当前在 $pwd_real —— 绝不能在 /mnt 下工作（drvfs I/O 慢 5–10 倍，延迟数据作废）。先 cd ~ 再跑。" ;;
@@ -123,7 +128,7 @@ s1() {
 # 2 HF 镜像
 # =============================================================================
 s2() {
-  run_stage 2 "HF 镜像"
+  run_stage 2 "HF 镜像" || return 0
   export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
   if ! grep -q 'HF_ENDPOINT' "$HOME/.bashrc" 2>/dev/null; then
     printf '\n# D0-A：HuggingFace 镜像（国内不设会卡死）\nexport HF_ENDPOINT=%s\n' "$HF_ENDPOINT" >> "$HOME/.bashrc"
@@ -138,7 +143,7 @@ s2() {
 # 3 Miniconda
 # =============================================================================
 s3() {
-  run_stage 3 "Miniconda"
+  run_stage 3 "Miniconda" || return 0
   if has_conda; then ok "已存在：$("$D0_ROOT/miniconda3/bin/conda" --version)"; return 0; fi
   local url="https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
   local sh="$D0_ROOT/miniconda.sh"
@@ -153,17 +158,25 @@ s3() {
 # 4 Python 环境 + PyTorch
 # =============================================================================
 s4() {
-  run_stage 4 "Python 环境 + PyTorch"
+  run_stage 4 "Python 环境 + PyTorch" || return 0
   conda_sh
+  # conda 25+ 必须先显式接受默认通道 ToS，否则 create/install 直接抛 CondaToSNonInteractiveError
+  "$D0_ROOT/miniconda3/bin/conda" tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main >/dev/null 2>&1 || true
+  "$D0_ROOT/miniconda3/bin/conda" tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r >/dev/null 2>&1 || true
   if ! conda env list | grep -qE "^${ENV_NAME}\s"; then
     say "   创建环境 ${ENV_NAME}（python ${PY_VER}）"
     conda create -y -n "$ENV_NAME" "python=${PY_VER}" >/dev/null
   else
     ok "环境已存在：${ENV_NAME}"
   fi
-  say "   安装 torch ${TORCH_VER}+${CUDA_TAG}（约 2.5GB，慢）"
-  crun pip install --no-cache-dir "torch==${TORCH_VER}" "torchvision==${TV_VER}" \
-      --index-url "https://download.pytorch.org/whl/${CUDA_TAG}"
+  local cp_tag="cp${PY_VER//./}"
+  local whl="torch-${TORCH_VER}%2B${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
+  local vwhl="torchvision-${TV_VER}%2B${CUDA_TAG}-${cp_tag}-${cp_tag}-manylinux_2_28_x86_64.whl"
+  say "   安装 torch ${TORCH_VER}+${CUDA_TAG}（阿里云镜像，约 2.5GB；官方源实测仅 94KB/s）"
+  say "   ${TORCH_WHEEL_BASE}/${CUDA_TAG}/${whl}"
+  crun pip install --no-cache-dir -i "$PIP_INDEX" \
+      "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${whl}" \
+      "${TORCH_WHEEL_BASE}/${CUDA_TAG}/${vwhl}"
   local probe
   probe="$(crun python -c "import torch;print('OK' if torch.cuda.is_available() else 'CPU-ONLY', torch.__version__, torch.cuda.get_device_name(0) if torch.cuda.is_available() else '-')")"
   say "   $probe"
@@ -177,7 +190,11 @@ s4() {
 # 5 CUDA Toolkit（flash-attn 编译必需）
 # =============================================================================
 s5() {
-  run_stage 5 "CUDA Toolkit"
+  run_stage 5 "CUDA Toolkit" || return 0
+  if [ "$WITH_FA" -eq 0 ] || [ "$FA_PREBUILT" -eq 1 ]; then
+    ok "走预编译 flash-attn wheel → 不需要 nvcc，跳过 cuda-toolkit（省 3GB）"
+    return 0
+  fi
   conda_sh
   if crun sh -c 'command -v nvcc' >/dev/null 2>&1; then
     ok "nvcc 已就绪：$(crun sh -c 'nvcc --version | tail -1')"
@@ -193,7 +210,7 @@ s5() {
 # 6 引擎代码
 # =============================================================================
 s6() {
-  run_stage 6 "引擎代码"
+  run_stage 6 "引擎代码" || return 0
   if [ -d "$REPO_DIR/.git" ]; then
     ok "已存在：$REPO_DIR"
   else
@@ -201,8 +218,11 @@ s6() {
     git clone --depth 1 https://github.com/Soul-AILab/SoulX-FlashHead "$REPO_DIR"
   fi
   say "   安装 requirements.txt + ninja"
-  crun pip install --no-cache-dir -r "$REPO_DIR/requirements.txt"
-  crun pip install --no-cache-dir ninja
+  # requirements 里若含 flash-attn，pip 会走源码编译（1–2 小时）。这里剔除，交给第 7 阶段用预编译 wheel。
+  grep -viE '^[[:space:]]*flash[-_]?attn' "$REPO_DIR/requirements.txt" > "$D0_ROOT/logs/req.no-fa.txt" || true
+  say "   （已剔除 requirements 中的 flash-attn 行：$(grep -ciE '^[[:space:]]*flash[-_]?attn' "$REPO_DIR/requirements.txt" || echo 0) 行）"
+  crun pip install --no-cache-dir -i "$PIP_INDEX" -r "$D0_ROOT/logs/req.no-fa.txt"
+  crun pip install --no-cache-dir -i "$PIP_INDEX" ninja
   ok "依赖安装完成"
 }
 
@@ -210,7 +230,7 @@ s6() {
 # 7 FlashAttention
 # =============================================================================
 s7() {
-  run_stage 7 "FlashAttention"
+  run_stage 7 "FlashAttention" || return 0
   if [ "$WITH_FA" -eq 0 ]; then
     warn "按 --no-flash-attn 跳过。注意：引擎多半 import flash_attn，跳过后 Day 1 可能起不来。"
     return 0
@@ -219,9 +239,28 @@ s7() {
     ok "已安装：$(crun python -c 'import flash_attn;print(flash_attn.__version__)')"
     return 0
   fi
+  if [ "$FA_PREBUILT" -eq 1 ]; then
+    local cp_tag="cp${PY_VER//./}"
+    local tmj="torch${TORCH_VER%.*}"
+    local abi_flag
+    abi_flag="$(crun python -c 'import torch;print("TRUE" if torch._C._GLIBCXX_USE_CXX11_ABI else "FALSE")' 2>/dev/null | tail -1 || echo FALSE)"
+    [ -n "$abi_flag" ] || abi_flag=FALSE
+    local whl="flash_attn-${FA_VER}%2Bcu12${tmj}cxx11abi${abi_flag}-${cp_tag}-${cp_tag}-linux_x86_64.whl"
+    local url="https://github.com/Dao-AILab/flash-attention/releases/download/v${FA_VER}/${whl}"
+    say "   预编译 wheel（torch ABI=${abi_flag}）："
+    say "   $url"
+    if crun pip install --no-cache-dir -i "$PIP_INDEX" "$url"; then
+      if crun python -c "import flash_attn" >/dev/null 2>&1; then
+        ok "flash_attn $(crun python -c 'import flash_attn;print(flash_attn.__version__)')（预编译，零编译）"
+        return 0
+      fi
+      warn "wheel 装上了但 import 失败（大概率 ABI 不匹配），回退源码编译"
+    else
+      warn "预编译 wheel 下载/安装失败，回退源码编译"
+    fi
+  fi
   warn "源码编译 flash_attn ${FA_VER}：内存峰值可 >16GB、耗时 1–2 小时。"
-  warn "若更想省时间：去 Dao-AILab/flash-attention 的 releases 页下 cp310 + torch2.7 + cu12 的 manylinux wheel，"
-  warn "然后 bash $0 --from 8（先用 pip install /path/x.whl 装上，再续跑）。"
+  warn "源码编译需要 nvcc —— 若第 5 阶段被跳过，先 bash $0 --from 5 --flash-attn-src"
   local cuda_home="$D0_ROOT/miniconda3/envs/$ENV_NAME"
   CUDA_HOME="$cuda_home" MAX_JOBS="${MAX_JOBS:-4}" \
     crun pip install --no-cache-dir "flash_attn==${FA_VER}" --no-build-isolation
@@ -233,7 +272,7 @@ s7() {
 # 8 FFmpeg
 # =============================================================================
 s8() {
-  run_stage 8 "FFmpeg"
+  run_stage 8 "FFmpeg" || return 0
   conda_sh
   if crun sh -c 'command -v ffmpeg' >/dev/null 2>&1; then
     ok "$(crun sh -c 'ffmpeg -version | head -1')"
@@ -248,9 +287,9 @@ s8() {
 # 9 模型权重
 # =============================================================================
 s9() {
-  run_stage 9 "模型权重"
+  run_stage 9 "模型权重" || return 0
   export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
-  crun pip install --no-cache-dir "huggingface_hub[cli]"
+  crun pip install --no-cache-dir -i "$PIP_INDEX" "huggingface_hub[cli]"
   local hfcli
   if crun sh -c 'command -v hf' >/dev/null 2>&1; then hfcli="hf download"; else hfcli="huggingface-cli download"; fi
   say "   下载器：$hfcli"
@@ -277,7 +316,7 @@ s9() {
 # 10 对照素材（★ 跨机同一性靠 sha256 保证）
 # =============================================================================
 s10() {
-  run_stage 10 "对照素材"
+  run_stage 10 "对照素材" || return 0
   [ -d "$ASSETS_SRC" ] || die "素材源不存在：$ASSETS_SRC（跨机对照必须用仓库里的那一份，不要另找）"
   cp -f "$ASSETS_SRC/ref_guide01_front_640x822.png" "$ASSETS_SRC/test_audio_xiaoxiao_10p6s.wav" "$D0_ROOT/assets/"
   if [ -f "$ASSETS_SRC/SHA256SUMS" ]; then
@@ -296,7 +335,7 @@ s10() {
 # 11 自检点 B
 # =============================================================================
 s11() {
-  run_stage 11 "自检点 B"
+  run_stage 11 "自检点 B" || return 0
   conda_sh
   local fail=0
   say "   [B1] torch / flash_attn"
@@ -335,12 +374,12 @@ s11() {
 # =============================================================================
 # main
 # =============================================================================
-say "${c_b}D0-A 环境准备${c_0}　root=$D0_ROOT　env=$ENV_NAME　python=$PY_VER　from=$FROM　flash-attn=$([ "$WITH_FA" -eq 1 ] && echo 装 || echo 跳过)"
-say "日志：$LOG"
-
 if [ "$CHECK_ONLY" -eq 1 ]; then
   FROM=11
 fi
+
+say "${c_b}D0-A 环境准备${c_0}　root=$D0_ROOT　env=$ENV_NAME　python=$PY_VER　from=$FROM　flash-attn=$([ "$WITH_FA" -eq 1 ] && echo 装 || echo 跳过)"
+say "日志：$LOG"
 
 s1; s2; s3; s4; s5; s6
 if [ "$CHECK_ONLY" -eq 1 ]; then
