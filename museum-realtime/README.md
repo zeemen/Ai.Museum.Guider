@@ -16,13 +16,17 @@ Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先�
 
 ```bash
 cd museum-realtime
-npm test          # 158 项（契约正反例 + 档位 27 项 + Model Gateway 33 项 + 状态机 + R0 端到端 + Golden Set 14 项）
+npm test          # 173 项（契约正反例 + 档位 27 项 + Model Gateway 33 项 + 自然度评分 15 项 + 状态机 + R0 端到端 + Golden Set 14 项）
 npm run demo      # 打印 R0 全链路事件轨迹 + 时延报告
 npm run golden    # 打印 Golden Conversation Set 覆盖报告 + 校验结果
 npm run profile   # 列部署档位清单（DP-A/B/C/D）与体验差异
 npm run providers # 列 LLM provider 注册表（换模型只改 config，不改业务代码）
 npm run eval      # 跨 provider 横向评测（无密钥自动退到 mock，报告标注口径）
+npm run score     # 自然度评分：--template 出空白表；给评分文件出 Gate 报告（退出码 0/1/2/3）
 ```
+
+> 自然度评分口径（门槛 / 场级 P10 聚合 / 否决事件词表）见根目录 `25.自然度评分行为锚定与反例样本集 V1.0.md`；
+> 判据本体见 `18` V1.2。**评分器不做审美判断**，只按门槛算 pass / fail / review_required。
 
 `npm run demo` 实测输出（本机跑通）：
 
@@ -220,5 +224,5 @@ ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当
 - `npm run eval` 产出成功率 / P50 / P95 / P99 / 输出 token / 错误分布 / **内容漂移**（2-gram Jaccard），
   报告带 `configFingerprint` 便于回溯"比的是哪份配置"。
 
-详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **158 项**（125 项无回归 + 33 项新增）。
+详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **173 项**（158 项无回归 + 自然度评分 15 项）。
 本轮**未接真实密钥**：所有用例走注入式 transport 与 mock，**没有真实模型延迟与质量数据**。

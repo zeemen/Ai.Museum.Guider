@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-19 · 自然度评分锚定与场级聚合（18 号 §9 第 1/3/4 项）
+
+- 新增 `src/evaluation/rubric.js`：封闭维度集（V1–V5 + A1–A4）、**29 条一票否决事件受控词表**、场级聚合（**均值 + P10**，`N<10` 时 P10 退化取最小值）、评分员一致性（±1 分内、下限 80%）。
+- 新增 `scripts/score-naturalness.mjs` / `npm run score`：`--template` 出空白评分表；给评分文件出 Gate 报告（Markdown / JSON），**退出码 0 pass / 1 fail / 2 review_required / 3 输入非法**，可直接进 CI 与过程门。
+- 三条机制约束（与档位契约同一条纪律）：① **否决只能点名**，自由文本无法进入判定；② **评分冲突先拦**（轮跨度 >1 或一致率 <80% → `review_required`），不得「先判通过后补评」；③ **听觉 4.2 只管整体**，A1–A4 各自只守 3.5 木桶线，避免逼评分员凑分。
+- 补 `18` 的聚合缺口：轮次分数 → 场级结论的口径写入 `18` §2.4（升 **V1.2**，**门槛数字零变更**）。
+- 15 项测试；**173 项全绿（158 项零回归）**。
+- 文档：根目录 `25.自然度评分行为锚定与反例样本集 V1.0.md`（逐档行为锚定 / 15 条反例清单与构造法 / 手部特写采集规范 / `experience_delta` 量化口径）；README 快速开始与测试计数同步。
+
 ## 2026-10-18 · Model Gateway（多提供商接入 · 10 总表 #21）
 
 - 新增声明式 provider 注册表 `config/model-providers.json` + `config/model-providers.schema.json`（**配置级 schema，不属 A 区冻结契约集，A 区仍为 8 份**）。换模型只改配置，业务代码只认 `gateway.generate()`。
