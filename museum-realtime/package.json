@@ -15,6 +15,7 @@
     "providers": "node scripts/show-model-providers.mjs",
     "eval": "node scripts/run-model-eval.mjs",
     "score": "node scripts/score-naturalness.mjs",
+    "score:venue": "node scripts/score-venue.mjs",
     "test:agent-integration": "node scripts/verify-agent-bridge.mjs",
     "test:avatar-integration": "node scripts/verify-agent-bridge.mjs --reviewed-avatar"
   },

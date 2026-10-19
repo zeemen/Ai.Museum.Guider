@@ -23,6 +23,7 @@ npm run profile   # 列部署档位清单（DP-A/B/C/D）与体验差异
 npm run providers # 列 LLM provider 注册表（换模型只改 config，不改业务代码）
 npm run eval      # 跨 provider 横向评测（无密钥自动退到 mock，报告标注口径）
 npm run score     # 自然度评分：--template 出空白表；给评分文件出 Gate 报告（退出码 0/1/2/3）
+npm run score:venue # 整场走查评分（19 侧）：五阶段 + F/L/E 逐条 + na 声明检查（退出码 0/1/2/3）
 ```
 
 > 自然度评分口径（门槛 / 场级 P10 聚合 / 否决事件词表）见根目录 `25.自然度评分行为锚定与反例样本集 V1.0.md`；
@@ -224,5 +225,5 @@ ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当
 - `npm run eval` 产出成功率 / P50 / P95 / P99 / 输出 token / 错误分布 / **内容漂移**（2-gram Jaccard），
   报告带 `configFingerprint` 便于回溯"比的是哪份配置"。
 
-详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **173 项**（158 项无回归 + 自然度评分 15 项）。
+详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **192 项**（158 项无回归 + 自然度评分 15 项 + 整场走查 19 项）。
 本轮**未接真实密钥**：所有用例走注入式 transport 与 mock，**没有真实模型延迟与质量数据**。
