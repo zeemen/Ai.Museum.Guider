@@ -14,7 +14,7 @@
 ## 二、文档索引
 
 - `01`（V3.2 总纲 R1–R11）｜`17` 算力四档｜`18` 五维（**V1.2**）｜**`25` 评分工具书**｜`19` 五阶段·七子系统｜`20` 迁移｜`21` Win 验收｜`22` D0-A 执行包
-- **自然度评分已代码化（10-19）**：`25` 号 = 逐档行为锚定 + 15 条反例 + 手部采集规范 + `experience_delta` 量化口径；`museum-realtime/src/evaluation/rubric.js` + `npm run score`（退出码 0/1/2/3）。场级 = **均值 + P10≥3.5**，N<10 取最小值；听觉 4.2 只整体、子项守 3.5。**反例素材 0/15 就位**（9 条可立即造）。
+- **自然度评分已代码化（10-19）**：`25` 号 = 逐档行为锚定 + 反例集 + 手部采集规范 + `experience_delta` 量化口径；`museum-realtime/src/evaluation/rubric.js` + `npm run score`（退出码 0/1/2/3）。场级 = **均值 + P10≥3.5**，N<10 取最小值；听觉 4.2 只整体、子项守 3.5。**反例 7/16 就位** = `D0技术验证/assets/negative/`（`NEGATIVE-INDEX.md` + `SHA256SUMS`，脚本 `scripts/make_negatives.sh`，edge-tts 在 `envs/media-tools`）。
 - `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.16，**5 周基线**；B03 12 周仅延期预案）
 - `11`–`16` = W1–W5 派发包｜`12` Golden Set `gc-v1.0`（122 组/420 轮，受控，禁入知识库）
 - 契约真相源 = `museum-realtime/contracts/`（**A 区 8 份** = W1 冻结 7 份 + `deployment-profile`）；`Ai-museum-Guider-GPT/museum-ai-guide/contracts/`（34+legacy 3）仅域内自留（裁决 36）
