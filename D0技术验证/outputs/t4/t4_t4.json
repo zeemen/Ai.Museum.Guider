@@ -1,0 +1,9 @@
+{
+  "tag": "t4",
+  "steady_n": 100,
+  "t4_p50_ms": 2088.4,
+  "t4_p95_ms": 2190.0,
+  "infer_p50_ms": 2078.1,
+  "encode_p50_ms": 10.3,
+  "vram_peak_gb": 5.27
+}

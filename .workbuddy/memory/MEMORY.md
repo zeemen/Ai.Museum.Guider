@@ -16,7 +16,7 @@
 - `01`（V3.2 总纲 R1–R11）｜`17` 算力四档｜`18` 五维（**V1.2**）｜**`25` 评分工具书**｜`19` 五阶段·七子系统｜`20` 迁移｜`21` Win 验收｜`22` D0-A 执行包
 - **自然度评分已代码化（10-19）**：`25` 号 = 逐档行为锚定 + 反例集 + 手部采集规范 + `experience_delta` 量化口径；`museum-realtime/src/evaluation/rubric.js` + `npm run score`（退出码 0/1/2/3）。场级 = **均值 + P10≥3.5**，N<10 取最小值；听觉 4.2 只整体、子项守 3.5。**反例 7/16 就位** = `D0技术验证/assets/negative/`（`NEGATIVE-INDEX.md` + `SHA256SUMS`，脚本 `scripts/make_negatives.sh`，edge-tts 在 `envs/media-tools`）。
 - **反例素材 7/16 就位（10-19）**：`D0技术验证/assets/negative/`（18 侧 7 条）；**19 侧 7/7 就位** `negative/stage/`（rev.22）+ 场级评分 `venue-rubric.js` + `npm run score:venue`（五阶段缺一即 fail / 未逐条判=fail / E 项 na 须 delta 声明）。实拍反例待 W4/W5 现场。
-- `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.**23**，**5 周基线**；B03 12 周仅延期预案）；**#21/#25/#27/#28/#30 已收口**；**#26 并发矩阵已实测（10-20，`26` 号报告）：8G 档显存维度成立（单路 5.28GB）、锁频下并发无吞吐收益 → 多终端走 DP-C**；#34 仅差 Mac 传回 d0b_aigc_full.mp4 定稿（**开发环境 = 3080Ti 16G，不再等 4070**）
+- `10.开发路线与周期任务总表 V3.0.md` = **唯一任务口径**（rev.**23**，**5 周基线**；B03 12 周仅延期预案）；**#21/#25/#27/#28/#30 已收口**；**#26 并发矩阵已实测（10-20，`26` 号报告）：8G 档显存维度成立（单路 5.28GB）、锁频下并发无吞吐收益 → 多终端走 DP-C**；**T4 实测 FAIL（10-21，`27` 号报告）：P95 2190ms，整 chunk 生成形态所致（99.5% 在推理）→ 达标走 DP-C 预缓冲/引擎改造/目标硬件复测**；#34 仅差 Mac 传回 d0b_aigc_full.mp4 定稿（**开发环境 = 3080Ti 16G，不再等 4070**）
 - `11`–`16` = W1–W5 派发包｜`12` Golden Set `gc-v1.0`（122 组/420 轮，受控，禁入知识库）
 - 契约真相源 = `museum-realtime/contracts/`（**A 区 8 份** = W1 冻结 7 份 + `deployment-profile`）；`Ai-museum-Guider-GPT/museum-ai-guide/contracts/`（34+legacy 3）仅域内自留（裁决 36）
 - **档位契约已落地（10-18）**：`config/deployment-profiles/`（DP-A/B/C/**C-cpu**/D，**实例名≠档位**）+ `src/runtime/deployment-profile.js`（反静默回退）；`experience_delta` 强制 16 轴全覆盖；`npm run profile` 出清单；`npm test`=**125**。
