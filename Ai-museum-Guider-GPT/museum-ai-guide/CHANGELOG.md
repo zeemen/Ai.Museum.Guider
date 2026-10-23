@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 观众问答 QAGenerator（`28` P0-3 第一批）
+- 新增 `museum_agent.qa`：**机械守卫 → LLM 作答 → 句级回查** 三段式。估价/鉴定类问题不进模型（模板直出）；grounded 回查复用 narrative 证据白名单与数字核对，删句后不足则降级 `unknown_field` 补固定话术。
+- 三级不知道与基线 qa-zh.md v1 / `29` 号丁文江验证同口径：`unknown_field` / `no_appraisal` / `no_authentication`（真伪类只给 facts 可核对依据）。
+- 新增 `museum_agent.qa_acceptance`：固定 12 问（8 可答 + 4 应拒答）→ M2 拒答率 + M1 代理，退出码如实。
+- 实测（deepseek-chat）：**M2 拒答 4/4 = 100%；M1 代理 8/8 grounded、0 删句**；语义层「口长说成口沿到足底」记录为 P1-2 复核项，不凭代理宣布 M1 达标。
+- 运行时提示词副本 `config/prompts/qa-zh.md` 与基线逐字节一致（测试防漂移）；qa 测试 11 项，B 区全套 402 通过。
+
 ## Unreleased — 数字解析器修复 + P0-2 验收入口（`28` P0-2 第三批）
 - **修复数字解析器 bug**：「832.84 千克」的「千」曾被 `_CN_RUN` 当数词解析成 1000，把含「千克」的正确句子整句误删（并导致上一批「内容包缺 mouth_width_cm」的误判——该字段一直在）。修复：中文数字串必须含数位字符，纯位词不当数词。
 - 重试上限 1 → 2（共 3 次尝试，反馈带轮次与确切缺口）。
