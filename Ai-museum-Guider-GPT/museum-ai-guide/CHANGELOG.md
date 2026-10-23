@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 内容包与 12 维度（`28` P0-1）
+- `exhibit.schema.json` 新增可选 `facts` / `context` / `unknowns` / `qa_seeds`：事实可带数值且键名受限，空字段不落库。
+- 新增 `museum_knowledge.content_package`：内容包 → 标准 `bundle` 的确定性转换，含 12 维度覆盖率报告与 CLI。
+- 缺字段、未知字段、重复 id、缺失来源一律 fail-closed；未给馆藏号时用 `internal.<entity_id>` 占位并显式回报。
+- 真实内容包（3 件馆藏）导入与别名解析、幂等重跑已用测试守护；覆盖率暴露 `同类关系/学术争议/综合概述` 三类内容缺口。
+- 证据层谓词仍为 5 个（`knowledge_assertion` 约束未改），扩 12 维需 v0003 迁移与逐句 quote，排在文档摄取之后。
+- 新增 13 项测试（B 区全量 580 通过 / 4 项外部存储跳过）；未接入真实馆方资料，未宣布全维度入库达标。
+
 ## Unreleased — isolated storage acceptance follow-up
 - Added disposable native PostgreSQL/Redis orchestration with loopback binding, random credentials and owned-process cleanup.
 - Added real PostgreSQL evidence/catalogue backup/restore, post-restore revocation and original/nonempty restore-target rejection exercises.
