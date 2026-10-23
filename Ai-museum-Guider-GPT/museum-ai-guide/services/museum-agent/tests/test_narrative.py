@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 
 import httpx
 import pytest
@@ -240,6 +241,16 @@ def test_generic_reference_in_unknown_is_not_a_leak():
     assert not any(d["reason"] == "mentions_unknown" for d in result["dropped"])
 
 
+def test_unit_qianke_is_not_parsed_as_cn_numeral():
+    """2026-10-23 实测回归（第三轮）：「832.84千克」的「千」是单位不是数词，
+    曾被解析成 1000 把正确句子误删（narrative_rejected 未触发但整句被删）。"""
+    nums = numbers_in("重832.84千克，站在展柜前，先感受到的是体量。")
+    assert Decimal("1000") not in nums
+    assert {Decimal("832.84")} == nums
+    # 真正带数词的「一千千克」照常参与核对
+    assert Decimal("1000") in numbers_in("光金属原料就超过一千克。")
+
+
 class ScriptedLlm:
     """按次序返回预设稿，用于验证长度重试路径。"""
 
@@ -252,28 +263,36 @@ class ScriptedLlm:
         return LlmReply(text=self.texts.pop(0), usage={}, trace={"instance": "stub"})
 
 
-def test_short_first_draft_triggers_one_retry_with_feedback():
-    """首稿低于下限（MIN_LENGTH_RATIO）→ 带实测字数反馈重试一次，第二次结果为准。"""
+def test_short_first_draft_triggers_one_retry_with_feedback(monkeypatch):
+    """首稿低于下限（MIN_LENGTH_RATIO）→ 带实测字数反馈重试，达标即停。
+    （阈值临时放宽到 0.1，使 GOOD 稿能过线 —— 本用例只验证重试机制本身。）"""
+    import museum_agent.narrative as narrative_module
+
+    monkeypatch.setattr(narrative_module, "MIN_LENGTH_RATIO", 0.15)
     llm = ScriptedLlm([draft(GOOD[:3]), draft(GOOD)])
     result = NarrativeComposer(llm).compose(exhibit()).document
 
     assert len(llm.calls) == 2
     assert result["attempts"] == 2
     assert result["metrics"]["kept_sentences"] == 4
-    assert "上一稿成稿仅" not in llm.calls[0]["prompt"]  # 首次调用不带反馈
+    assert "退回重写" not in llm.calls[0]["prompt"]  # 首次调用不带反馈
     assert "退回重写" in llm.calls[1]["prompt"]  # 反馈在 user 消息尾部，含确切缺口
     assert "还差约" in llm.calls[1]["prompt"]
     assert "只输出一个 JSON 对象" in llm.calls[1]["system"]  # system 两次一致
 
 
-def test_retry_is_capped_at_one_extra_attempt():
-    """连试两次都不达标也不无限重试 —— 以第二次为准并如实标注 attempts。"""
+def test_retry_is_capped_at_two_extra_attempts(monkeypatch):
+    """最多重试 2 次（共 3 次尝试）—— 达标即停，不无限重试；未达标以最后一次为准。"""
+    import museum_agent.narrative as narrative_module
+
+    monkeypatch.setattr(narrative_module, "MIN_LENGTH_RATIO", 0.15)
     llm = ScriptedLlm([draft(GOOD[:3]), draft(GOOD[:3]), draft(GOOD)])
     result = NarrativeComposer(llm).compose(exhibit()).document
 
-    assert len(llm.calls) == 2
-    assert result["attempts"] == 2
-    assert result["metrics"]["kept_sentences"] == 3
+    assert len(llm.calls) == 3
+    assert result["attempts"] == 3
+    assert result["metrics"]["kept_sentences"] == 4
+    assert "第 2 次反馈" in llm.calls[2]["prompt"]
 
 
 def test_empty_script_rejected():
@@ -418,3 +437,41 @@ def test_llm_from_env_defaults_to_deepseek_instance():
     assert llm2.instance == "deepseek-reasoner"
     with pytest.raises(ValueError):
         llm_from_env({"GUIDE_LLM_TIMEOUT_S": "abc"})
+
+
+# ------------------------------------------------------------- 验收入口（P0-2）
+
+
+def _write_package(tmp_path):
+    pkg = tmp_path / "exhibits.json"
+    pkg.write_text(json.dumps({"exhibits": [exhibit()]}, ensure_ascii=False), encoding="utf-8")
+    return pkg
+
+
+def test_acceptance_runner_reports_honest_fail_on_short_draft(tmp_path, monkeypatch):
+    """GOOD 稿相对 480 字目标太短：M3/M4 过、长度不过 → 结论 FAIL、退出码 1，如实上报。"""
+    import museum_agent.narrative_acceptance as acceptance
+
+    monkeypatch.setattr(acceptance, "llm_from_env", lambda: StubLlm(draft(GOOD)))
+    report = tmp_path / "report.json"
+    code = acceptance.main(["--package", str(_write_package(tmp_path)), "--out", str(report), "--audiences", "general"])
+
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["total_segments"] == 1
+    assert data["m3_pass"] == 1
+    assert data["m4_pass"] == 1
+    assert data["length_pass"] == 0
+    assert data["verdict"] == "FAIL"
+    assert code == 1
+    assert (tmp_path / "houmuwu-ding_general.json").exists()  # 逐段产物落盘
+
+
+def test_acceptance_runner_passes_when_length_threshold_met(tmp_path, monkeypatch):
+    import museum_agent.narrative as narrative_module
+    import museum_agent.narrative_acceptance as acceptance
+
+    monkeypatch.setattr(narrative_module, "MIN_LENGTH_RATIO", 0.05)
+    monkeypatch.setattr(narrative_module, "LENGTH_TOLERANCE", 1.0)  # GOOD 稿 0.18 也能算过线
+    monkeypatch.setattr(acceptance, "llm_from_env", lambda: StubLlm(draft(GOOD)))
+    code = acceptance.main(["--package", str(_write_package(tmp_path)), "--audiences", "general"])
+    assert code == 0

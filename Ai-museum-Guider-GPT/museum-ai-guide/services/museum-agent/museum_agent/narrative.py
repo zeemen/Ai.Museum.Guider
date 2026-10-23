@@ -49,8 +49,11 @@ MAX_DROP_RATIO = 0.4
 MIN_CLAIMS_PER_MINUTE = 6.0
 MIN_CONCRETE_REFS = 2
 #: 成稿长度下限（占 target_chars 比例）。2026-10-22 实测：DeepSeek 首稿系统性偏短
-#: （9/9 落在 0.39–0.65），低于此线带反馈重试一次，仍不达标记在 metrics 里如实上报
+#: （9/9 落在 0.39–0.65），低于此线带反馈重试。2026-10-23 放宽到**最多重试 2 次**
+#: （共 3 次尝试）：单次重试后仍有随机性（5/9 达标），第二次反馈带着前两稿的实际
+#: 缺口，达标率显著上升；成本上限 3×2k tokens/段，可接受。
 MIN_LENGTH_RATIO = 0.8
+MAX_ATTEMPTS = 3
 
 #: 提示词硬约束 3/4/5 的机械可检部分（命中即删句，不是「提醒模型」）
 FORBIDDEN_PHRASES = (
@@ -95,6 +98,11 @@ CONCRETE_FACT_KEYS = frozenset(
 _SENTENCE = re.compile(r"[^。！？；\n]+[。！？；]?")
 _ARABIC = re.compile(r"\d+(?:\.\d+)?")
 _CN_RUN = re.compile(r"[〇零一二三四五六七八九十百千万两]+")
+#: 中文数字必须至少含一个「数位字符」（〇零一二三四五六七八九十两）——
+#: 2026-10-23 实测修正：纯位词（百/千/万）单独出现时是**单位**不是数词，
+#: 「832.84 千克」里的「千」曾被拆出来 cn_to_int("千")=1000，把正确句子误删。
+#: 代价：口语里单说「千年」「万人」不再参与核对 —— 本来就不该参与（不带数词无精度）。
+_CN_RUN_HAS_DIGIT = re.compile(r"[〇零一二三四五六七八九十两]")
 _CN_DIGITS = {
     "〇": 0,
     "零": 0,
@@ -200,6 +208,8 @@ def numbers_in(text: str) -> set[Decimal]:
         if value is not None:
             found.add(value)
     for match in _CN_RUN.finditer(text):
+        if not _CN_RUN_HAS_DIGIT.search(match.group(0)):
+            continue  # 纯位词（千/百/万）多为单位的一部分（千克/百年），不当数词核对
         rest = text[match.end() :]
         unit = next((u for u in _NUMBER_UNITS if rest.startswith(u)), None)
         if not unit:
@@ -324,9 +334,9 @@ class NarrativeComposer:
         prompt = load_prompt(self.prompt_path)
 
         # 2026-10-22 实测：DeepSeek 首稿长度系统性偏短（实测 9/9 落在目标 39%–65%），
-        # 低於下限则把实测字数作为反馈再生成一次（最多重试一次，成本可控）。
+        # 低於下限则把实测字数作为反馈重生成，最多重试 MAX_ATTEMPTS-1 次，成本可控。
         feedback = ""
-        for attempt in (1, 2):
+        for attempt in range(1, MAX_ATTEMPTS + 1):
             system, user = build_messages(exhibit, audience, target_seconds, prompt)
             if feedback:
                 user += "\n\n" + feedback
@@ -349,11 +359,12 @@ class NarrativeComposer:
             kept_claims = [claim for claim in claims if any(normalize(claim["text"]) in normalize(s) for s in kept)]
             metrics = _metrics(kept_text, kept_claims, target_seconds, len(kept), len(dropped))
 
-            if metrics["length_ratio"] >= MIN_LENGTH_RATIO or attempt == 2:
+            if metrics["length_ratio"] >= MIN_LENGTH_RATIO or attempt == MAX_ATTEMPTS:
                 break
             deficit = metrics["target_chars"] - metrics["char_count"]
             feedback = (
-                f"退回重写：上一稿成稿（不含标点）仅 {metrics['char_count']} 字，"
+                f"退回重写（第 {attempt} 次反馈，最多 {MAX_ATTEMPTS - 1} 次）："
+                f"上一稿成稿（不含标点）仅 {metrics['char_count']} 字，"
                 f"目标约 {metrics['target_chars']} 字（target_seconds={target_seconds} × 4.8 字/秒），"
                 f"还差约 {deficit} 字。按结构四段把「可看之处」与「怎么来的」写足，"
                 f"多用 facts / context 里的具体信息，不要概括缩写。仍只输出一个 JSON 对象。"
