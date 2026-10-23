@@ -58,17 +58,17 @@
     "discovery_location": []
   },
   "copy": {
-    "clarify_focus": "您想了解它的哪个方面，例如材质、年代或用途？",
-    "correction_ack": "明白了，",
+    "clarify_focus": "您想先了解哪个方面：材质、年代，还是用途？",
+    "correction_ack": "明白，您想了解的是{focus}。",
     "premise_correction": "资料中核实的{focus}是{value}。",
-    "partial": "关于{focus}，现有资料还不足以确认。",
-    "cause": "目前没有经过核实的原因说明，我不能仅凭属性信息解释原因。",
-    "budget": "已核实的内容无法在当前时长内完整表达，请指定一个更具体的问题。",
+    "partial": "关于{focus}，目前的资料还不足以确认。",
+    "cause": "目前还没有核实的原因说明，这一点我暂时不能确定。",
+    "budget": "这部分内容较多，您想先了解哪一个细节？",
     "short_fallback": "请细问。",
-    "unknown": "现有资料不足以给出确定回答，我不能据此补造信息。",
-    "conflict": "现有资料存在不一致，暂时不能给出确定答案。",
-    "omitted": "关于{focus}，当前限制下没有展开说明。",
-    "unrenderable": "当前限制下无法完整说明这部分内容，请提出更具体的问题。"
+    "unknown": "这部分资料不足，我暂时不能确定。",
+    "conflict": "现有资料的说法不一致，这一点还需要核实。",
+    "omitted": "关于{focus}，这次还没有展开说明。",
+    "unrenderable": "您想先了解哪一个细节？"
   },
   "direct_templates": {
     "material": "材质是{value}。",

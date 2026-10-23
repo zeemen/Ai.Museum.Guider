@@ -190,3 +190,53 @@ ConversationSkeleton 可注入 HttpAgentAdapter，保留默认 Mock 演示；当
 新增 [HtmlVideoPresenter](docs/html-video-presenter.md)，实现真实 video 首帧确认、按代次停止与资源释放。
 Node 回归现为 98 项通过；真实 Chrome 的桌面/手机尺寸测试通过。
 验证使用临时合成 WebM，不改变真实素材目录；正式宿主桥接、真实语音和形象验收仍待完成。
+
+## Node → 浏览器宿主桥接（第六批）
+
+已增加本机认证桥接，审核字节可从 Node 协调器进入真实 Chrome 播放器，并返回首帧/停止确认。
+[组装、协议与失败处理](docs/browser-host-bridge.md) 包含启动方式和租约约束。
+当前 107 项测试通过，真实浏览器验证覆盖取消、审核撤销、断线及心跳失效；真实语音和形象仍待接入。
+
+### 会话生命周期（2026-10-16）
+
+支持故障后确认复位再恢复监听，以及取消旧请求、丢弃迟到结果和释放播放器资源的终止关闭。详见 [session-lifecycle](docs/session-lifecycle.md)。Node 测试 115/115，跨区 Avatar 集成通过；真实语音与实体设备验收仍待完成。
+
+## 本机联调入口（2026-10-17）
+
+`npm run local -- --help` 查看启动参数。支持明确选择测试 Agent 或 HTTP Agent，在终端文字提问、打断、恢复和退出；浏览器接收已审核视频。启动前校验默认素材，当前正式目录为空时会明确拒绝启动。详见 [启动与操作说明](docs/local-guide.md)。ASR/TTS 仍为 Mock，无真实语音输出。
+
+## 流式语音接入基础（2026-10-17）
+
+新增可注入的流式 ASR 边界：规范化 partial/final、PCM 与结果限额、截止时间、取消和失败恢复。详见 [streaming-asr](docs/streaming-asr.md)。133 项 Node 测试通过；现有 CLI 仍为文字/Mock ASR，真实云识别与语音采集尚未接入，不计作 G2 验收。
+
+## 流式 TTS 接入基础（2026-10-18）
+
+新增供应商 PCM 流→播放确认接口、背压、首音确认、播放完成与停止确认；会话打断/恢复/关闭等待声音和画面共同停止，TTS 失败进入可恢复 ERROR。详见 [streaming-tts](docs/streaming-tts.md)。147 项 Node 测试通过；真实合成服务与声卡输出尚未接入，现有 CLI 仍为 Mock TTS。
+
+## 豆包 TTS 2.0（2026-10-18）
+
+已实现 seed-tts-2.0 官方 SSE 供应商适配与 WAV 试听入口：`npm run tts:doubao -- --help`。见 [豆包配置与试用说明](docs/doubao-tts.md)。158 项测试通过；当前未配置语音 Key，尚未进行真实调用。免费额度需在控制台确认，现有 local CLI 仍默认 Mock TTS。
+
+## 用户自选 TTS 设置（2026-10-18）
+
+`npm run tts:settings` 打开本机配置页，支持豆包2.0或OpenAI兼容语音接口，自行填写模型、音色、API地址和Key，保存后手动生成试听。密钥不回显，换地址不复用旧密钥。详见 [TTS设置](docs/tts-settings.md)。168项测试及Chrome桌面/移动验证通过；文字联调CLI仍为Mock，真实终端音频sink尚待接入。
+
+## 导览浏览器语音输出（2026-10-18）
+
+保存TTS设置后，local启动时传入 `--tts-config` 并在宿主点击“启用声音”，即可将用户选择的服务用于回答播放。新增真实WebAudio排程、输出时钟确认、声画打断和独立租约停音。详见 [浏览器音频](docs/browser-audio.md)。176项测试与Chrome桌面/移动链路通过；真实云声音、实体扬声器与麦克风仍待验收。
+
+## 麦克风采集与本页检测（2026-10-18）
+
+TTS设置页新增麦克风检测，支持授权后采集、输入音量、结束/取消、WAV本地试听和下载。实际AudioWorklet输出16kHz单声道PCM，录音不上传；新增采集模块可供后续ASR桥接。详见 [麦克风采集](docs/microphone-capture.md)。186项测试及Chrome虚拟麦克风桌面/移动验证通过；真实ASR和导览语音触发仍未接通。
+
+录音结束后识别的后端接入与边界见 [Compatible ASR](docs/compatible-asr.md)；浏览器点击说话闭环见 [浏览器语音提问](docs/browser-voice.md)。
+
+交付前可运行 `npm run local:check -- <与 local 相同的参数>`；详见 [离线部署预检](docs/local-preflight.md)。预检不调用模型，退出成功不代表现场验收通过。
+
+语音服务默认策略（2026-10-19）：新配置默认腾讯云 ASR/TTS，保留供应商切换和已有配置，详见 [腾讯云语音](docs/tencent-speech.md)。需在设置页填写 SecretId/SecretKey 并开通对应服务；保存不发起模型请求。
+
+2026-10-21：首响计时与CLI打断/退出顺序已修正；[计时范围与产品指标映射](docs/latency-measurement.md)明确区分服务端处理、浏览器录音停止到输出时钟、实体声画验收。软件指标不作RC1通过依据。
+
+2026-10-21：游客端现可提前显示识别文本，并在对应语音段播放确认后显示字幕；取消/停播会清理字幕并隔离旧轮次。详见[游客实时反馈与字幕](docs/visitor-feedback.md)，该能力不代表流式ASR、逐字字幕或口型验收。
+
+游客界面预览：`npm run ui:preview`（只读，无需语音密钥）。界面与 guide01 角色草案见 [交互设定](docs/ui/guide01-interaction.md)；正式会话沿用本机启动流程，预览图不属于审核视频。

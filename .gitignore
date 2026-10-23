@@ -83,3 +83,6 @@ Saved/
 Intermediate/
 mocap_in/
 graft/
+
+# ---------- 本机临时目录（pytest / 预览）----------
+.tmp/

@@ -18,7 +18,15 @@ from .runtime import Supervisor
 from .tools import MuseumTools
 
 
+def canonical_enabled(value: str | None) -> bool:
+    """Opt in to the frozen A contract; reject ambiguous deployment values."""
+    if value not in (None, "0", "1"):
+        raise ValueError("AGENT_ENABLE_CANONICAL must be 0 or 1")
+    return value == "1"
+
+
 def main():
+    enable_canonical = canonical_enabled(os.getenv("AGENT_ENABLE_CANONICAL"))
     keys = json.loads(os.environ["AGENT_TERMINAL_KEYS"])
     context_keys = json.loads(os.environ["CONTEXT_TERMINAL_KEYS"])
     layouts = json.loads(os.getenv("AGENT_SPATIAL_BINDINGS", "{}"))
@@ -63,10 +71,11 @@ def main():
             frozenset(
                 {"agent.reply", "facility.read", "media.read", "conversation.stop", "exhibition.read"}
                 | ({"device.show"} if device else set())
+                | ({"context.read"} if enable_canonical else set())
             ),
         )
         terminals[terminal_id] = TerminalRuntime(api_key, principal, supervisor)
-    app = create_app(terminals)
+    app = create_app(terminals, enable_canonical=enable_canonical)
     try:
         uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("AGENT_PORT", "8101")))
     finally:

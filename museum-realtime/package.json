@@ -12,7 +12,12 @@
     "demo": "node src/r0-demo.js",
     "golden": "node src/golden/golden-set.js",
     "test:agent-integration": "node scripts/verify-agent-bridge.mjs",
-    "test:avatar-integration": "node scripts/verify-agent-bridge.mjs --reviewed-avatar"
+    "test:avatar-integration": "node scripts/verify-agent-bridge.mjs --reviewed-avatar",
+    "local": "node src/local/cli.js",
+    "tts:doubao": "node src/local/doubao-probe.js",
+    "tts:settings": "node src/settings/server.js",
+    "local:check": "node src/local/doctor.js",
+    "ui:preview": "node scripts/preview-ui.mjs"
   },
   "dependencies": {}
 }

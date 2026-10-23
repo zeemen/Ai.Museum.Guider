@@ -44,6 +44,10 @@ Services:
 即**事件与契约边界不变**，只是**播放端实现**由 UE5 换成 2D 播放器。这些条目的**待办属性仍然有效**，
 不需要逐条重写；新写的文档请直接使用「Avatar 客户端 / 2D 播放器」口径。
 
+## 2026-10-21 产品目标复核
+
+最新状态以[产品目标与实现对照审查](docs/product-alignment-review-2026-10-21.md)为准：模块联调不等于 RC1；重点缺口为口型/正式素材、自然语音与完整导览/设备主链路。当前测试结果及待验收范围见审查记录。
+
 ## Quick start
 ```bash
 cp .env.example .env
@@ -128,3 +132,7 @@ UE5播放器与真实TTS尚待接入；下一批AC-081～AC-090。
 
 新增原生 PostgreSQL/Redis 临时实例回归入口，补跑外部存储测试并演练 PostgreSQL 目录 CAS、备份恢复与审核撤销。
 复现方式与实际范围见[隔离存储验收](docs/native-storage-acceptance.md)；不使用已有应用数据库，也不代表生产或 Linux 容器验收。
+
+## 单点位纵向验证入口（2026-10-21）
+
+正式Agent可通过`AGENT_ENABLE_CANONICAL=1`启用A契约入口；`python -m museum_agent.session`经Resolver创建会话/选择展品，无需借用测试启动夹具。运行步骤、权限边界及真实素材/腾讯云依赖见[纵向验证指南](docs/pilot-vertical-slice.md)。

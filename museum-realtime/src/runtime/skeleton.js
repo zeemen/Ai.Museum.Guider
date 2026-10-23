@@ -30,6 +30,8 @@ export class ConversationSkeleton {
     agentAdapter = null,
     contextProvider = null,
     avatarFactory = null,
+    asrFactory = null,
+    ttsFactory = null,
     ttsFirstAudioMs = 60,
     ttsTimeScale = 1,
     avatarStopLatencyMs = 0,
@@ -41,6 +43,10 @@ export class ConversationSkeleton {
     this.sleep = sleep;
     this.now = now;
     this.wallClock = wallClock;
+    this.closed = false;
+    this._closePromise = null;
+    this._recoverPromise = null;
+    this._lifecycleCommand = 0;
     this.events = [];
     this.listeners = new Set();
 
@@ -55,11 +61,19 @@ export class ConversationSkeleton {
     this.traceId = this.sm.traceId;
 
     const deps = { emit: (e) => this._emitRaw(e), sleep };
-    this.asr = new MockAsr(deps);
+    this.asr = asrFactory ? asrFactory(deps) : new MockAsr(deps);
+    if (typeof this.asr?.run !== 'function') throw new Error('asr_invalid_configuration');
     this.agent = agentAdapter ?? new MockAgent({ sleep, responseDelayMs: agentDelayMs });
     this.contextProvider = contextProvider ?? (agentAdapter ? (() => ({})) : (({ turnId }) => ({
       space_id: 'SPACE-HALL-A', current_exhibit_id: 'EX-0117', visitor_type: 'general', history_turns: turnId - 1,
     })));
+    this.tts = ttsFactory ? ttsFactory(deps) : new MockTts({
+      emit: deps.emit,
+      sleep,
+      firstAudioMs: ttsFirstAudioMs,
+      timeScale: ttsTimeScale,
+    });
+    if (typeof this.tts?.run !== 'function' || (ttsFactory && typeof this.tts?.stop !== 'function')) throw new Error('tts_invalid_configuration');
     this.avatar = avatarFactory ? avatarFactory({ emit: deps.emit, sleep, traceId: this.traceId, sessionId,
       makeExchange: ({ type, turnId, payload, expectReply = true }) => {
         const seq = this._nextSeq(turnId);
@@ -69,7 +83,7 @@ export class ConversationSkeleton {
         return { envelope, responseSeq };
       },
       onHostFault: ({ turnId }) => {
-        if (turnId !== this.turnId || !['AI_THINKING', 'AI_SPEAKING'].includes(this.state)) return;
+        if (this.closed || turnId !== this.turnId || !['AI_THINKING', 'AI_SPEAKING'].includes(this.state)) return;
         this.registry.cancel(turnId, 'avatar_host_failed');
         this.latency.abort(turnId);
         this._emitRaw({ type: 'avatar.error', source: 'avatar', turnId, payload: { code: 'avatar_host_failed' } });
@@ -77,12 +91,7 @@ export class ConversationSkeleton {
       },
     })
       : new MockAvatarPlayer({ emit: deps.emit, sleep, stopLatencyMs: avatarStopLatencyMs });
-    this.tts = new MockTts({
-      emit: deps.emit,
-      sleep,
-      firstAudioMs: ttsFirstAudioMs,
-      timeScale: ttsTimeScale,
-    });
+
   }
 
   on(fn) {
@@ -108,6 +117,7 @@ export class ConversationSkeleton {
 
   /** 所有源头的事件都先汇到这里，统一补全 Envelope 再外发 */
   _emitRaw({ type, source, turnId, seq, payload, ts }) {
+    if (this.closed) return null;
     const envelope = createEnvelope({
       type,
       source,
@@ -129,6 +139,7 @@ export class ConversationSkeleton {
 
   /** 便捷：状态机迁移 + 断言 */
   _transition(event, payload) {
+    if (this.closed) return { ok: false, reason: 'conversation_closed' };
     return this.sm.send(event, payload);
   }
 
@@ -137,6 +148,8 @@ export class ConversationSkeleton {
    * @param {{partials?:string[], final:string, stepMs?:number}} script
    */
   async handleUtterance(script) {
+    if (this.closed) throw new Error('conversation_closed');
+    if (this._recoverPromise) throw new Error('conversation_recovering');
     if (this.sm.state === 'IDLE') this._transition('activate');
 
     if (!this.sm.can('voice_start').ok) throw new Error('conversation_busy');
@@ -147,15 +160,36 @@ export class ConversationSkeleton {
     const token = this.registry.issue(turnId, 'utterance');
 
     this._transition('speech_continue');
-    const asrResult = await this.asr.run({
-      turnId,
-      nextSeq: () => this._nextSeq(turnId),
-      script,
-    });
+    // Coordinator ingress precedes ASR. This local clock is not the visitor's stop clock.
+    this.latency.mark(turnId,'T0',this.now());
+    let asrResult;
+    try {
+      asrResult = await this.asr.run({ turnId, nextSeq: () => this._nextSeq(turnId),
+        script, input: script, token });
+      if (!this.closed && !token.cancelled &&
+          (typeof asrResult?.text !== 'string' || !asrResult.text.trim() || Buffer.byteLength(asrResult.text, 'utf8') > 16384)) {
+        throw new Error('asr_invalid_result');
+      }
+    } catch {
+      if (this.closed || token.cancelled || this.registry.get(turnId) !== token) {
+        this.latency.abort(turnId);
+        return { interrupted: true, turnId };
+      }
+      this.latency.abort(turnId);
+      this._emitRaw({ type: 'asr.error', source: 'asr', turnId, payload: { code: 'asr_request_failed' } });
+      if (['USER_STARTING', 'USER_SPEAKING'].includes(this.state)) this._transition('asr_fail');
+      this.registry.cancel(turnId, 'asr_request_failed');
+      throw new Error('asr_request_failed');
+    }
+
+    if (this.closed || token.cancelled || this.registry.get(turnId) !== token) {
+      this.latency.abort(turnId);
+      return { interrupted: true, turnId };
+    }
 
     // —— End-of-Turn ——
-    // T0 = 用户真实说完（ASR 出 final）；T1 = 系统判定说完（语义 EOT 完成）
-    this.latency.mark(turnId, 'T0', this.now());
+    // Legacy aliases: T0=coordinator input; T1=ASR final/EOT accepted, not acoustic VAD.
+    this.latency.mark(turnId,'ASR_FINAL',this.now());
     this._transition('silence');
     this._transition('eot');
     this.latency.mark(turnId, 'T1', this.now());
@@ -167,7 +201,7 @@ export class ConversationSkeleton {
   /** Agent → TTS → Avatar（也用于主动迎宾 / 纠错恢复） */
   async _respond(turnId, token, queryText) {
     this._transition('agent_request');
-    const current = () => !token.cancelled && this.turnId === turnId && this.registry.get(turnId) === token;
+    const current = () => !this.closed && !token.cancelled && this.turnId === turnId && this.registry.get(turnId) === token;
     const discarded = () => {
       this.latency.abort(turnId);
       return { interrupted: true, turnId };
@@ -243,23 +277,35 @@ export class ConversationSkeleton {
 
     // —— 流式 TTS（首音即 TTFMA 落点）——
     let firstAudioFired = false;
-    const ttsPromise = this.tts.run({
-      turnId,
-      nextSeq: () => this._nextSeq(turnId),
-      speechPlan: response.speech_plan,
-      token,
-      onMark: (m) => {
-        if (!current()) return;
-        this.latency.mark(turnId, m, this.now());
-        if (m === 'T5' && !firstAudioFired) {
-          firstAudioFired = true;
-          this.latency.mark(turnId, 'T7', this.now());
-          this._transition('first_audio');
-        }
-      },
-    });
-
-    const ttsResult = await ttsPromise;
+    let ttsResult;
+    try {
+      ttsResult = await this.tts.run({
+        turnId,
+        nextSeq: () => this._nextSeq(turnId),
+        speechPlan: response.speech_plan,
+        token,
+        onMark: (m, details) => {
+          if (!current()) return;
+          this.latency.mark(turnId, m, this.now());
+          if (m === 'T5' && !firstAudioFired) {
+            if(Number.isSafeInteger(details?.recordingToOutputMs))this.latency.recordBrowserOutput(turnId,details.recordingToOutputMs);
+            firstAudioFired = true;
+            this.latency.mark(turnId, 'T7', this.now());
+            this._transition('first_audio');
+          }
+        },
+      });
+    } catch {
+      if (!current()) return discarded();
+      this.latency.abort(turnId);
+      this._emitRaw({ type: 'tts.error', source: 'tts', turnId, payload: { code: 'tts_request_failed' } });
+      if (this.state === 'AI_SPEAKING') this._transition('error');
+      else if (this.state === 'AI_THINKING') this._transition('agent_error');
+      this.registry.cancel(turnId, 'tts_request_failed');
+      try { await this._stopOutputs(this._resetCommand('tts-failed')); }
+      catch { this._emitRaw({ type: 'avatar.error', source: 'avatar', turnId, payload: { code: 'output_stop_failed' } }); }
+      throw new Error('tts_request_failed');
+    }
     if (ttsResult.interrupted || !current()) {
       this.latency.abort(turnId);
       return { interrupted: true, turnId, response };
@@ -286,6 +332,7 @@ export class ConversationSkeleton {
    * 真实场景由 VAD + AEC + Playback Reference 触发；此处由调用方显式触发。
    */
   async interrupt(reason = 'user_barge_in') {
+    if (this.closed) return { ok: false, reason: 'conversation_closed', latencyMs: null };
     const started = this.now();
     const turnId = this.turnId;
     if (this.sm.state !== 'AI_SPEAKING' && this.sm.state !== 'AI_THINKING') {
@@ -296,22 +343,93 @@ export class ConversationSkeleton {
     this.registry.cancel(turnId, reason);
     this.latency.abort(turnId);
 
-    await this.avatar.apply({
-      command_id: `CMD-${turnId}-stop`,
-      trace_id: this.traceId,
-      turn_id: turnId,
-      action: 'stop_speaking',
-    });
-
+    await this._stopOutputs({ command_id: `CMD-${turnId}-stop`, trace_id: this.traceId,
+      turn_id: turnId, action: 'stop_speaking' });
+    if (this.closed) return { ok: false, reason: 'conversation_closed', latencyMs: null };
     const latencyMs = this.now() - started;
     this.latency.bargeIn(turnId, latencyMs);
     if (this.turnId === turnId && this.state === 'USER_BARGE_IN') this._transition('cancel_ack');
     return { ok: true, latencyMs, turnId };
   }
 
+  /** Cancel a visitor voice request, including the ASR phase, then restore listening. */
+  async cancelTurn() {
+    if(this.closed)return;
+    if(this.state==='USER_SPEAKING'){
+      this.registry.cancel(this.turnId,'voice_cancelled');this.latency.abort(this.turnId);
+      this._transition('asr_fail');
+    }else if(['AI_THINKING','AI_SPEAKING'].includes(this.state))await this.interrupt('voice_cancelled');
+    if(['ERROR','AI_INTERRUPTED','USER_BARGE_IN'].includes(this.state))await this.recover();
+  }
+
   /** 打断后重新进入监听（R0 演示的第 4、5 步） */
   resumeListening() {
     return this._transition('turn_closed');
+  }
+
+  /** Recover only after a confirmed reset; never replay the failed utterance. */
+  recover() {
+    if (this.closed) return Promise.reject(new Error('conversation_closed'));
+    if (this._recoverPromise) return this._recoverPromise;
+    if (!['ERROR', 'AI_INTERRUPTED', 'USER_BARGE_IN'].includes(this.state)) {
+      return Promise.reject(new Error('conversation_not_recoverable'));
+    }
+    this.registry.cancelAll('session_recovery');
+    this.latency.abort(this.turnId);
+    const command = this._resetCommand('recover');
+    // Defer adapter invocation so reentrant callers see the same operation.
+    const pending = Promise.resolve().then(async () => {
+      await this._stopOutputs(command);
+      if (this.closed) throw new Error('conversation_closed');
+      if (this.state === 'ERROR') this._transition('recover');
+      else {
+        if (this.state === 'USER_BARGE_IN') this._transition('cancel_ack');
+        this._transition('turn_closed');
+      }
+      return { ok: true, turnId: this.turnId };
+    });
+    this._recoverPromise = pending;
+    const clear = () => { if (this._recoverPromise === pending) this._recoverPromise = null; };
+    pending.then(clear, clear);
+    return pending;
+  }
+
+  async _stopOutputs(command) {
+    const results = await Promise.allSettled([
+      Promise.resolve().then(() => this.avatar.apply(command)),
+      Promise.resolve().then(() => this.tts.stop?.({ turnId: command.turn_id }) ?? { stopped: true }),
+    ]);
+    for (const result of results) {
+      if (result.status === 'rejected') throw result.reason;
+      if (!result.value?.stopped && !result.value?.ok) throw new Error('output_stop_failed');
+    }
+  }
+
+  _resetCommand(operation) {
+    return { command_id: `CMD-${this.turnId}-${operation}-${++this._lifecycleCommand}`,
+      trace_id: this.traceId, turn_id: this.turnId, action: 'reset' };
+  }
+
+  /** Terminal close. Callers own adapters that do not expose close(). */
+  close() {
+    if (this._closePromise) return this._closePromise;
+    this.closed = true;
+    this.registry.cancelAll('session_closed');
+    this.latency.abort(this.turnId);
+    const command = this._resetCommand('close');
+    this._closePromise = Promise.resolve().then(async () => {
+      // Serialize with recovery so a late reset cannot reopen the session.
+      if (this._recoverPromise) await this._recoverPromise.catch(() => {});
+      try {
+        await this._stopOutputs(command);
+      } finally {
+        try {
+          if (typeof this.avatar.close === 'function') await this.avatar.close();
+        } finally { this.listeners.clear(); }
+      }
+      return { ok: true };
+    });
+    return this._closePromise;
   }
 
   report() {

@@ -21,6 +21,8 @@ export class ReviewedAvatarAdapter {
     this.generation = 0;
     this.active = null;
     this.receipts = new Map();
+    this.closed = false;
+    this.closePromise = null;
   }
 
   async #bounded(call) {
@@ -33,6 +35,7 @@ export class ReviewedAvatarAdapter {
   }
 
   apply(command) {
+    if (this.closed) throw new AgentWireError('avatar_closed');
     assertWire('avatar-command', command);
     if (command.trace_id !== this.traceId || !command.command_id || command.command_id.length > 200) {
       throw new AgentWireError('avatar_command_mismatch');
@@ -50,6 +53,27 @@ export class ReviewedAvatarAdapter {
     return promise;
   }
 
+  close() {
+    if (this.closePromise) return this.closePromise;
+    this.closed = true;
+    const previous = this.active;
+    this.active = null;
+    previous?.controller.abort();
+    this.closePromise = Promise.resolve().then(async () => {
+      try {
+        await this.#bounded(() => this.presenter.stop({
+          generation: previous?.generation ?? this.generation, turnId: previous?.turnId ?? this.lastTurn }));
+      } finally {
+        try {
+          if (typeof this.presenter.close === 'function') await this.#bounded(() => this.presenter.close());
+          else if (typeof this.presenter.destroy === 'function') await this.#bounded(() => this.presenter.destroy());
+        } finally { this.receipts.clear(); }
+      }
+      return { ok: true };
+    });
+    return this.closePromise;
+  }
+
   async #apply(command) {
     const turnId = command.turn_id;
     if (turnId < this.lastTurn) return { stale: true };
@@ -64,7 +88,7 @@ export class ReviewedAvatarAdapter {
         await this.#bounded(() => this.presenter.stop({ generation: previous?.generation ?? this.generation, turnId }));
         if (command.action === 'reset') this.faulted = false;
       } catch { this.faulted = true; throw new AgentWireError('avatar_stop_failed'); }
-      if (turnId !== this.lastTurn || this.active !== null) return { stale: true };
+      if (this.closed || turnId !== this.lastTurn || this.active !== null) return { stale: true };
       this.emit({ type: 'avatar.event', source: 'avatar', turnId,
         payload: { action: command.action === 'reset' ? 'reset' : 'stopped', playing: false } });
       return { stopped: true };

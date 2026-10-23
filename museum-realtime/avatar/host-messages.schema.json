@@ -17,6 +17,9 @@
       "properties": {
         "protocol": {
           "const": "museum-host/0.1"
+        },
+        "voice_enabled": {
+          "type": "boolean"
         }
       }
     },
@@ -250,6 +253,411 @@
           ]
         }
       }
+    },
+    "audio.chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "reply_seq",
+        "index",
+        "lease_ms",
+        "bytes_base64"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reply_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "lease_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 2000
+        },
+        "bytes_base64": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128000,
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        },
+        "segment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "audio.drain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "reply_seq"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reply_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "audio.stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "reply_seq"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reply_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "audio.probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "reply_seq",
+        "lease_ms"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reply_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lease_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 2000
+        }
+      }
+    },
+    "audio.played": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "recording_stop_to_output_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120000
+        }
+      }
+    },
+    "audio.drained": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "audio.stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "audio.health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "ready",
+        "state"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "playing",
+            "stopped"
+          ]
+        }
+      }
+    },
+    "audio.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "code"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "code": {
+          "enum": [
+            "audio_failed",
+            "stale"
+          ]
+        }
+      }
+    },
+    "microphone.capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reply_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input_turn_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "request_id",
+        "generation",
+        "reply_seq"
+      ]
+    },
+    "microphone.recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "bytes_base64": {
+          "type": "string",
+          "maxLength": 640000,
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        }
+      },
+      "required": [
+        "request_id",
+        "generation",
+        "cancelled",
+        "bytes_base64"
+      ]
+    },
+    "microphone.result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "generation",
+        "text",
+        "answer",
+        "ok"
+      ]
+    },
+    "ui.voice_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "generation",
+        "phase",
+        "text",
+        "segments"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "phase": {
+          "enum": [
+            "recognized",
+            "answer_ready"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "segments": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "segment_id",
+              "text"
+            ],
+            "properties": {
+              "segment_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          }
+        }
+      }
     }
   },
   "oneOf": [
@@ -330,6 +738,96 @@
         },
         "payload": {
           "$ref": "#/definitions/avatar.failed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.chunk"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.chunk"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.drain"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.drain"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.stop"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.stop"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.probe"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.probe"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.played"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.played"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.drained"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.drained"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.stopped"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.stopped"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.health"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.health"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "audio.failed"
+        },
+        "payload": {
+          "$ref": "#/definitions/audio.failed"
         }
       }
     }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导览数字人 · 展馆讲解伙伴</title>
+<link rel="stylesheet" href="/host.css">
+<header class="masthead"><div><h1>导览数字人</h1><p>您的展馆讲解伙伴</p></div><p id="status" role="status">正在连接导览服务</p></header>
+<main>
+<section class="character" aria-label="AI 导览员 guide01">
+<img class="portrait" src="/guide-draft.png" alt="guide01 形象：短发、白色立领衬衫与雾蓝色马甲的女性导览员">
+<div id="avatar-stage" aria-label="数字人显示区"></div>
+<div class="character-label"><p class="character-name">guide01</p><p>AI 导览员</p><span>AI 生成形象 · 静态展示</span></div>
+</section>
+<section class="conversation" aria-labelledby="welcome">
+<div class="intro"><h2 id="welcome">从一个问题，开始探索。</h2><p>点击开始说话，告诉我您想了解什么。</p></div>
+<section id="voice-panel" hidden aria-label="语音提问">
+<p id="voice-phase" class="voice-phase" aria-hidden="true">等待提问</p>
+<div class="capture-feedback"><meter id="voice-level" min="0" max="1" value="0" aria-label="麦克风输入音量"></meter><span id="voice-remaining">还可说 15 秒</span></div>
+<div class="dialogue"><p id="voice-transcript"></p><p id="voice-caption" aria-label="当前讲解字幕" aria-live="polite"></p><details class="answer-detail"><summary>查看本轮完整回答</summary><p id="voice-answer"></p></details><p id="voice-status" role="status">每次最多15秒，结束后识别并回答。</p></div>
+<div class="voice-actions"><button id="voice-start" type="button" class="primary"><span aria-hidden="true">●</span> 开始说话</button><button id="voice-stop" type="button" disabled>结束并提问</button><button id="voice-cancel" type="button" disabled>取消本轮</button></div>
+</section>
+<div class="sound"><button id="enable-audio" type="button" disabled>启用声音</button><p id="audio-status" role="status">声音未启用</p></div>
+<details class="guide-profile"><summary>认识您的导览员</summary><p>guide01 · 亲切、知性的 AI 展馆讲解伙伴。</p><p>围绕当前展品，先说重点，再随您的兴趣展开。对资料尚未确认的内容，会明确说明。</p><p>形象设定：黑色短发、白色立领衬衫、雾蓝色马甲；本页展示已审核通过的去耳麦静态形象。</p></details>
+<p class="guidance">请先启用声音，再开始提问。您可以随时取消本轮。</p>
+</section>
+</main>
+<footer>您可以随时取消当前讲解，再提出新问题。<span>AI 生成形象 · 展馆导览</span></footer>
+<script type="module" src="/host-page.js"></script>
+</html>

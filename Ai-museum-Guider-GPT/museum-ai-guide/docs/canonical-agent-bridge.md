@@ -68,3 +68,7 @@ Redis 集成通过；临时服务、进程与集群已清理。保留一条既�
 后续进展（第三批）：A 侧 HttpAgentAdapter 与协调器预留序号、取消/迟到消费门禁已实现，
 真实 Node→Python loopback 已通过。前述「A 侧 adapter 尚待实现」为第二批时点记录；
 当前剩余真实 ASR/TTS、播放器与已审核素材接入。详情见 A 区 `docs/agent-http-adapter.md`。
+
+## 标准进程装配补充（2026-10-21）
+
+`python -m museum_agent`现可通过`AGENT_ENABLE_CANONICAL=1`显式注册正式路由，并为终端Principal加入`context.read`。默认仍关闭，只接受0/1。会话由`python -m museum_agent.session`经可信Context网关建立/选择，不借用测试夹具；完整步骤见[pilot-vertical-slice.md](pilot-vertical-slice.md)。这不开放ShowMedia/Context写入给canonical桥接，也不代表真实语音/口型/现场验收。

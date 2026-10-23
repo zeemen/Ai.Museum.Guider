@@ -21,9 +21,9 @@ export function checkHostEvent(event, schemas, expected = {}) {
       (event.payload.asset && (!event.payload.asset.bytes_base64.length || event.payload.asset.bytes_base64.length % 4))) {
     throw new Error('host_invalid_message');
   }
-  const source = ['ui.host_ready', 'avatar.present', 'avatar.stop', 'avatar.probe'].includes(event.type) ? 'system' : 'avatar';
+  const source = ['ui.voice_update','microphone.capture', 'microphone.result', 'ui.host_ready', 'avatar.present', 'avatar.stop', 'avatar.probe', 'audio.chunk', 'audio.drain', 'audio.stop', 'audio.probe'].includes(event.type) ? 'system' : 'avatar';
   if (event.source !== source) throw new Error('host_invalid_message');
-  if (['avatar.present', 'avatar.stop', 'avatar.probe'].includes(event.type) && event.payload.reply_seq !== event.seq + 1) {
+  if (['microphone.capture', 'avatar.present', 'avatar.stop', 'avatar.probe', 'audio.chunk', 'audio.drain', 'audio.stop', 'audio.probe'].includes(event.type) && event.payload.reply_seq !== event.seq + 1) {
     throw new Error('host_invalid_message');
   }
   return event;

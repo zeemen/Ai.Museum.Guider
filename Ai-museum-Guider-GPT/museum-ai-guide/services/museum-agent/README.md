@@ -17,3 +17,5 @@ POI/路线、CompareExhibits、RecommendNext和受限HTTP显示适配器见[AC-0
 `create_app(terminals, recorder=ResponseRecorder(EventJournal()))` can record successful
 response preparation timings without request/response text. Collection is disabled by default.
 The bounded journal has no visitor-facing export route. See [evaluation contracts and limitations](../../docs/AC-091-100.md).
+
+2026-10-21：标准启动入口支持显式`AGENT_ENABLE_CANONICAL=1`，默认关闭，启用时补齐只读桥接所需`context.read`权限；不会开放canonical设备动作。可信会话准备使用`python -m museum_agent.session`，详见[单点位纵向验证](../../docs/pilot-vertical-slice.md)。

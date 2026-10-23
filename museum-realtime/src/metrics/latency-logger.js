@@ -2,8 +2,8 @@
  * Latency Logger —— 首响与打断时延测量（B04 Task 024）。
  *
  * 里程碑（B02 §24）：
- *   T0 用户说完（EOT）
- *   T1 用户说完被判定（Turn detection done）
+ *   T0 coordinator input received (legacy alias; before ASR)
+ *   T1 ASR final / EOT accepted (not acoustic end-of-turn)
  *   T2 Context ready
  *   T3 Agent request sent
  *   T4 Agent first plan/answer ready
@@ -13,14 +13,15 @@
  */
 
 export const MARKS = Object.freeze({
-  T0: 'user_finished',
-  T1: 'turn_detected',
+  T0: 'coordinator_input_received',
+  T1: 'asr_final_accepted',
   T2: 'context_ready',
   T3: 'agent_requested',
   T4: 'agent_ready',
-  T5: 'tts_first_audio',
-  T6: 'avatar_first_motion',
-  T7: 'first_meaningful_audio',
+  T5: 'playback_first_chunk_ack',
+  T6: 'avatar_start_ack',
+  T7: 'first_output_ack',
+  ASR_FINAL: 'asr_final',
 });
 
 export class LatencyLogger {
@@ -53,6 +54,12 @@ export class LatencyLogger {
     return this;
   }
 
+  recordBrowserOutput(turnId, ms) {
+    if(!Number.isSafeInteger(ms)||ms<0||ms>120000)throw new Error('latency_invalid_browser_duration');
+    const turn=this._turn(turnId);if(turn.browserOutputMs===undefined)turn.browserOutputMs=ms;
+    return this;
+  }
+
   /** 单 turn 结果 */
   turnReport(turnId) {
     const t = this.turns.get(turnId);
@@ -62,8 +69,12 @@ export class LatencyLogger {
     return {
       turn_id: turnId,
       aborted: t.aborted,
-      ttfma_ms: ttfma,
-      turn_detection_ms: m.T0 !== undefined && m.T1 !== undefined ? m.T1 - m.T0 : null,
+      ttfma_ms: ttfma, // Legacy name: coordinator ingress -> output ACK, not product TTFMA.
+      coordinator_input_to_output_ack_ms: ttfma,
+      coordinator_asr_ms: m.T0!==undefined&&m.ASR_FINAL!==undefined?m.ASR_FINAL-m.T0:null,
+      browser_recording_stop_to_output_clock_ms: t.browserOutputMs??null,
+      turn_detection_ms: null, // No acoustic/semantic detector duration is measured here.
+      asr_final_to_eot_accept_ms: m.ASR_FINAL!==undefined&&m.T1!==undefined?m.T1-m.ASR_FINAL:null,
       agent_ms: m.T3 !== undefined && m.T4 !== undefined ? m.T4 - m.T3 : null,
       tts_first_audio_ms: m.T4 !== undefined && m.T5 !== undefined ? m.T5 - m.T4 : null,
       avatar_first_motion_ms: m.T4 !== undefined && m.T6 !== undefined ? m.T6 - m.T4 : null,
@@ -75,7 +86,8 @@ export class LatencyLogger {
   /** 汇总报告 + Gate 判定（W1 Gate：TTFMA P95 < 2.5s；Barge-in < 400ms） */
   report({ ttfmaP95BudgetMs = 2500, bargeInBudgetMs = 400 } = {}) {
     const turns = [...this.turns.keys()].map((id) => this.turnReport(id));
-    const tt = turns.map((t) => t.ttfma_ms).filter((v) => v !== null).sort((a, b) => a - b);
+    const valid=turns.filter(turn=>!turn.aborted);
+    const tt = valid.map((t) => t.ttfma_ms).filter((v) => v !== null).sort((a, b) => a - b);
     const bi = turns.map((t) => t.barge_in_ms).filter((v) => v !== null).sort((a, b) => a - b);
     const pct = (arr, p) => {
       if (!arr.length) return null;
@@ -86,6 +98,12 @@ export class LatencyLogger {
     const p95 = pct(tt, 95);
     const bargeInP95 = pct(bi, 95);
     return {
+      schema:'museum-local-latency/0.2',
+      measurement_scope:'coordinator_ingress_to_output_ack',
+      mark_semantics:{...MARKS},
+      gate_scope:'local_diagnostic_only',
+      product_gate_eligible:false,
+      browser_recording_stop_to_output_clock_ms:valid.map(t=>t.browser_recording_stop_to_output_clock_ms).filter(v=>v!==null),
       turns,
       turn_count: turns.length,
       ttfma: { p50, p95, samples: tt },

@@ -142,3 +142,47 @@ B 的 null clip 可使用 A 已审核默认素材；目前真实目录为空，�
 A 区新增 HtmlVideoPresenter，消费已授权字节并在真实首帧后确认；七份冻结消息未变。
 Chrome 本地解码与取消验证通过，正式 Node→浏览器桥接、真实素材与语音仍待接入。
 详见 A 区 `docs/html-video-presenter.md`。
+
+### 2026-10-15 · A 区本机宿主桥接
+
+A 区增加认证的 Node→浏览器通道，内部消息继承 A 信封且由协调器预留回复 seq，不改冻结 schema。
+真实浏览器首帧、停止、撤销和断线验证已通过；ASR/TTS、真实素材与现场验收仍待接入。
+详见 A 区 `docs/browser-host-bridge.md`。
+
+### 2026-10-16 会话生命周期
+
+A 区编排器新增 recover()/close()，复用 avatar-command reset 与既有状态迁移，不新增跨区字段、不改七份冻结契约。B 区协议实现不变；Node→Python 已审核素材集成回归通过。
+
+2026-10-16 浏览器生命周期补充：宿主终止只影响本地资源管理，不改变跨区字段或七份冻结契约。关闭等待服务端端口释放，关闭后拒绝新播放；Chrome 本机链路验证通过。
+
+### 2026-10-17 本机联调入口
+
+A 区新增本机组装入口，复用既有 /v2/agent-events、Resolver 会话和审核视频协议；不改变七份冻结契约或 B 区接口。HTTP 入口不创建或覆写 canonical context，不执行设备动作。
+
+2026-10-17 流式 ASR：A 区复用既有 asr.partial/asr.final/asr.error 信封和统一轮次序号；本地 provider/PCM 接口不作为 A→B 新协议。识别失败不发 agent.request；七份冻结 schema 和 B 区接口不变。
+
+2026-10-18 流式 TTS：A 区复用 speech-segment 与 tts.segment/tts.error 信封及统一序号；24kHz PCM 与 generation 播放确认仅为进程内注入接口，七份冻结 schema 与 B 区接口不变。首音标记等待 played 确认，停止确认同时覆盖声画。
+
+2026-10-18 豆包供应商接入：seed-tts-2.0 SSE 解析与 PCM 转换属于 A 区内部 transport；供应商凭据、原始响应与音频不进入 A→B 消息，七份冻结契约不变。
+
+2026-10-18 用户TTS设置：供应商选择、模型/音色/endpoint及凭据属于本机管理配置，不进入A→B事件；仅将选定供应商的规范化PCM交付现有TTS适配器，七份冻结契约不变。
+
+2026-10-18 浏览器音频：内部host-messages增加audio.chunk/probe/drain/stop和对应回执，继续复用冻结event-envelope与协调器seq。PCM仅在A区本机宿主传输，不携带供应商凭据；A→B七份冻结schema不变。
+
+2026-10-18 麦克风检测：浏览器内16kHz PCM帧与流式ASR本地格式一致，但本批不新增音频上传协议、不向A→B发送采集内容；七份冻结契约不变。
+
+- 2026-10-18：A 新增用户自选模型的兼容 ASR 后端（录音结束后 multipart WAV 转写），本机会话支持注入 ASR；增加超时、取消、输入/响应限额及 PCM→ASR→Agent→播放集成验证。浏览器 ASR 配置和语音提交尚未接线，未调用真实云端。七份 canonical schema 保持冻结。
+
+- 2026-10-18：设置页新增独立 ASR 地址/模型/密钥及主动发送录音识别，支持取消、限额和密钥私有保存。本机会话可读取 asrConfigPath。193 项测试与 Chrome 桌面/手机合成音频验证通过；导览会话的浏览器语音入口仍待接线，未验证真实云端。
+
+- 2026-10-19：浏览器点击说话→已配置 ASR→Agent→TTS/视频闭环完成；CLI 新增 --asr-config，支持识别阶段取消、下一轮恢复、一次性录音凭据和重复提交拒绝。内部 host schema 扩展 microphone 消息；七份 canonical schema 未改。196 项回归及 Chrome 合成音视频验收通过，真实云端和现场设备待验收。
+
+- 2026-10-19：新增 local:check 离线交付预检，检查审核素材全量哈希/有效期、Agent 模式与私有 ASR/TTS 配置，输出脱敏 JSON 并保留真实验收待办。不启动服务、不调用模型；生产素材目录为空时明确失败。新增 4 项测试；七份 canonical schema 未改。
+
+- 2026-10-19：按产品决定，新 ASR/TTS 配置默认腾讯云语音；新增原生 SentenceRecognition / TextToVoice 与 TC3 后端签名，设置页支持私有 SecretId/SecretKey。保留豆包及兼容服务、旧配置不迁移；补充供应商/账号切换、取消和 Chrome 合成音视频验证。未调用真实腾讯云账号，七份 canonical schema 未改。
+
+- 2026-10-21：按产品复核顺序恢复可信基线：CLI关闭等待已接受的打断/恢复，避免停播确认与退出交叉；计时从ASR前开始，新增同一浏览器单调时钟的录音停止→输出确认指标及turn相关性，明确非产品Gate。内部host schema新增可选计时字段，七份canonical schema不变。
+
+- 2026-10-21：推进单点位纵切装配：标准Agent进程新增AGENT_ENABLE_CANONICAL=1显式开启A契约路由并补齐context.read；新增可信Resolver会话准备CLI，创建/选择均走权限网关与revision CAS。默认关闭、无设备权限扩张、不导入演示资料；真实腾讯云凭据及正式形象素材仍待提供，未宣布真实验收。
+
+- 2026-10-21：补齐游客端反馈：ASR完成即显示问题，已验证语音计划按segment_id关联浏览器输出时钟确认后才显示字幕；取消、停播及租约失效清理，旧轮次不得覆盖新轮次。增加有界canonical UI进度消息与可选音频segment_id，七份冻结canonical schema未改；真实口型/云账号/完整整场验收仍待完成。

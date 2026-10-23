@@ -26,7 +26,12 @@ export class CancellationToken {
     this.cancelled = true;
     this.cancelledAt = Date.now();
     this.reason = reason;
-    for (const fn of this._listeners) fn(reason);
+    const listeners = [...this._listeners];
+    this._listeners.clear();
+    for (const fn of listeners) {
+      // One adapter's cleanup failure must not prevent other requests cancelling.
+      try { fn(reason); } catch { /* cancellation is a non-throwing signal */ }
+    }
     return true;
   }
 

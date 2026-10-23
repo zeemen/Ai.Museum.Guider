@@ -867,3 +867,167 @@ def test_canonical_http_does_not_accept_arbitrary_events(runtime, field, value):
     )
     assert result.status_code == 422 and result.json()["detail"] == "unsupported_wire_event"
     assert not runtime[3].calls
+
+
+@pytest.mark.parametrize("mode", [None, "0", "1"])
+def test_standard_agent_entrypoint_wires_canonical_route_and_read_permission(runtime, monkeypatch, mode):
+    from museum_agent import __main__ as entry
+
+    _, _, context, knowledge, sink = runtime
+    closed = []
+    assembled = {}
+
+    class Gateway:
+        def __init__(self, base_url, key):
+            self.name = "context" if base_url == "http://127.0.0.1:8102" else "knowledge"
+            self.delegate = context if self.name == "context" else knowledge
+
+        def call(self, operation, payload):
+            return self.delegate.call(operation, payload)
+
+        def close(self):
+            closed.append(self.name)
+
+    for key in ("EXHIBITION_DATABASE_URL", "AGENT_DISPLAY_BINDINGS", "AGENT_SPATIAL_BINDINGS", "AGENT_TOOLS_REGISTRY"):
+        monkeypatch.delenv(key, raising=False)
+    if mode is None:
+        monkeypatch.delenv("AGENT_ENABLE_CANONICAL", raising=False)
+    else:
+        monkeypatch.setenv("AGENT_ENABLE_CANONICAL", mode)
+    monkeypatch.setenv("AGENT_TERMINAL_KEYS", '{"t1":"entry-test-key"}')
+    monkeypatch.setenv("CONTEXT_TERMINAL_KEYS", '{"t1":"context-test-key"}')
+    monkeypatch.setenv("CONTEXT_BASE_URL", "http://127.0.0.1:8102")
+    monkeypatch.setenv("KNOWLEDGE_BASE_URL", "http://127.0.0.1:8103")
+    monkeypatch.setenv("KNOWLEDGE_READ_API_KEY", "knowledge-test-key")
+    monkeypatch.setattr(entry, "HTTPBusinessGateway", Gateway)
+    original_create_app = entry.create_app
+
+    def assemble(terminals, **kwargs):
+        assembled.update(terminals)
+        return original_create_app(terminals, **kwargs)
+
+    def serve(app, **kwargs):
+        assert kwargs["host"] == "127.0.0.1"
+        with TestClient(app) as client:
+            event = wire_event(runtime)
+            if mode != "1":
+                assert client.post("/v2/agent-events", json=event).status_code == 404
+                return
+            assert client.post("/v2/agent-events", json=event).status_code == 401
+            headers = {"Authorization": "Bearer entry-test-key", "X-Response-Seq": "13"}
+            response = client.post("/v2/agent-events", json=event, headers=headers)
+            assert response.status_code == 200, response.text
+            value = response.json()
+            assert value["seq"] == 13 and value["payload"]["status"] == "ok"
+            assert "青铜" in value["payload"]["speech_plan"]["segments"][0]["text"]
+            forged = copy.deepcopy(event)
+            forged["payload"]["context"]["current_exhibit_id"] = "untrusted-exhibit"
+            assert client.post("/v2/agent-events", json=forged, headers=headers).status_code == 409
+            unsupported = copy.deepcopy(event)
+            unsupported["payload"]["mode"] = "proactive_welcome"
+            assert client.post("/v2/agent-events", json=unsupported, headers=headers).status_code == 422
+            media = copy.deepcopy(event)
+            media["payload"]["query"]["text"] = "给我看看它的照片"
+            denied = client.post("/v2/agent-events", json=media, headers=headers)
+            assert denied.status_code == 403
+
+    monkeypatch.setattr(entry, "create_app", assemble)
+    monkeypatch.setattr(entry.uvicorn, "run", serve)
+    entry.main()
+    permissions = assembled["t1"].principal.permissions
+    assert ("context.read" in permissions) == (mode == "1")
+    assert "context.write" not in permissions and "device.show" not in permissions
+    assert sorted(closed) == ["context", "knowledge"]
+    assert not sink.calls
+
+
+@pytest.mark.parametrize("value", ["true", "false", "yes", "", "2", "1 "])
+def test_agent_entrypoint_rejects_ambiguous_canonical_switch_before_constructing_clients(monkeypatch, value):
+    from museum_agent import __main__ as entry
+
+    monkeypatch.setenv("AGENT_ENABLE_CANONICAL", value)
+    monkeypatch.delenv("AGENT_TERMINAL_KEYS", raising=False)
+    with pytest.raises(ValueError, match="AGENT_ENABLE_CANONICAL must be 0 or 1"):
+        entry.main()
+
+
+def test_pilot_session_helper_uses_resolver_open_and_select_with_revision_without_exporting_history(runtime):
+    from museum_agent.session import prepare_session
+
+    _, _, context, _, _ = runtime
+    report = prepare_session(context, "t1", exhibit_id="demo-exhibit-02")
+    assert report["ready"] and report["exhibit_id"] == "demo-exhibit-02"
+    snapshot = context.call("context.get", {"session_id": report["session_id"]})
+    assert report["revision"] == snapshot["revision"] and snapshot["exhibit"]["entity_id"] == "demo-exhibit-02"
+    assert "conversation" not in report and "snapshot_id" not in report
+    selected = prepare_session(context, "t1", session_id=report["session_id"], exhibit_id="demo-exhibit-01")
+    assert selected["session_id"] == report["session_id"] and selected["revision"] > report["revision"]
+    with pytest.raises(AgentError, match="pilot_session_owner_mismatch"):
+        prepare_session(context, "t2", session_id=report["session_id"])
+
+
+def test_pilot_session_helper_does_not_invent_current_exhibit_or_retry_rejected_selection(runtime):
+    from museum_agent.session import prepare_session
+
+    _, _, context, _, _ = runtime
+    report = prepare_session(context, "t1")
+    assert report["ready"] is False and report["exhibit_id"] is None
+    calls = []
+
+    class Denied:
+        def call(self, operation, payload):
+            calls.append(operation)
+            if operation == "exhibit.select":
+                raise AgentError("private-upstream-error")
+            return context.call(operation, payload)
+
+    with pytest.raises(AgentError):
+        prepare_session(Denied(), "t1", session_id=report["session_id"], exhibit_id="unknown")
+    assert calls == ["context.get", "exhibit.select"]
+    assert context.call("context.get", {"session_id": report["session_id"]})["exhibit"]["entity_id"] is None
+
+
+def test_pilot_session_cli_keeps_credentials_in_gateway_and_sanitizes_failures(runtime):
+    import io
+
+    from museum_agent.session import run
+
+    _, _, context, _, _ = runtime
+    closed = []
+
+    class Gateway:
+        def __init__(self, base_url, key):
+            assert key == "private-context-key"
+
+        def call(self, operation, payload):
+            return context.call(operation, payload)
+
+        def close(self):
+            closed.append(True)
+
+    env = {"CONTEXT_BASE_URL": "http://127.0.0.1:8102", "CONTEXT_TERMINAL_KEYS": '{"t1":"private-context-key"}'}
+    output = io.StringIO()
+    assert (
+        run(["--terminal-id", "t1", "--exhibit-id", "demo-exhibit-01"], env=env, output=output, gateway_factory=Gateway)
+        == 0
+    )
+    assert json.loads(output.getvalue())["ready"] is True
+    assert "private-context-key" not in output.getvalue() and closed == [True]
+    for origin in (
+        "http://external.test",
+        "https://user:pass@example.test",
+        "https://example.test/?key=private",
+        "https://example.test:bad",
+        "http://127.0.0.1:0",
+    ):
+        result = io.StringIO()
+        assert (
+            run(
+                ["--terminal-id", "t1"], env={**env, "CONTEXT_BASE_URL": origin}, output=result, gateway_factory=Gateway
+            )
+            == 1
+        )
+        assert "private" not in result.getvalue() and origin not in result.getvalue()
+    output = io.StringIO()
+    assert run(["--terminal-id", "unknown"], env=env, output=output, gateway_factory=Gateway) == 1
+    assert json.loads(output.getvalue())["error"] == "pilot_session_failed"
