@@ -104,7 +104,7 @@ def test_happy_path_keeps_all_sentences_and_reports_metrics():
         "facts.technique",
         "facts.weight_kg",
     ]
-    assert result["prompt"]["version"] == "v1"
+    assert result["prompt"]["version"] == "v2"
 
 
 def test_prompt_is_passed_as_system_and_contains_runtime_conventions():
@@ -216,6 +216,64 @@ def test_too_many_drops_rejects_draft_instead_of_shipping_rubble():
     ]
     with pytest.raises(AgentError, match="narrative_rejected"):
         compose(draft(rows))
+
+
+def test_unknown_probe_shared_with_facts_is_not_dropped():
+    """2026-10-22 实测回归：unknown「1939 年出土后的完整流转细节」与
+    facts.provenance「1939年河南安阳武官村出土」共享「1939」，讲事实的句子不许被误杀。"""
+    ex = exhibit()
+    ex["facts"]["provenance"] = "1939年河南安阳武官村出土"
+    rows = GOOD + [("它1939年出土于河南安阳武官村。", ["facts.provenance"])]
+    result = NarrativeComposer(StubLlm(draft(rows))).compose(ex).document
+    assert not any(d["reason"] == "mentions_unknown" for d in result["dropped"])
+    assert "1939年出土于河南安阳武官村" in result["script"]
+
+
+def test_generic_reference_in_unknown_is_not_a_leak():
+    """2026-10-22 实测回归（第二轮）：unknown「这件洗的具体烧造年份」里的「这件洗」
+    是通用指称不是未知内容，含「这件洗」的句子不许被误杀。"""
+    ex = exhibit()
+    ex["name"] = "汝窑天青釉圆洗"
+    ex["facts"]["inscription"] = "外底中心镌刻「乙」字，为清代宫廷品第标记"
+    rows = GOOD[:2] + [("外底中心有「乙」字刻痕，这件洗因此有品第标记。", ["facts.inscription"])]
+    result = NarrativeComposer(StubLlm(draft(rows))).compose(ex).document
+    assert not any(d["reason"] == "mentions_unknown" for d in result["dropped"])
+
+
+class ScriptedLlm:
+    """按次序返回预设稿，用于验证长度重试路径。"""
+
+    def __init__(self, texts):
+        self.texts = list(texts)
+        self.calls = []
+
+    def generate(self, *, system, prompt, temperature=0.2, max_tokens=2000):
+        self.calls.append({"system": system, "prompt": prompt})
+        return LlmReply(text=self.texts.pop(0), usage={}, trace={"instance": "stub"})
+
+
+def test_short_first_draft_triggers_one_retry_with_feedback():
+    """首稿低于下限（MIN_LENGTH_RATIO）→ 带实测字数反馈重试一次，第二次结果为准。"""
+    llm = ScriptedLlm([draft(GOOD[:3]), draft(GOOD)])
+    result = NarrativeComposer(llm).compose(exhibit()).document
+
+    assert len(llm.calls) == 2
+    assert result["attempts"] == 2
+    assert result["metrics"]["kept_sentences"] == 4
+    assert "上一稿成稿仅" not in llm.calls[0]["prompt"]  # 首次调用不带反馈
+    assert "退回重写" in llm.calls[1]["prompt"]  # 反馈在 user 消息尾部，含确切缺口
+    assert "还差约" in llm.calls[1]["prompt"]
+    assert "只输出一个 JSON 对象" in llm.calls[1]["system"]  # system 两次一致
+
+
+def test_retry_is_capped_at_one_extra_attempt():
+    """连试两次都不达标也不无限重试 —— 以第二次为准并如实标注 attempts。"""
+    llm = ScriptedLlm([draft(GOOD[:3]), draft(GOOD[:3]), draft(GOOD)])
+    result = NarrativeComposer(llm).compose(exhibit()).document
+
+    assert len(llm.calls) == 2
+    assert result["attempts"] == 2
+    assert result["metrics"]["kept_sentences"] == 3
 
 
 def test_empty_script_rejected():

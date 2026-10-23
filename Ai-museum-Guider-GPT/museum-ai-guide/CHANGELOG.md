@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — NarrativeComposer 真实模型实测与修复（`28` P0-2 第二批）
+- 真实 DeepSeek-Chat 跑完 3 件 × 3 受众 = 9 段（三轮迭代）：**M3（≥6 条/60s）与 M4 代理 9/9 达标**；长度经「退回重试一次」从 0/9 抬到 5/9，**不宣称全部达标**（DeepSeek-Chat 篇幅随机性，候选对策已记录在 `28`）。
+- 修复两处 `mentions_unknown` 误杀：探针片段若逐字出现在 facts 等可用证据则排除；探针最小长度 3 → 4 字（「这件洗」类通用指称不再命中）。
+- 提示词升 **v2**（基线与运行时副本同步）：字数按不含标点汉字计、写不足会被退回；类比/换算只许复用 facts 已有数字。
+- `NarrativeComposer` 新增长度退回重试一次（反馈含实测字数与确切缺口），`attempts` 写入产出文档。
+- fail-closed 实战验证：汝窑段模型编造「约 1086–1106 年」被数字回查当场删句；后母戊鼎内容包缺 `mouth_width_cm` 浮现为内容缺口。
+- `deepseek-reasoner` 生成路径返回体 JSON 解析失败（`narrative_invalid_json`），适配列为遗留项。
+- narrative 测试 33 → 37 项（B 区全套 366 通过）。
+
 ## Unreleased — 讲解生成 NarrativeComposer（`28` P0-2）
 - 新增 `museum_agent.narrative`：证据包 → 提示词 → LLM → **逐句回查** → 讲解稿 + `claims[]` + 指标 + CLI。
 - 回查分两档处置：引用白名单外字段 / 引用 `unknowns` / 声称写过但稿里没有 → **整稿拒收**；无出处句、数字对不上、命中禁用语 → **删该句**；删超 40% 或留存不足 3 句 → 整稿拒收，不交半成品。

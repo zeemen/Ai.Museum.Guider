@@ -48,6 +48,9 @@ MIN_SENTENCES = 3
 MAX_DROP_RATIO = 0.4
 MIN_CLAIMS_PER_MINUTE = 6.0
 MIN_CONCRETE_REFS = 2
+#: 成稿长度下限（占 target_chars 比例）。2026-10-22 实测：DeepSeek 首稿系统性偏短
+#: （9/9 落在 0.39–0.65），低于此线带反馈重试一次，仍不达标记在 metrics 里如实上报
+MIN_LENGTH_RATIO = 0.8
 
 #: 提示词硬约束 3/4/5 的机械可检部分（命中即删句，不是「提醒模型」）
 FORBIDDEN_PHRASES = (
@@ -319,25 +322,42 @@ class NarrativeComposer:
 
         evidence = build_evidence(exhibit)
         prompt = load_prompt(self.prompt_path)
-        system, user = build_messages(exhibit, audience, target_seconds, prompt)
-        reply = self.llm.generate(system=system, prompt=user, temperature=temperature, max_tokens=max_tokens)
 
-        payload = _parse_payload(reply.text)
-        script = payload["script"].strip()
-        if not script:
-            raise AgentError("narrative_empty_response", 502)
+        # 2026-10-22 实测：DeepSeek 首稿长度系统性偏短（实测 9/9 落在目标 39%–65%），
+        # 低於下限则把实测字数作为反馈再生成一次（最多重试一次，成本可控）。
+        feedback = ""
+        for attempt in (1, 2):
+            system, user = build_messages(exhibit, audience, target_seconds, prompt)
+            if feedback:
+                user += "\n\n" + feedback
+            reply = self.llm.generate(system=system, prompt=user, temperature=temperature, max_tokens=max_tokens)
 
-        claims = _validate_claims(payload.get("claims"), evidence, script)
-        sentences = split_sentences(script)
-        kept, dropped = _filter_sentences(sentences, claims, evidence)
+            payload = _parse_payload(reply.text)
+            script = payload["script"].strip()
+            if not script:
+                raise AgentError("narrative_empty_response", 502)
 
-        if len(kept) < self.min_sentences or (len(dropped) / max(len(sentences), 1)) > self.max_drop_ratio:
-            # 不交半成品：删太多说明这批生成不可用，应重跑或换受众参数
-            raise AgentError("narrative_rejected", 502)
+            claims = _validate_claims(payload.get("claims"), evidence, script)
+            sentences = split_sentences(script)
+            kept, dropped = _filter_sentences(sentences, claims, evidence)
 
-        kept_text = "".join(kept)
-        kept_claims = [claim for claim in claims if any(normalize(claim["text"]) in normalize(s) for s in kept)]
-        metrics = _metrics(kept_text, kept_claims, target_seconds, len(kept), len(dropped))
+            if len(kept) < self.min_sentences or (len(dropped) / max(len(sentences), 1)) > self.max_drop_ratio:
+                # 不交半成品：删太多说明这批生成不可用，应重跑或换受众参数
+                raise AgentError("narrative_rejected", 502)
+
+            kept_text = "".join(kept)
+            kept_claims = [claim for claim in claims if any(normalize(claim["text"]) in normalize(s) for s in kept)]
+            metrics = _metrics(kept_text, kept_claims, target_seconds, len(kept), len(dropped))
+
+            if metrics["length_ratio"] >= MIN_LENGTH_RATIO or attempt == 2:
+                break
+            deficit = metrics["target_chars"] - metrics["char_count"]
+            feedback = (
+                f"退回重写：上一稿成稿（不含标点）仅 {metrics['char_count']} 字，"
+                f"目标约 {metrics['target_chars']} 字（target_seconds={target_seconds} × 4.8 字/秒），"
+                f"还差约 {deficit} 字。按结构四段把「可看之处」与「怎么来的」写足，"
+                f"多用 facts / context 里的具体信息，不要概括缩写。仍只输出一个 JSON 对象。"
+            )
 
         return NarrativeResult(
             document={
@@ -346,6 +366,7 @@ class NarrativeComposer:
                 "exhibit_name": exhibit.get("name"),
                 "audience": audience,
                 "target_seconds": target_seconds,
+                "attempts": attempt,
                 "script": kept_text,
                 "char_count": metrics["char_count"],
                 "claims": kept_claims,
@@ -376,15 +397,28 @@ def _unknown_probes(phrase: str) -> list[str]:
     **局限（写在明处）**：这是字面检测，只兜得住「模型把 unknowns 的措辞照抄进稿子」
     这一种最危险情形（等于把「不知道」讲成「知道」）。模型换个说法绕过时抓不到 ——
     那属于语义层，要靠 `28` P1-2 的评测脚本与人工复核。
+
+    片段下限 4 字（2026-10-22 实测修订）：3 字会命中「这件洗」这类**通用指称**
+    （来自「这件洗的具体烧造年份」），把没泄露任何未知内容的句子误杀。
+    代价是 ≤3 字的泄露抓不到 —— 真把 unknowns 核心词缩到 3 字以内的情形极罕见，
+    且仍受 P1-2 人工复核兜底。
     """
-    return [part for part in re.split(r"[的与和及或、，,；;：:（）()\s]+", phrase) if len(part) >= 3]
+    return [part for part in re.split(r"[的与和及或、，,；;：:（）()\s]+", phrase) if len(part) >= 4]
 
 
 def _filter_sentences(sentences, claims, evidence: EvidenceIndex):
     kept, dropped = [], []
-    probes = [
-        (str(value), _unknown_probes(str(value))) for value in evidence.forbidden.values() if isinstance(value, str)
-    ]
+    # 2026-10-22 实测修正：probe 片段若逐字出现在 facts 等可用证据里，说明这是
+    # 事实本身携带的措辞（如 provenance 写「1939年河南安阳武官村出土」而 unknown
+    # 是「1939 年出土后的完整流转细节」——共享「1939」不等于泄露未知项），
+    # 这类片段必须排除，否则会把讲事实的句子误杀成 mentions_unknown。
+    usable_texts = [str(value) for value in evidence.usable.values()]
+    probes = []
+    for raw in evidence.forbidden.values():
+        if not isinstance(raw, str):
+            continue
+        parts = [p for p in _unknown_probes(raw) if not any(p in text for text in usable_texts)]
+        probes.append((raw, parts))
 
     for sentence in sentences:
         attached = [c for c in claims if normalize(c["text"]) and normalize(c["text"]) in normalize(sentence)]
