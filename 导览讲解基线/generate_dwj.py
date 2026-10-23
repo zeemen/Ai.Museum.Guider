@@ -96,13 +96,13 @@ QA_SYSTEM = """你是展馆 AI 讲解员的回答质检基准撰写人。基于�
 输出 JSON：{"answers":[{"question":"...","answer":"...","level":"answer|unknown_field|no_appraisal|out_of_scope","needs_pack":false}]}，只输出 JSON。"""
 
 SEGMENTS = [
-    {"id": "dwj-p0-welcome", "unit": "序厅·山河启程", "audience": "general", "sec": 100,
+    {"id": "dwj-p0-welcome", "unit": "第一部分·山河启程（序厅）", "audience": "general", "sec": 100,
      "brief": "观众刚进序厅：介绍这座馆是什么、在哪、讲谁，点出主题，引导开场。"},
-    {"id": "dwj-p1-geology", "unit": "第一部分·地学泰斗", "audience": "general", "sec": 110,
+    {"id": "dwj-p1-geology", "unit": "第二部分·地学泰斗", "audience": "general", "sec": 110,
      "brief": "讲他从黄桥少年到地质开拓者：求学选择、创办中国第一个地质研究机构、野外信条与勘探足迹。"},
-    {"id": "dwj-p3-integrity", "unit": "第三部分·家国情怀（恪守廉洁）", "audience": "general", "sec": 100,
+    {"id": "dwj-p3-integrity", "unit": "第四部分·家国情怀（廉洁修身）", "audience": "general", "sec": 100,
      "brief": "讲廉洁故事：信纸=贪污的四条标准、有职才有薪、晚年坐破旧洋车、放弃弟弟官费名额。"},
-    {"id": "dwj-p0-family", "unit": "序厅·山河启程", "audience": "family", "sec": 80,
+    {"id": "dwj-p0-family", "unit": "第一部分·山河启程（序厅）", "audience": "family", "sec": 80,
      "brief": "讲给带小学孩子的家庭：这个馆里住着一位爱走路的科学家爷爷，用提问互动开场。"},
 ]
 
