@@ -9,7 +9,7 @@
  *   ③ 按需截图
  *
  * 用法：
- *   node tools/browser-check.js --url=http://127.0.0.1:8099/ \
+ *   node tools/browser-check.js --url=http://127.0.0.1:8080/ \
  *        --eval="document.title" --eval="!!window.GuideApp" \
  *        --wait=3500 --shot=/tmp/shot.png
  * ========================================================================== */
@@ -35,7 +35,7 @@ function many(name) {
 }
 function one(name, def) { var v = many(name); return v.length ? v[0] : def }
 
-var URL_ = one('url', 'http://127.0.0.1:8099/')
+var URL_ = one('url', 'http://127.0.0.1:' + Number(process.env.PORT || 8080) + '/')
 var EVALS = many('eval')
 var PRESETS = many('preset')     // 注入脚本：在每个页面脚本执行前跑
 var WAIT = Number(one('wait', 4000))

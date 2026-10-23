@@ -1,0 +1,44 @@
+{
+  "profile_id": "DP-C",
+  "display_name": "瘦客户端 + 边缘服务端（NVIDIA 服务端 · 推荐主力）",
+  "delta_base": "DP-A",
+  "terminal_requirements": {
+    "os": ["windows", "linux", "macos", "ios", "android"],
+    "cpu": "任意（终端零算力，仅采集 + 播放 + UI）",
+    "ram_gb_min": 2,
+    "browser": "chromium-based",
+    "requires_local_gpu": false
+  },
+  "edge_requirements": {
+    "present": true,
+    "same_machine": false,
+    "vram_gb_min": 8,
+    "os": ["windows", "linux"]
+  },
+  "lip_sync_engine": "soulx-flashhead-lite",
+  "concurrency_max": 3,
+  "network": {
+    "requires_internet": true,
+    "lan_quality": "gigabit-lan",
+    "network_hop_ms_budget": 50
+  },
+  "experience_delta": [
+    { "axis": "V1", "expected": "full" },
+    { "axis": "V2", "expected": "full", "note": "引擎与 DP-A 同为 SoulX-FlashHead Lite，但多一跳局域网（预算 50ms）。50ms 预算不得用于放宽 T-a ≤80ms —— 实测超标即 NO-GO。" },
+    { "axis": "V3", "expected": "full" },
+    { "axis": "V4", "expected": "full" },
+    { "axis": "V5", "expected": "full" },
+    { "axis": "A1", "expected": "full" },
+    { "axis": "A2", "expected": "full" },
+    { "axis": "A3", "expected": "full" },
+    { "axis": "A4", "expected": "full" },
+    { "axis": "E1", "expected": "full" },
+    { "axis": "E2", "expected": "full" },
+    { "axis": "E3", "expected": "full" },
+    { "axis": "E4", "expected": "full", "note": "AEC 参考端须回送，否则打断（T-c）在浏览器终端上失效 —— 属终端实现要求，非本档降级。" },
+    { "axis": "E5", "expected": "full" },
+    { "axis": "E6", "expected": "full" },
+    { "axis": "E7", "expected": "full" }
+  ],
+  "license_note": "服务端引擎 SoulX-FlashHead Lite（同 DP-A，权重许可待确认）；终端仅浏览器，无额外许可负担。同一交付项目内不得与 DP-B 混用引擎（17 §4.2）。"
+}

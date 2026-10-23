@@ -21,7 +21,24 @@ from .interfaces import ASRGateway, TTSGateway
 from .mocks import MockASRGateway, MockTTSGateway
 from .models import SpeechChunk, TurnState
 from .protocol import event
+from .sequencing import TurnSequencer
 from .turn import TurnTakingEngine
+
+# Envelope `source` is a closed enum in the frozen contract. Each event family has
+# exactly one owner, so the mapping is explicit rather than a single catch-all.
+SOURCE_BY_EVENT = {
+    "asr.partial": "asr",
+    "asr.final": "asr",
+    "speech.segment": "agent",
+    "speech.audio": "tts",
+    "speech.finished": "tts",
+    "speech.cancelled": "tts",
+    "avatar.state": "avatar",
+    "turn.state": "agent",
+    "session.ready": "system",
+    "session.metrics": "system",
+    "system.error": "system",
+}
 
 
 class RealtimeSession:
@@ -35,6 +52,8 @@ class RealtimeSession:
         aec: EchoCanceller | None = None,
     ) -> None:
         self.session_id = str(uuid4())
+        self.session_trace = f"TRC-{uuid4().hex[:12]}"
+        self.sequencer = TurnSequencer()
         self.send = send
         self.asr = asr or MockASRGateway("你好")
         self.tts = tts or MockTTSGateway()
@@ -45,7 +64,7 @@ class RealtimeSession:
         self.metrics = LatencyLogger()
         self.task: asyncio.Task | None = None
         self.token = CancellationToken()
-        self.turn_id: str | None = None
+        self.turn_ref: str | None = None
         self.pending_playback: str | None = None
         self.interrupt_at: float | None = None
         self.playback_reference = b""
@@ -57,7 +76,18 @@ class RealtimeSession:
         self.playback_finished = False
 
     async def emit(self, name: str, **payload: object) -> None:
-        await self.send(event(name, self.session_id, **payload))
+        turn_id, seq = self.sequencer.next_seq(self.session_id)
+        await self.send(
+            event(
+                name,
+                self.session_id,
+                turn_id=turn_id,
+                seq=seq,
+                trace_id=self.turn_ref or self.session_trace,
+                source=SOURCE_BY_EVENT.get(name, "agent"),
+                **payload,
+            )
+        )
 
     async def state(self, avatar: AvatarState) -> None:
         await self.emit("avatar.state", state=avatar.value)
@@ -68,7 +98,7 @@ class RealtimeSession:
         await self.state(AvatarState.IDLE)
 
     async def interrupt(self) -> None:
-        old = self.turn_id
+        old = self.turn_ref
         self.interrupt_at = time.monotonic() if old else None
         self.token.cancel()
         if self.task and not self.task.done():
@@ -81,9 +111,10 @@ class RealtimeSession:
             self.pending_playback = old
             self.turn.state = TurnState.USER_BARGE_IN
             await self.state(AvatarState.INTERRUPTED)
-            await self.emit("speech.cancelled", turn_id=old)
+            await self.emit("speech.cancelled", turn_ref=old)
             self.metrics.record("cancel_dispatch", self.interrupt_at or time.monotonic())
-        self.turn_id = None
+        self.sequencer.close_turn(self.session_id)
+        self.turn_ref = None
         self.audio_queue = None
         self.frame_bytes = 0
         self.detector.active = False
@@ -98,13 +129,14 @@ class RealtimeSession:
                 self.turn.user_voice_started()
                 await self.state(AvatarState.LISTENING)
         elif name == "playback.stopped":
-            if payload["turn_id"] == self.pending_playback:
+            if payload["turn_ref"] == self.pending_playback:
                 if self.interrupt_at is not None:
                     self.metrics.record("barge_in_ack", self.interrupt_at)
                 self.pending_playback = None
                 self.interrupt_at = None
-            elif payload["turn_id"] == self.turn_id and self.playback_finished:
-                self.turn_id = None
+            elif payload["turn_ref"] == self.turn_ref and self.playback_finished:
+                self.sequencer.close_turn(self.session_id)
+                self.turn_ref = None
                 self.playback_reference = b""
                 self.turn.reset()
                 await self.state(AvatarState.LISTENING)
@@ -124,11 +156,12 @@ class RealtimeSession:
                 self.detector.active = True
                 self.detector.last_voice = now
                 self.utterance_at = now
-                self.turn_id = str(uuid4())
+                self.turn_ref = str(uuid4())
+                self.sequencer.open_turn(self.session_id, self.turn_ref)
                 self.token = CancellationToken()
                 self.playback_finished = False
                 self.audio_queue = asyncio.Queue(maxsize=100)
-                self.task = asyncio.create_task(self.recognize(self.audio_queue, self.turn_id, self.token))
+                self.task = asyncio.create_task(self.recognize(self.audio_queue, self.turn_ref, self.token))
                 self.turn.user_voice_started()
                 await self.state(AvatarState.LISTENING)
             if self.detector.active or observed == "end":
@@ -155,7 +188,7 @@ class RealtimeSession:
         # Missing microphone frames must not be interpreted as silence.
         if self.detector.active and time.monotonic() - self.last_audio_at > 2:
             await self.interrupt()
-            await self.emit("error", code="audio_timeout")
+            await self.emit("system.error", code="audio_timeout")
 
     async def finish_audio(self) -> None:
         self.frame_bytes = 0
@@ -169,7 +202,7 @@ class RealtimeSession:
                 await self.interrupt()
                 raise ValueError("ASR audio queue overflow") from None
 
-    async def recognize(self, queue: asyncio.Queue[bytes | None], turn_id: str, token: CancellationToken) -> None:
+    async def recognize(self, queue: asyncio.Queue[bytes | None], turn_ref: str, token: CancellationToken) -> None:
         async def source() -> AsyncIterator[bytes]:
             while True:
                 frame = await queue.get()
@@ -181,12 +214,13 @@ class RealtimeSession:
         try:
             async for result in self.asr.transcribe(source()):
                 token.check()
-                await self.emit("asr.final" if result.is_final else "asr.partial", turn_id=turn_id, text=result.text)
+                await self.emit("asr.final" if result.is_final else "asr.partial", turn_ref=turn_ref, text=result.text)
                 if result.is_final:
-                    await self.respond(result.text, self.utterance_at, turn_id, token)
+                    await self.respond(result.text, self.utterance_at, turn_ref, token)
                     return
-            await self.emit("error", code="asr_no_final")
-            self.turn_id = None
+            await self.emit("system.error", code="asr_no_final")
+            self.sequencer.close_turn(self.session_id)
+            self.turn_ref = None
             self.turn.reset()
             await self.state(AvatarState.LISTENING)
         except asyncio.CancelledError:
@@ -195,25 +229,27 @@ class RealtimeSession:
             await self.failure()
 
     async def start_response(self, text: str, started: float) -> None:
-        self.turn_id = str(uuid4())
+        self.turn_ref = str(uuid4())
+        self.sequencer.open_turn(self.session_id, self.turn_ref)
         self.token = CancellationToken()
         self.playback_finished = False
-        await self.emit("asr.final", turn_id=self.turn_id, text=text)
-        self.task = asyncio.create_task(self.respond(text, started, self.turn_id, self.token))
+        await self.emit("asr.final", turn_ref=self.turn_ref, text=text)
+        self.task = asyncio.create_task(self.respond(text, started, self.turn_ref, self.token))
 
     async def failure(self) -> None:
         self.token.cancel()
         self.audio_queue = None
         self.detector.active = False
         await self.tts.stop()
-        if self.turn_id:
-            await self.emit("speech.cancelled", turn_id=self.turn_id)
-        self.turn_id = None
+        if self.turn_ref:
+            await self.emit("speech.cancelled", turn_ref=self.turn_ref)
+        self.sequencer.close_turn(self.session_id)
+        self.turn_ref = None
         self.turn.reset()
-        await self.emit("error", code="pipeline_failure")
+        await self.emit("system.error", code="pipeline_failure")
         await self.state(AvatarState.LISTENING)
 
-    async def respond(self, text: str, started: float, turn_id: str, token: CancellationToken) -> None:
+    async def respond(self, text: str, started: float, turn_ref: str, token: CancellationToken) -> None:
         try:
             self.turn.user_finished()
             await self.state(AvatarState.THINKING)
@@ -222,7 +258,7 @@ class RealtimeSession:
                 token.check()
                 await self.emit(
                     "speech.segment",
-                    turn_id=turn_id,
+                    turn_ref=turn_ref,
                     segment_id=chunk.segment_id,
                     text=chunk.text,
                     priority="answer" if first else "explanation",
@@ -242,7 +278,7 @@ class RealtimeSession:
                     self.playback_reference = pcm
                     await self.emit(
                         "speech.audio",
-                        turn_id=turn_id,
+                        turn_ref=turn_ref,
                         segment_id=chunk.segment_id,
                         pcm=base64.b64encode(pcm).decode(),
                         sample_rate=16000,
@@ -250,7 +286,7 @@ class RealtimeSession:
                     )
             token.check()
             self.playback_finished = True
-            await self.emit("speech.finished", turn_id=turn_id)
+            await self.emit("speech.finished", turn_ref=turn_ref)
             # Stay SPEAKING until client confirms its playback queue is drained.
         except asyncio.CancelledError:
             raise

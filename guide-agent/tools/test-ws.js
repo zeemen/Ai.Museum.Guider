@@ -1,6 +1,7 @@
 /* WS 通道冒烟测试：连上主服务的 /，发一条 hello 与一条 speak，验证回执。 */
 'use strict'
-var URL_ = process.argv[2] || 'ws://127.0.0.1:8099/'
+/* 端口跟随 PORT 环境变量，与服务端默认（8080）保持同一口径 */
+var URL_ = process.argv[2] || ('ws://127.0.0.1:' + Number(process.env.PORT || 8080) + '/')
 var ws = new WebSocket(URL_)
 var got = []
 var t0 = Date.now()

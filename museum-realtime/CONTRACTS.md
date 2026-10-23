@@ -16,14 +16,14 @@
 | | **A 区（本目录）** | **B 区** |
 |---|---|---|
 | 路径 | `museum-realtime/contracts/`（本目录） | `Ai-museum-Guider-GPT/museum-ai-guide/contracts/` |
-| 数量 | **7 份**（扁平 `.schema.json`） | **34 份**（10 域 + `canonical/` 7 份本目录副本）+ **3 份** `legacy/` 隔离定义 |
+| 数量 | **8 份**（扁平 `.schema.json`） | **34 份**（10 域 + `canonical/` 7 份本目录副本）+ **3 份** `legacy/` 隔离定义 |
 | 定位 | **编排骨架契约** —— 全项目跨进程消息的 **唯一真相源** | 该**并行实现**的服务间契约 —— 域内细节自留，**跨进程口径已对齐本区** |
-| 强制力 | 本仓库 `npm test` 40 项 + Golden Set 反路线回退校验 | 该实现自带契约校验 + **2D 边界校验**（拦截嵌套 3D 字段） |
+| 强制力 | 本仓库 `npm test` 125 项 + Golden Set 反路线回退校验 | 该实现自带契约校验 + **2D 边界校验**（拦截嵌套 3D 字段） |
 | 边界声明 | `contracts/README.md` | 对侧 `contracts/README.md` |
 
 **三条规则**：
 
-1. **对外一律以 A 区为准。** 协议文档（`04` / `06` 附录 A）、交付验收、报价口径引用的都是本目录的 7 份。
+1. **对外一律以 A 区为准。** 协议文档（`04` / `06` 附录 A）、交付验收、报价口径引用的都是本目录的 8 份。
 2. **B 区可承载其实现内部的域细节**（知识实体 / CMS 队列 / 运维备份等），这些本就不在 A 区收录范围内 —— 属合理分工，不是分叉。
 3. **同名即须收敛 —— 已于 2026-10-15 第一批完成。** 两区原有 3 份同名且**定义不兼容**的契约，现况：
 
@@ -34,7 +34,9 @@
    | `interaction-plan` | **A 区为准，且 B 区已改写** —— 原 B 区仍用 `gesture` / `emotion` / `gaze_target`（**§2 规则二与裁决 17 明令禁止的 3D 遗留字段**），现已替换为本区 **2D 语义**，旧定义移入 `legacy/interaction-plan-3d` |
 
    **⚠️ 原红级风险（裁决 36-a）已降级为「已处置」**：§4 所述「`additionalProperties: false` 从机制上拦住 3D 遗留字段」这道保障，B 区**已恢复**（同名路径对齐本区 + 新增 2D 边界校验 + 跨区一致性测试）。
-   **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。
+   **仍待完成的最后一环**：`legacy/interaction-plan-3d` 的**消费者替换**（终端切换后停用 `/v1` 的 `interaction` 字段）—— 迁移前其输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的 `clip_id`。该红线 **2026-10-19 起由代码强制**（B 区出口守卫 `interaction_clip_forbidden` 409 + schema tripwire）。
+
+   **三份 legacy 消费者迁移进度（2026-10-19，全部达成退出条件）**：`realtime-event-envelope` **已完成**（第一批）——B 区 `museum_realtime.protocol` 已只产出本区 `event-envelope`，序号所有权收敛到 `TurnSequencer`（信封整数 `turn_id` 与内部 `turn_ref` 分开命名），打断/乱序/回放三项验收见其 `contracts/legacy/README.md`。`interaction-plan-3d` **守卫已立**（第二批：出口 clip 红线代码化 + 2D 计划服务形态 `respond_with_plan`；本区 2D Director 三件套 `skeleton.js` + `ReviewedClipCatalogue` + `reviewed-avatar.js` 确认齐备，剩余为终端切换）。`agent-request-snapshot` **已完成**（第三批：新入口适配/权限/重放验收齐备，重放指纹登记修复了"只读 request_id 换内容被静默重执行"的缺口；legacy 定义保留至 `/v1` 下线）。**裁决 36-a 三份 legacy 退出条件全部达成**。
 
 **跨区修改纪律**：任何一方改动与对方同名的契约，**必须先回到本表重新判定**，并在两区 `README.md` 各留一行记录。禁止「只改一边、两边静默分叉」。
 
@@ -53,6 +55,20 @@
 | 5 | `agent-response.schema.json` | Agent → Realtime 的回复（答案 + 可执行计划） | 003 | 🔒 W1 冻结 |
 | 6 | `avatar-command.schema.json` | **Avatar Adapter 唯一指令契约**（2D 语义） | 019 / 020 | 🔒 W1 冻结 |
 | 7 | `interaction-plan.schema.json` | Interaction Director 输出（Speech/Avatar/UI/Timing 一致编排） | 074 | ⏳ W8 定稿（W1 先占位） |
+| 8 | `deployment-profile.schema.json` | **部署档位声明**（DP-A/B/C/D 四档 + 适配器装配 + 16 轴体验差异 + 许可状态） | — （`10` §9 #24） | 🔒 2026-10-18 落地（`17` §8.3） |
+
+### 1.1 `deployment-profile` 要点（第 8 份）
+
+> 上位依据：`17.算力架构与设备适配方案` §3 四档 / §4.1 引擎映射 / §8.3 契约待办；裁决 **34 / 35 / 36 / 39**。
+
+| 项 | 结论 |
+|---|---|
+| 落点 | 本目录（A 区）—— 档位决定 Adapter 如何装配，且**对外报价与验收必须能引用对外口径** |
+| 配置实例 | `config/deployment-profiles/*.json`（**实例名 ≠ 档位**：`DP-C` 与 `DP-C-cpu` 同属 DP-C 档，引擎不同） |
+| 解析器 | `src/runtime/deployment-profile.js`（`listProfiles` / `loadProfile` / `assembleAdapters` / `resolveDeployment`） |
+| 三条硬约束 | ① `profile_id` 与 `lip_sync_engine` **封闭枚举**（禁第五档、禁野生引擎）；② `experience_delta` **必填且必须完整覆盖 16 轴**（18 号 V1–V5 + A1–A4、19 号 E1–E7）；③ **非法 / 缺失档位显式抛错，禁止静默回退默认档** |
+| 降级纪律 | `expected: degraded` **不是**门槛下调 —— `degraded` 只描述「比基准档差」，18/19 的分数门槛与一票否决项在任何档位都不变（裁决 32/34） |
+| 测试 | `test/deployment-profile.test.js` **27 项**（4 档正例 + 13 条反例 + 全档装配 + 反静默回退） |
 
 ---
 
@@ -119,7 +135,7 @@
 ## 4. 校验方式
 
 ```bash
-npm test          # 40 项：Schema 正/反例 + 状态机 + R0 端到端 + Golden Set 14 项
+npm test          # 125 项：Schema 正/反例 + 档位契约 27 项 + 状态机 + R0 端到端 + Golden Set 14 项
 npm run demo      # 打印 R0 全链路事件轨迹与时延报告
 npm run golden    # Golden Conversation Set 覆盖报告（122 组 × 420 轮）
 ```

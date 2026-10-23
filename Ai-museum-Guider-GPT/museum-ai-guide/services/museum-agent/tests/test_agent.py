@@ -264,16 +264,16 @@ def test_stop_cancels_real_realtime_pipeline(runtime):
         supervisor.tools.control = sink
         await realtime.handle("user.text", {"text": "合成实时测试"})
         async with asyncio.timeout(2):
-            while not any(event["event"] == "speech.audio" for event in events):
+            while not any(event["type"] == "speech.audio" for event in events):
                 await asyncio.sleep(0.001)
         request["input"]["text"] = "停止"
         result = await asyncio.to_thread(supervisor.run, request, OWNER)
         boundary = len(events)
         await asyncio.sleep(0.05)
         assert result["status"] == "SUCCESS"
-        assert any(event["event"] == "speech.cancelled" for event in events)
-        assert not any(event["event"] == "speech.audio" for event in events[boundary:])
-        assert realtime.turn_id is None
+        assert any(event["type"] == "speech.cancelled" for event in events)
+        assert not any(event["type"] == "speech.audio" for event in events[boundary:])
+        assert realtime.turn_ref is None
         assert realtime.metrics.report()["cancel_dispatch"]["p95_ms"] < 400
         await realtime.close()
 

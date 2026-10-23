@@ -1,0 +1,81 @@
+{
+  "tag": "D_x3",
+  "slot": 2,
+  "mem_gb": 0,
+  "chunks": 6,
+  "frame_num": 33,
+  "slice_len": 24,
+  "steps": 4,
+  "size": "512x512",
+  "mean_gen_s": 12.334,
+  "mean_total_s": 12.393,
+  "mean_audio_ms": 59.1,
+  "fps_equiv": 5.61,
+  "realtime_x": 0.224,
+  "vram_peak_gb": 5.28,
+  "rows": [
+    {
+      "i": 0,
+      "warm": true,
+      "audio_ms": 3838.3,
+      "gen_ms": 73092.1,
+      "total_ms": 76930.4,
+      "frames": 33,
+      "fps_equiv": 0.43
+    },
+    {
+      "i": 1,
+      "warm": false,
+      "audio_ms": 67.9,
+      "gen_ms": 8506.9,
+      "total_ms": 8574.8,
+      "frames": 33,
+      "fps_equiv": 3.85
+    },
+    {
+      "i": 2,
+      "warm": false,
+      "audio_ms": 54.9,
+      "gen_ms": 41716.6,
+      "total_ms": 41771.5,
+      "frames": 33,
+      "fps_equiv": 0.79
+    },
+    {
+      "i": 3,
+      "warm": false,
+      "audio_ms": 59.3,
+      "gen_ms": 7309.4,
+      "total_ms": 7368.7,
+      "frames": 33,
+      "fps_equiv": 4.48
+    },
+    {
+      "i": 4,
+      "warm": false,
+      "audio_ms": 52.9,
+      "gen_ms": 6706.0,
+      "total_ms": 6759.0,
+      "frames": 33,
+      "fps_equiv": 4.88
+    },
+    {
+      "i": 5,
+      "warm": false,
+      "audio_ms": 63.3,
+      "gen_ms": 2078.7,
+      "total_ms": 2142.0,
+      "frames": 33,
+      "fps_equiv": 15.41
+    },
+    {
+      "i": 6,
+      "warm": false,
+      "audio_ms": 56.0,
+      "gen_ms": 7686.7,
+      "total_ms": 7742.8,
+      "frames": 33,
+      "fps_equiv": 4.26
+    }
+  ]
+}

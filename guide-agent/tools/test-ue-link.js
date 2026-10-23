@@ -6,7 +6,7 @@ var http = require('http')
 
 var ROOT = __dirname + '/..'
 var BC = ROOT + '/tools/browser-check.js'
-var BASE = process.env.BASE || 'http://127.0.0.1:8099/'
+var BASE = process.env.BASE || ('http://127.0.0.1:' + Number(process.env.PORT || 8080) + '/')
 
 function bc(args) {
   return new Promise(function (res, rej) {

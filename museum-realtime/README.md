@@ -16,10 +16,18 @@ Museum AI Guide 的**实时对话骨架**——W1 的「契约先行 + Mock 先�
 
 ```bash
 cd museum-realtime
-npm test          # 40 项（契约正反例 + 状态机 + R0 端到端 + Golden Set 14 项）
+npm test          # 173 项（契约正反例 + 档位 27 项 + Model Gateway 33 项 + 自然度评分 15 项 + 状态机 + R0 端到端 + Golden Set 14 项）
 npm run demo      # 打印 R0 全链路事件轨迹 + 时延报告
 npm run golden    # 打印 Golden Conversation Set 覆盖报告 + 校验结果
+npm run profile   # 列部署档位清单（DP-A/B/C/D）与体验差异
+npm run providers # 列 LLM provider 注册表（换模型只改 config，不改业务代码）
+npm run eval      # 跨 provider 横向评测（无密钥自动退到 mock，报告标注口径）
+npm run score     # 自然度评分：--template 出空白表；给评分文件出 Gate 报告（退出码 0/1/2/3）
+npm run score:venue # 整场走查评分（19 侧）：五阶段 + F/L/E 逐条 + na 声明检查（退出码 0/1/2/3）
 ```
+
+> 自然度评分口径（门槛 / 场级 P10 聚合 / 否决事件词表）见根目录 `25.自然度评分行为锚定与反例样本集 V1.0.md`；
+> 判据本体见 `18` V1.2。**评分器不做审美判断**，只按门槛算 pass / fail / review_required。
 
 `npm run demo` 实测输出（本机跑通）：
 
@@ -38,7 +46,7 @@ Barge-in P95=26ms            → W1 Gate (<400ms): PASS ✅
 ```
 museum-realtime/
 ├── CONTRACTS.md                      契约冻结总览（先读这个）
-├── contracts/                        7 份 JSON Schema（W1 冻结）
+├── contracts/                        8 份 JSON Schema（7 份 W1 冻结 + 1 份档位契约）
 │   ├── README.md                         ★ 契约区边界说明（A 区 = 权威 / 与 B 区的关系）
 │   ├── event-envelope.schema.json        一切消息的外壳
 │   ├── turn-state.schema.json            12 态 + W1 五态粗投影
@@ -46,7 +54,8 @@ museum-realtime/
 │   ├── agent-request.schema.json
 │   ├── agent-response.schema.json
 │   ├── avatar-command.schema.json        Avatar Adapter 唯一指令
-│   └── interaction-plan.schema.json      Interaction Director 输出（W8 定稿）
+│   ├── interaction-plan.schema.json      Interaction Director 输出（W8 定稿）
+│   └── deployment-profile.schema.json    ★ 部署档位（DP-A/B/C/D · 体验差异必填）
 ├── src/
 │   ├── contract/
 │   │   ├── validate.js               极简 JSON Schema 子集校验器（零依赖）
@@ -62,19 +71,33 @@ museum-realtime/
 │   │   └── mock-avatar.js            Mock Avatar Player（2D 素材层）
 │   ├── runtime/
 │   │   ├── cancellation.js           CancellationToken + Registry
+│   │   ├── deployment-profile.js     ★ 档位解析 + 适配器装配（反静默回退）
 │   │   └── skeleton.js               ★ 编排层（ConversationSkeleton）
+│   ├── gateway/                      ★ Model Gateway（多提供商接入，08 §二十九/三十）
+│   │   ├── registry.js               注册表校验 + 实例解析 + 能力门禁
+│   │   ├── dialects.js               openai / dashscope / mock 三方言的报文与归一化
+│   │   ├── model-gateway.js          统一 generate/stream/embed/rerank/vision（重试·转移·事件）
+│   │   └── eval.js                   跨 provider 横向评测（成功率/P50/P95/内容漂移）
 │   ├── metrics/
 │   │   └── latency-logger.js         T0–T7 里程碑 + TTFMA/Barge-in 报告
 │   └── r0-demo.js                    端到端演示入口
+├── config/
+│   ├── deployment-profiles/          DP-A / DP-B / DP-C / DP-C-cpu / DP-D
+│   └── model-providers.json          ★ provider 声明式注册表（+ .schema.json）
 ├── golden/                           ← 评测资产（受控，见 12 号文档）
 │   ├── gc-v1.0.jsonl                 Golden Conversation Set（122 组 × 420 轮）
 │   ├── anchors.json                  12 个展品锚点（占位，待馆方资料替换）
 │   └── avatar-samples.json           B02 §136 六段形象视频样本
-└── test/
-    ├── turn-state-machine.test.js    10 项
+└── test/                              158 项（node --test test/*.test.js）
+    ├── turn-state-machine.test.js    9 项
     ├── contract.test.js              11 项
-    ├── r0-demo.test.js               5 项
-    └── golden-set.test.js            14 项（结构 / 覆盖度 / 反路线回退）
+    ├── r0-demo.test.js               6 项
+    ├── golden-set.test.js            14 项（结构 / 覆盖度 / 反路线回退）
+    ├── clip-catalogue.test.js        23 项
+    ├── html-video.test.js            7 项
+    ├── http-agent.test.js            28 项
+    ├── deployment-profile.test.js    27 项（档位契约正反例 / 全档装配 / 反静默回退）
+    └── model-gateway.test.js         33 项（声明式切换 / 反静默回退 / 方言报文 / SSE / 横评）
 ```
 
 ---
@@ -240,3 +263,17 @@ TTS设置页新增麦克风检测，支持授权后采集、输入音量、结�
 2026-10-21：游客端现可提前显示识别文本，并在对应语音段播放确认后显示字幕；取消/停播会清理字幕并隔离旧轮次。详见[游客实时反馈与字幕](docs/visitor-feedback.md)，该能力不代表流式ASR、逐字字幕或口型验收。
 
 游客界面预览：`npm run ui:preview`（只读，无需语音密钥）。界面与 guide01 角色草案见 [交互设定](docs/ui/guide01-interaction.md)；正式会话沿用本机启动流程，预览图不属于审核视频。
+
+## Model Gateway：多提供商接入（2026-10-18）
+
+`08` §二十九要求业务代码不得直连厂商 SDK。本轮落地声明式 provider 注册表：
+**换模型 = 改 `config/model-providers.json` 一行**，代码里只出现 `gateway.generate()`。
+
+- 三方言：`openai`（DeepSeek / 豆包方舟 / vLLM / Ollama / 千问兼容模式）、`dashscope`（千问原生）、`mock`（离线自测）。
+- 三条机制约束：**没有隐式默认**（`default: null` 必须显式指定）、**故障转移必须预先声明**（未声明的实例失败就失败，不偷偷换家）、**密钥只从环境变量读**（配置里出现明文会被拒）。
+- 鉴权失败（401/403）不跨 provider 兜底 —— 换家只会掩盖配置错误。
+- `npm run eval` 产出成功率 / P50 / P95 / P99 / 输出 token / 错误分布 / **内容漂移**（2-gram Jaccard），
+  报告带 `configFingerprint` 便于回溯"比的是哪份配置"。
+
+详见 [Model Gateway 说明](docs/model-gateway.md)。Node 回归现为 **192 项**（158 项无回归 + 自然度评分 15 项 + 整场走查 19 项）。
+本轮**未接真实密钥**：所有用例走注入式 transport 与 mock，**没有真实模型延迟与质量数据**。

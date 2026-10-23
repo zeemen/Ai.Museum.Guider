@@ -32,11 +32,19 @@ async def handler(socket) -> None:
             try:
                 value = json.loads(message)
                 validate(value)
-                if value.get("session_id") != session.session_id or value["event"] not in CLIENT_EVENTS:
+                if value.get("session_id") != session.session_id or value["type"] not in CLIENT_EVENTS:
                     raise ValueError("Invalid session or event direction")
-                await session.handle(value["event"], value["payload"])
+                verdict = session.sequencer.observe(session.session_id, value["turn_id"], value["seq"])
+                if verdict == "duplicate":
+                    # Idempotent: a resend after reconnect must not be handled twice.
+                    continue
+                if verdict == "out_of_order":
+                    # Rejected rather than buffered: waiting for the missing frame would
+                    # spend the 300ms barge-in budget on a stream we already know is gapped.
+                    raise ValueError("Out-of-order event")
+                await session.handle(value["type"], value["payload"])
             except (ValueError, TypeError, KeyError, ValidationError):
-                await session.emit("error", code="invalid_event")
+                await session.emit("system.error", code="invalid_event")
     except ConnectionClosed:
         pass
     finally:

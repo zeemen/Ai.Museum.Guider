@@ -122,6 +122,12 @@ class Supervisor:
             self.registry.register(name, self.skill)
         self.orchestrator = ResponseOrchestrator(self.policy)
         self.receipts: dict[tuple[str, str, str], tuple[str, dict]] = {}
+        # Replay guard for every request_id, not only side-effecting ones: a
+        # repeated (subject, session, request_id) with a DIFFERENT fingerprint is
+        # reuse, never silently executed. Identical fingerprints still flow (the
+        # read-only pipeline rechecks evidence on repeat by design); executed
+        # side effects stay short-circuited by self.receipts below.
+        self.fingerprints: dict[tuple[str, str, str], str] = {}
         self.lock = threading.RLock()
 
     def result(self, skill, text="", status="SUCCESS", evidence=None, actions=None):
@@ -171,11 +177,18 @@ class Supervisor:
         with self.lock:
             cache_key = (principal.subject, session_id, request["request_id"])
             fingerprint = json.dumps(request, sort_keys=True, ensure_ascii=False)
+            seen = self.fingerprints.get(cache_key)
+            if seen is not None and seen != fingerprint:
+                raise AgentError("request_id_reused", 409)
             if cache_key in self.receipts:
-                previous, response = self.receipts[cache_key]
-                if previous != fingerprint:
-                    raise AgentError("request_id_reused", 409)
+                _previous, response = self.receipts[cache_key]
                 return copy.deepcopy(response)
+            if len(self.fingerprints) >= 4096:
+                # Oldest fingerprint may age out: this only weakens reuse
+                # detection for long-gone requests, never replays a side effect
+                # (executed actions stay receipted and short-circuited).
+                self.fingerprints.pop(next(iter(self.fingerprints)))
+            self.fingerprints[cache_key] = fingerprint
             if len(self.receipts) >= 1024 and intent.skill_id in ("ShowMedia", "ConversationControl"):
                 raise AgentError("receipt_capacity_exceeded", 503)
             snapshot = self.context.call(

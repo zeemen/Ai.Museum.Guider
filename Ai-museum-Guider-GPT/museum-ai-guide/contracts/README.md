@@ -186,3 +186,29 @@ A 区新增本机组装入口，复用既有 /v2/agent-events、Resolver 会话�
 - 2026-10-21：推进单点位纵切装配：标准Agent进程新增AGENT_ENABLE_CANONICAL=1显式开启A契约路由并补齐context.read；新增可信Resolver会话准备CLI，创建/选择均走权限网关与revision CAS。默认关闭、无设备权限扩张、不导入演示资料；真实腾讯云凭据及正式形象素材仍待提供，未宣布真实验收。
 
 - 2026-10-21：补齐游客端反馈：ASR完成即显示问题，已验证语音计划按segment_id关联浏览器输出时钟确认后才显示字幕；取消、停播及租约失效清理，旧轮次不得覆盖新轮次。增加有界canonical UI进度消息与可选音频segment_id，七份冻结canonical schema未改；真实口型/云账号/完整整场验收仍待完成。
+### 2026-10-19 · realtime 事件消费者迁至 A 信封（legacy 1/3）
+
+`museum_realtime/protocol.py` 不再产出 `legacy/realtime-event-envelope`，改用
+`contracts/events/event-envelope.schema.json`（与 A 区逐字一致）。冻结 schema 未改动。
+
+- 序号所有权收敛到 `museum_realtime/sequencing.py::TurnSequencer`：信封 `turn_id` 为整数
+  （0 = 系统级），payload 内原同名内部 id 改名 **`turn_ref`**。
+- 发送水位与接收判定分离：上行控制帧同为 `turn_id=0`，若共用一个计数器，第二条连接
+  必然被判乱序。
+- 打断：未 `close_turn` 就开新轮 → `turn_already_open`(409)，不静默接管。
+- 回放：`TurnSequencer.order` 重排并点名 `duplicate` / `gap`，缺口不静默补齐。
+- 事件 `error` → `system.error`（旧名缺命名空间，被冻结信封拒绝）。
+
+验收：`services/museum-realtime/tests/test_sequencing.py` 14 项 +
+`test_realtime.py` 34 项；B 区全量 **542 passed / 4 skipped**（`museum-ops` 3 项为
+Windows 平台缺口，见下）。
+
+`legacy/realtime-event-envelope` 定义保留一个迭代后删除；另两份 legacy 仍未迁。
+
+### 2026-10-19 · Windows 平台缺口（非本次改动引入）
+
+- `museum-ops` 包安装 `Path.rename` 到已存在目录 → `WinError 5`（POSIX 语义假设）。
+- `museum-ops` zip 条目 `a\escape` 在 Windows 被当目录分隔符 → 解压结构不符。
+- `museum-ops` sqlite WAL 备份恢复 → `WinError 32` 文件占用。
+
+以上三项在 Linux 上通过、Windows 上失败，属平台迁移欠账，未在本批修复。

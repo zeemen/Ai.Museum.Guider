@@ -1,0 +1,44 @@
+{
+  "profile_id": "DP-B",
+  "display_name": "单机自足 · Apple Silicon（M4 Pro / Max 及以后）",
+  "delta_base": "DP-A",
+  "terminal_requirements": {
+    "os": ["macos"],
+    "cpu": "Apple Silicon M4 Pro / Max 及以后（M1–M3 仅可做预生成档，裁决 39）",
+    "ram_gb_min": 36,
+    "browser": "none",
+    "requires_local_gpu": true
+  },
+  "edge_requirements": {
+    "present": true,
+    "same_machine": true,
+    "vram_gb_min": 8,
+    "os": ["macos"]
+  },
+  "lip_sync_engine": "musetalk-15-mlx",
+  "concurrency_max": 1,
+  "network": {
+    "requires_internet": true,
+    "lan_quality": "not-applicable",
+    "network_hop_ms_budget": 0
+  },
+  "experience_delta": [
+    { "axis": "V1", "expected": "full" },
+    { "axis": "V2", "expected": "degraded", "note": "MuseTalk-1.5 生成分辨率上限 256²，嘴部细节（牙齿 / 唇形）丢失 —— D0-B 在 M1 Max 实测判 ❌（画质线独立于帧率线）。处置：素材侧 GFPGAN/CodeFormer 修复，或改走 DP-C。本档因此仅用于巡展 / 演示 / 开发验证，不得单独用于对客验收。" },
+    { "axis": "V3", "expected": "full" },
+    { "axis": "V4", "expected": "full" },
+    { "axis": "V5", "expected": "full" },
+    { "axis": "A1", "expected": "full" },
+    { "axis": "A2", "expected": "full" },
+    { "axis": "A3", "expected": "full" },
+    { "axis": "A4", "expected": "full" },
+    { "axis": "E1", "expected": "full" },
+    { "axis": "E2", "expected": "full" },
+    { "axis": "E3", "expected": "full" },
+    { "axis": "E4", "expected": "full" },
+    { "axis": "E5", "expected": "full" },
+    { "axis": "E6", "expected": "full" },
+    { "axis": "E7", "expected": "full" }
+  ],
+  "license_note": "MuseTalk-1.5 MLX 移植版（mlx-community）MIT，可商用；上游依赖各自许可需随交付声明。⚠️ 实时达标帧率（26–32 fps）为 M4 外推值，未实测前不得对客户承诺 DP-B（裁决 39-a）。"
+}

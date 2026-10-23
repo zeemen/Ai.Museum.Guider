@@ -1,0 +1,78 @@
+{
+  "version": "1.0",
+  "comment": "开发测试期按裁决 35 接入（免许可顾虑）。密钥一律走环境变量，本文件不得出现明文。切 provider 只改这里，不改业务代码。",
+  "default": null,
+  "failover": {
+    "deepseek-chat": ["qwen-plus"]
+  },
+  "providers": {
+    "deepseek-chat": {
+      "dialect": "openai",
+      "base_url": "https://api.deepseek.com/v1",
+      "model": "deepseek-chat",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "capabilities": ["generate", "stream"],
+      "timeout_ms": 20000,
+      "max_retries": 1,
+      "tags": { "vendor": "deepseek", "cost_tier": "low", "locale": "zh-CN" }
+    },
+    "deepseek-reasoner": {
+      "dialect": "openai",
+      "base_url": "https://api.deepseek.com/v1",
+      "model": "deepseek-reasoner",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "capabilities": ["generate", "stream"],
+      "timeout_ms": 60000,
+      "max_retries": 0,
+      "tags": { "vendor": "deepseek", "cost_tier": "mid", "locale": "zh-CN" }
+    },
+    "qwen-plus": {
+      "dialect": "dashscope",
+      "base_url": "https://dashscope.aliyuncs.com/api/v1",
+      "model": "qwen-plus",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "capabilities": ["generate", "stream"],
+      "timeout_ms": 20000,
+      "max_retries": 1,
+      "tags": { "vendor": "aliyun", "cost_tier": "mid", "locale": "zh-CN" }
+    },
+    "qwen-embedding": {
+      "dialect": "dashscope",
+      "base_url": "https://dashscope.aliyuncs.com/api/v1",
+      "model": "text-embedding-v3",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "capabilities": ["embed"],
+      "timeout_ms": 15000,
+      "max_retries": 1,
+      "tags": { "vendor": "aliyun", "cost_tier": "low", "locale": "zh-CN" }
+    },
+    "doubao-pro": {
+      "dialect": "openai",
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "model": "ep-placeholder",
+      "model_env": "DOUBAO_ENDPOINT_ID",
+      "api_key_env": "ARK_API_KEY",
+      "capabilities": ["generate", "stream"],
+      "timeout_ms": 25000,
+      "max_retries": 1,
+      "tags": { "vendor": "bytedance", "cost_tier": "mid", "locale": "zh-CN" }
+    },
+    "local-vllm": {
+      "dialect": "openai",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "model": "local-model",
+      "capabilities": ["generate", "stream", "embed"],
+      "timeout_ms": 30000,
+      "max_retries": 0,
+      "tags": { "vendor": "local", "cost_tier": "free", "locale": "zh-CN" }
+    },
+    "mock-fast": {
+      "dialect": "mock",
+      "model": "mock-1",
+      "capabilities": ["generate", "stream", "embed", "rerank", "vision"],
+      "timeout_ms": 1000,
+      "max_retries": 0,
+      "tags": { "vendor": "internal", "cost_tier": "free", "locale": "zh-CN" }
+    }
+  }
+}

@@ -19,7 +19,7 @@ from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[3]
 SCHEMAS = {
-    str(p.relative_to(ROOT / "contracts")): json.loads(p.read_text())
+    p.relative_to(ROOT / "contracts").as_posix(): json.loads(p.read_text())
     for p in (ROOT / "contracts").rglob("*.schema.json")
 }
 REGISTRY = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in SCHEMAS.values() if "$id" in s)

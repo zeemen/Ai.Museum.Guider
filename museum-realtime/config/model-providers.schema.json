@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ai-museum-guider.local/schemas/model-providers.schema.json",
+  "title": "Model Providers（声明式 provider 注册表）",
+  "description": "配置级 schema，不属 A 区冻结契约集（A 区仍为 8 份）。依据 08 §二十九（Model Gateway）/ §三十（Model Adapter）。新增 provider 只改本文件指向的配置，不改业务代码。",
+  "type": "object",
+  "required": ["version", "providers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "comment": { "type": "string" },
+    "default": {
+      "type": ["string", "null"],
+      "description": "默认实例 id；null 表示必须显式指定，禁止隐式选一个。"
+    },
+    "failover": {
+      "type": "object",
+      "description": "显式故障转移链。未在此声明的实例绝不自动切换（反静默回退）。",
+      "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+    },
+    "providers": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["dialect", "model", "capabilities"],
+        "additionalProperties": false,
+        "properties": {
+          "dialect": {
+            "type": "string",
+            "enum": ["openai", "dashscope", "mock"],
+            "description": "openai = OpenAI 兼容（DeepSeek / 豆包方舟 / vLLM / Ollama）；dashscope = 千问原生；mock = 无网络自测"
+          },
+          "base_url": { "type": "string", "pattern": "^https?://" },
+          "model": { "type": "string" },
+          "model_env": {
+            "type": "string",
+            "description": "若给出，则运行时用该环境变量覆盖 model（例：豆包需填推理接入点 ep-xxx）。"
+          },
+          "api_key_env": {
+            "type": "string",
+            "description": "从该环境变量读取密钥；文件内不得出现明文密钥。"
+          },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "enum": ["generate", "stream", "embed", "rerank", "vision"] }
+          },
+          "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 120000 },
+          "max_retries": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "tags": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "横向评测分组用（vendor / cost_tier / locale 等），不参与运行逻辑。"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # 契约区边界说明 · A 区（编排骨架契约 · **权威**）
 
 > **本目录 = 全项目跨进程契约的唯一真相源（source of truth）。**
-> 本文件是**边界声明**，不是新契约。契约本体是 7 份 `*.schema.json`，语义总览见上级 `../CONTRACTS.md`。
+> 本文件是**边界声明**，不是新契约。契约本体是 8 份 `*.schema.json`，语义总览见上级 `../CONTRACTS.md`。
 
 - 归属：`museum-realtime/`（W1 Conversation Skeleton）
 - 上位依据：`04.Museum Context Protocol V1.0`（**附录 A**）、`06.Museum Agent Skills & Tool API Spec V1.0`（**附录 A**）、`01 V3.2`、`B02`、`10 总表`
@@ -22,6 +22,7 @@
 | 5 | `agent-response.schema.json` | Agent → Realtime 回复（答案 + 可执行计划） | Realtime |
 | 6 | `avatar-command.schema.json` | **Avatar Adapter 唯一指令契约**（2D 语义：`clip_id` / `emotion_tag` / `gaze_variant` / `camera_direction`） | Avatar |
 | 7 | `interaction-plan.schema.json` | Interaction Director 输出（Speech / Avatar / UI / Timing 一致编排） | Realtime / Avatar / UI |
+| 8 | `deployment-profile.schema.json` | **部署档位**（DP-A/B/C/D + 适配器装配 + 16 轴体验差异 + 许可状态）；配置实例在 `../config/deployment-profiles/` | Realtime 编排层 / 交付与报价 |
 
 **本区的三条不变量**（详见 `../CONTRACTS.md` §2）：
 
@@ -52,10 +53,10 @@
 | | **A 区（本目录）** | **B 区** |
 |---|---|---|
 | 路径 | `museum-realtime/contracts/` | `Ai-museum-Guider-GPT/museum-ai-guide/contracts/` |
-| 数量 | **7 份**（扁平 `.schema.json`） | **34 份**（10 个域 + `canonical/` 7 份本目录副本）+ **3 份** `legacy/` 隔离定义 |
+| 数量 | **8 份**（扁平 `.schema.json`） | **34 份**（10 个域 + `canonical/` 7 份本目录副本）+ **3 份** `legacy/` 隔离定义 |
 | 定位 | **编排骨架契约** —— 全项目跨进程消息的唯一真相源 | **该并行实现的服务间契约** —— 域内细节自留，跨进程口径已对齐本区 |
 | 版本取向 | draft-07；`$id` = `museum-ai-guide.local` | 2020-12；`$id` = `museum-ai.local`，每份带 `"schema": "..."` 版本常量 |
-| 强制力 | `npm test` 40 项契约测试 + Golden Set 反路线回退校验 | 该实现自带的契约校验 + **2D 边界校验**（拦截嵌套 3D 字段） |
+| 强制力 | `npm test` **125 项**（含 27 项档位契约测试）+ Golden Set 反路线回退校验 | 该实现自带的契约校验 + **2D 边界校验**（拦截嵌套 3D 字段） |
 | 边界声明 | 本文件 | 对侧 `README.md` |
 
 **判定原则（10 总表 裁决 36）**：
@@ -85,8 +86,36 @@
 - ✅ B 区新增 **2D 边界校验**：按 Draft-07 校验冻结原文，并检查嵌套 `speech-segment`、轮次一致性、`segment_id` 唯一性，**递归阻止旧动作字段经开放对象槽位泄漏**；
 - ✅ 一致性由**测试**守护（缺 A 目录时**明确失败，不跳过**）。
 
-> **⚠️ 尚未完成的最后一环**：`legacy/interaction-plan-3d` 的**实际消费者迁移**（2D Director / clip 白名单 / 实际播放器）。
-> 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id`。
+> **⚠️ 尚未完成的最后一环**：`legacy/interaction-plan-3d` 的**消费者替换**（终端切换到 `/v2` 后停用 `/v1` 的 `interaction` 字段）。
+> 迁移完成前，`legacy/` 输出**不得**发给本区播放器，**不得**把 `gesture` 自动映射为未经审核的视频 `clip_id` ——
+> 该红线 **2026-10-19 起由代码强制**：B 区出口守卫 `assert_plan_has_no_clips`（409）+ schema tripwire 测试。
+
+### 3.3 三份 legacy 消费者迁移：全部达成退出条件（2026-10-19）
+
+B 区 `contracts/legacy/` 的三份隔离定义各有独立退出条件，本区复核口径如下：
+
+| legacy 定义 | 对应本区契约 | 退出条件 | 状态 |
+|---|---|---|---|
+| `realtime-event-envelope` | `event-envelope` | 迁至 A 会话/轮次序号分配器 + 打断/乱序/回放验收 | ✅ **已完成** |
+| `interaction-plan-3d` | `interaction-plan` | 2D Director、素材白名单与播放器替换全部消费者 | 🔒 **守卫已立**（出口 clip 红线代码化 + 2D 计划服务形态 `respond_with_plan`；替换待终端切换） |
+| `agent-request-snapshot` | `agent-request` | A 请求到可信 Context Resolver 的适配 + 权限与重放测试 | ✅ **已完成**（第三批：重放指纹登记修复 + 4 项重放测试；legacy 定义保留至 `/v1` 下线） |
+
+**裁决 36-a 的三份 legacy 退出条件全部达成**——剩余动作只有一项且依赖外部：
+终端切换到 `/v2` 后停用 `/v1` 的 legacy 字段（`interaction` 与 `museum-agent-request/1.0`
+入参），属语义迁移，随终端切换批次执行。
+
+**架构确认（第二批）**：本区的 2D Director 三件套已齐——`skeleton.js`（消费 agent-response
+装配 avatar-command）+ `ReviewedClipCatalogue`（人工审核素材白名单）+ `reviewed-avatar.js`
+（播放器桥接）。legacy 3D 的替换条件已具备，剩余为终端切换动作。
+
+`realtime-event-envelope` 这条的验收要点（B 区实现侧）：
+
+- B 区 `museum_realtime/protocol.py` 已改为**只**产出本区 `event-envelope`（`turn_id` 整数 + `seq` + `type` 命名空间 + `source` 闭合枚举）；
+- 序号所有权收敛到 `TurnSequencer` 单一模块，**发送水位与接收判定解耦** —— 否则上行控制帧与服务端系统事件同为 `turn_id=0` 时会互相顶飞；
+- 内部轮次 id 已改名 **`turn_ref`**，与本区信封的整数 `turn_id` 不再同名不同义；
+- 事件 `error` → **`system.error`**（旧名不满足 `^[a-z_]+\.[a-z_]+$`）。
+
+> **该定义仍保留一个迭代**（无消费者），到期后按 §5 变更流程删除。
 
 ---
 
@@ -94,7 +123,7 @@
 
 | # | 契约 | 来源 | 状态 |
 |---|---|---|---|
-| 1 | `deployment-profile.schema.json` | `17.算力架构与设备适配方案 §8.3`（裁决 34 落地） | ⏳ **待落** —— 落点即本目录，字段范围见 `17` §8.3 |
+| 1 | `deployment-profile.schema.json` | `17.算力架构与设备适配方案 §8.3`（裁决 34 落地） | ✅ **已落**（2026-10-18）—— 本目录第 8 份，`npm test` 含 27 项档位测试 |
 
 ---
 
@@ -116,7 +145,7 @@
 
 ```bash
 cd museum-realtime
-npm test          # 40 项：Schema 正/反例 + 状态机 + R0 端到端 + Golden Set 14 项
+npm test          # 125 项：Schema 正/反例 + 档位契约 27 项 + 状态机 + R0 端到端 + Golden Set 14 项
 ```
 
 `test/contract.test.js` 把 Skeleton 跑出的**每一条 Envelope** 逐一送检 —— 等于给整条链路加了一道协议防火墙。
