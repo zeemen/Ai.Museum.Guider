@@ -13,6 +13,7 @@
     "golden": "node src/golden/golden-set.js",
     "profile": "node scripts/show-deployment-profile.mjs",
     "providers": "node scripts/show-model-providers.mjs",
+    "gateway:serve": "node scripts/serve-model-gateway.mjs",
     "eval": "node scripts/run-model-eval.mjs",
     "score": "node scripts/score-naturalness.mjs",
     "score:venue": "node scripts/score-venue.mjs",

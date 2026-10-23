@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 讲解生成 NarrativeComposer（`28` P0-2）
+- 新增 `museum_agent.narrative`：证据包 → 提示词 → LLM → **逐句回查** → 讲解稿 + `claims[]` + 指标 + CLI。
+- 回查分两档处置：引用白名单外字段 / 引用 `unknowns` / 声称写过但稿里没有 → **整稿拒收**；无出处句、数字对不上、命中禁用语 → **删该句**；删超 40% 或留存不足 3 句 → 整稿拒收，不交半成品。
+- 新增 `museum_agent.llm_gateway`：经 A 区 Model Gateway 的 HTTP 客户端，**不出现任何厂商名**，只认实例名（默认 `deepseek-chat`，来自 `10` 总表 §7 #21 / 用户 2026-10-22 决策）；上游错误码原样映射，`credential_missing` 不会被折叠成「网关崩了」。
+- 提示词固化为 `config/prompts/narrative-zh.md`（与 `导览讲解基线/prompts/narrative-zh.md` 逐字节一致，测试防漂移）；字数口径按 TTS 实测改为 4.8 字/秒。
+- 新增 33 项离线测试（Stub LLM + `httpx.MockTransport`）；未接真实密钥，`28` 的 3 件 × 3 受众出稿与 M3/M4 验收**尚未执行**。
+
 ## Unreleased — 内容包与 12 维度（`28` P0-1）
 - `exhibit.schema.json` 新增可选 `facts` / `context` / `unknowns` / `qa_seeds`：事实可带数值且键名受限，空字段不落库。
 - 新增 `museum_knowledge.content_package`：内容包 → 标准 `bundle` 的确定性转换，含 12 维度覆盖率报告与 CLI。

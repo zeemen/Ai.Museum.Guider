@@ -125,3 +125,36 @@ npm run eval -- --instances mock-fast          # 只验证链路
 - **未接真实密钥做联调**：本轮无 `DEEPSEEK_API_KEY` / `DASHSCOPE_API_KEY` / `ARK_API_KEY`，所有用例走注入式 transport 与 mock，**没有真实模型延迟与质量数据**。配好密钥后 `npm run eval -- --instances ...` 即可得到基线，报告里会写明"仅 mock / 含真实 provider"。
 - **未做语义缓存与配额治理**：属 `08` §Policy 层的后续项，不在本轮范围。
 - **未做多模态输入的图片上传链路**：`vision()` 只接受 URL 形式的图片。
+
+## 10. 本机 HTTP 桥（供 B 区调用）
+
+> 依据：`28` §4 —— **LLM 接入复用 A 区网关，B 区通过 HTTP 调它，不在 B 区另建供应商抽象**。
+> 桥只做协议转换：注册表 / 方言 / 重试 / failover / 密钥读取**全部仍归网关**，桥里不复制任何 provider 逻辑。
+
+```bash
+DEEPSEEK_API_KEY=sk-xxx npm run gateway:serve            # 127.0.0.1:8099，无令牌
+MODEL_GATEWAY_TOKEN=xxx npm run gateway:serve -- --host 0.0.0.0 --port 8099
+```
+
+| 端点 | 用途 |
+|---|---|
+| `POST /v1/generate` | 入参 `{instance, system?, prompt?, messages?, temperature?, max_tokens?}`；出参 `{text, usage, trace, servedInMs}` |
+| `GET /v1/instances` | 实例清单（**只报 `requires_key`，不含密钥**）+ 配置指纹 |
+| `GET /healthz` | 存活 + 指纹 + `default` |
+
+**四条纪律**
+
+1. 默认只绑 `127.0.0.1`；绑非回环地址时**没配 `MODEL_GATEWAY_TOKEN` 直接拒绝启动**（不给「先跑起来再说」的机会）；
+2. 错误码**原样透传**：`provider_not_found` → 400、`transport_timeout` → 504、`provider_unauthorized` / 其它上游失败 → 502。
+   把「密钥没配」折叠成 500 会让排查方向直接跑偏；
+3. 请求体上限 256KB；**不记录 prompt 内容**（含观众提问，属个人信息），只记 instance / 延迟 / token 数；
+4. 启动横幅只打印「密钥变量配了没」，**不打印密钥**。
+
+启动横幅会直接点明当前导览实例的密钥状态：
+
+```
+导览实例  deepseek-chat → deepseek-chat [openai]
+密钥      DEEPSEEK_API_KEY 未配置（调用会返回 credential_missing）
+```
+
+测试：`test/model-gateway-server.test.js`（9 项，走 `mock-fast`，不出网）。
